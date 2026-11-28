@@ -10024,7 +10024,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         update_top = update_counts.head(6)
         update_max = max([int(v) for v in update_top.values] or [1])
         live_update = (
-            '<div class="snb-live-subtitle">الرقم غير صحيح · الجوال مغلق</div>'
+            f'<div class="snb-live-subtitle">الرقم غير صحيح + الجوال مغلق · {int(update_counts.sum())} مكالمة</div>'
             '<div class="snb-live-vertical">' +
             "".join(
                 '<div class="snb-live-vertical-item">'
@@ -10063,12 +10063,23 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 for i, (_, row) in enumerate(d9.sort_values("عدد المكالمات", ascending=False,kind="stable").iterrows())
             ) + '</div>'
         )
+        # Chart 9 live styling; original gap calculations and export stay unchanged.
+        live_gaps = (
+            '<div class="snb-v-horizontal-list snb-live-gaps">' +
+            "".join(
+                '<div class="snb-v-hrow">'
+                f'<span title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</span>'
+                f'<div class="snb-v-hbar"><i style="width:{100*int(value)/max(1,int(gap_counts.max())):.1f}%"></i></div>'
+                f'<b>{int(value)} مرات</b></div>'
+                for name, value in gap_counts.head(8).items()
+            ) + '</div>'
+        )
         # Live status categories are bars, with the same d8 total and percentages.
         live_status = (
             '<div class="snb-live-vertical snb-live-states">' +
             "".join(
                 '<div class="snb-live-vertical-item">'
-                f'<strong>{int(row["عدد المكالمات"])}<small>{float(row["%"]):.1f}%</small></strong>'
+                f'<strong>{float(row["%"]):.1f}%<small>{int(row["عدد المكالمات"])}</small></strong>'
                 f'<span class="snb-live-vertical-track"><i style="height:{100*int(row["عدد المكالمات"])/max(1,int(d8["عدد المكالمات"].max())):.2f}%;background:linear-gradient(0deg,{colors[i%len(colors)]},rgba(255,255,255,.12))"></i></span>'
                 f'<small title="{html_escape(str(row["الحالة"]),quote=True)}">{html_escape(str(row["الحالة"]))}</small>'
                 '</div>'
@@ -10086,12 +10097,13 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 for product in ("CC+PF", "RF")
             ) + '</div></div>'
         )
-        funnel_widths = (100, 72, 48)
+        funnel_widths = (100, 72, 48, 36)
+        funnel_colors = ("#5be39a", "#7fd6e0", "#b9f2d8")
         live_repeat = (
             '<div class="snb-live-funnel">' +
             "".join(
                 f'<div class="snb-live-funnel-step" style="width:{funnel_widths[min(i,len(funnel_widths)-1)]}%;'
-                f'--snb-funnel-accent:{colors[i%len(colors)]}">'
+                f'--snb-funnel-accent:{funnel_colors[min(i,len(funnel_colors)-1)]}">'
                 f'<span>{html_escape(str(row["عدد مرات الاتصال"]))}</span>'
                 f'<strong>{int(row["عدد العملاء"])}<small>{float(row["%"]):.1f}%</small></strong></div>'
                 for i, (_, row) in enumerate(d11.iterrows())
@@ -10101,7 +10113,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         live_overrides = {
             3: (None, d4, custom4),  # existing data; compacted by scoped CSS
             5: (fig6_live, d6, None),
-            6: (None, d7, custom7),
+            6: (None, d7, live_gaps),
             7: (None, d8, live_status),
             8: (None, d9, live_classification),
             9: (None, d10, live_product),
@@ -10123,7 +10135,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                         open_fc_card(position+1,title,custom,mid,records,raw_rows,columns,
                                      filter_status=filtering,count_label=unit,overlay=index<2)
                     elif kind_of_card == "promise":
-                        open_card(position+1, "نسبة الوعود لكل محصل", None,
+                        open_card(position+1, "معدل الوعد لكل محصل", None,
                                   promise_detail, 13, live_promise)
                     elif kind_of_card == "update":
                         open_card(position+1, "أرقام محتاجة تحديث", None,
