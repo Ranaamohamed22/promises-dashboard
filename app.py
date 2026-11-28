@@ -14227,9 +14227,10 @@ elif page_uploaded is None:
             html body .stApp .st-key-snb_activity_header_row .st-key-snb_activity_upload_card .uploaded-filename{
               min-width:0!important;max-width:100%!important}
             /* Compact invisible style-only markdown wrappers above SNB KPI cards. */
-            .st-key-snb_activity_work_area [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"]):not(:has(p,h1,h2,h3,h4,h5,li,table,details,article,section,svg,img,a,button,input)){
+            .st-key-snb_activity_work_area [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] [data-testid="stMarkdownContainer"] > style:first-child):not(:has(.snb-v-callbars,.snb-act-kpi-panel,details,svg,img,button,input)){
               display:none!important}
             .st-key-snb_activity_work_area .snb-act-kpi-panel{margin-top:8px!important}
+            .st-key-snb_activity_work_area [data-testid="stElementContainer"]:has(#snb-activity-dashboard){margin-bottom:-16px!important}
             .st-key-snb_activity_header_row .st-key-snb_activity_upload_card{
               direction:rtl!important;display:flex!important;align-items:center!important;
               gap:14px!important;min-height:60px!important;padding:6px 14px!important;
