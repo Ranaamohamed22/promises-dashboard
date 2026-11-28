@@ -9282,14 +9282,34 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
     st.markdown("""
 <style>
 .st-key-snb_visual_board .snb-live-subtitle{font:600 10px Cairo,sans-serif;color:#b9f2d8;text-align:center;margin:0 0 9px;white-space:nowrap}
-.st-key-snb_visual_board .snb-live-vertical{display:flex;align-items:flex-end;justify-content:space-around;gap:5px;direction:rtl;height:232px;max-height:232px;padding:4px 2px 0;box-sizing:border-box;overflow:hidden}
-.st-key-snb_visual_board .snb-live-vertical-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;text-align:center;color:#fff}
-.st-key-snb_visual_board .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif;color:#fff;line-height:1.25;white-space:nowrap}
-.st-key-snb_visual_board .snb-live-vertical-item>strong small{font:600 10px Cairo,sans-serif;color:#fff;display:block}
-.st-key-snb_visual_board .snb-live-vertical-item>small{font:600 10px Cairo,sans-serif;color:#fff;line-height:1.35;max-height:42px;overflow:hidden;overflow-wrap:anywhere}
-.st-key-snb_visual_board .snb-live-vertical-track{height:150px;width:min(33px,85%);flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;border-radius:8px 8px 3px 3px;background:rgba(255,255,255,.07);overflow:hidden}
-.st-key-snb_visual_board .snb-live-vertical-track>i{display:block;width:100%;border-radius:8px 8px 2px 2px;min-height:2px}
-.st-key-snb_visual_board .snb-live-separator{height:184px;width:1px;flex:0 0 1px;background:rgba(255,255,255,.35);align-self:center}
+.st-key-snb_visual_board .snb-live-vertical{
+ display:flex;align-items:stretch;justify-content:space-around;gap:5px;direction:rtl;
+ height:232px;max-height:232px;padding:4px 2px 0;box-sizing:border-box;overflow:hidden}
+.st-key-snb_visual_board .snb-live-vertical-item{
+ flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
+ height:100%;text-align:center;color:#fff;overflow:hidden}
+.st-key-snb_visual_board .snb-live-plot{
+ position:relative;flex:1 1 auto;min-height:0;width:100%;padding-top:38px;box-sizing:border-box}
+.st-key-snb_visual_board .snb-live-height{position:relative;height:100%;width:100%}
+.st-key-snb_visual_board .snb-live-height>strong{
+ position:absolute;bottom:calc(max(4px,var(--snb-bar-pct)) + 5px);
+ left:0;width:100%;font:800 13px Cairo,sans-serif;color:#fff;line-height:1.2;white-space:nowrap}
+.st-key-snb_visual_board .snb-live-height>strong small{
+ display:block;font:400 11px Cairo,sans-serif;color:#fff;line-height:1.2}
+.st-key-snb_visual_board .snb-live-vertical-item>.snb-live-label{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;box-sizing:border-box;
+ flex:0 0 30px;height:30px;width:100%;padding:2px 1px 0;overflow:hidden;
+ overflow-wrap:anywhere;text-overflow:ellipsis;text-align:center;font:600 10px/1.25 Cairo,sans-serif;
+ color:#fff}
+.st-key-snb_visual_board .snb-live-vertical-track{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+ height:max(4px,var(--snb-bar-pct));
+ width:min(33px,85%);display:block;border-radius:8px 8px 2px 2px;
+ background:transparent;overflow:hidden}
+.st-key-snb_visual_board .snb-live-vertical-track>i{
+ display:block;width:100%;height:100%;border-radius:8px 8px 2px 2px}
+.st-key-snb_visual_board .snb-live-separator{
+ height:184px;width:1px;flex:0 0 1px;background:rgba(255,255,255,.35);align-self:center}
 .st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat-grid{min-height:0!important;gap:6px!important}
 .st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat{height:56px!important;max-height:56px!important;min-height:0!important;padding:3px 7px!important}
 .st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat strong{font-size:22px!important;line-height:1.1!important}
@@ -9297,8 +9317,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow{min-height:25px;grid-template-columns:37% minmax(0,1fr) 25%}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow span{font:600 11px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow b{font:700 11px Cairo,sans-serif;color:#fff}
-.st-key-snb_visual_board .snb-live-states .snb-live-vertical-track{height:200px}
-.st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:800 13px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board .snb-live-states .snb-live-height>strong small{font:800 13px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-product .snb-pr-product-gauge{margin:0 auto 4px;top:-26px}
 .st-key-snb_visual_board .snb-live-product .snb-v-ring-center small{font:600 10px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-product-chips{display:flex;direction:rtl;gap:38px;justify-content:center;align-items:center}
@@ -9349,10 +9368,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
   display:block;height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6);border-radius:7px}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{
   font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left;white-space:nowrap}
-.st-key-snb_visual_board .snb-live-states{height:260px;max-height:260px;align-items:flex-end}
-.st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif}
-.st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:400 11px Cairo,sans-serif}
-.st-key-snb_visual_board .snb-live-states .snb-live-vertical-track>i{min-height:4px}
+.st-key-snb_visual_board .snb-live-states{height:232px;max-height:232px}
+.st-key-snb_visual_board .snb-live-states .snb-live-height>strong small{font:400 11px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-product .snb-live-product-chips{transform:none}
 /* Excluded footnotes: intentionally smaller than the 11px chart-label rule. */
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-legend,.snb-fc-first-note,.snb-fc-foot){font-size:9px!important;font-weight:600!important}
@@ -10016,33 +10033,41 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         if worst_count:
             shown_promises += list(promise_sorted.tail(worst_count).iloc[::-1].itertuples(index=False, name=None))
         promise_max = max([float(row[3]) for row in shown_promises] or [1.0])
+        def _snb_live_column(label, headline, fraction, color, secondary=None):
+            """Shared display-only column: actual source label and calculated bar fraction."""
+            safe_label = html_escape(str(label).strip() or "غير محدد")
+            ratio = max(0.0, min(1.0, float(fraction)))
+            sub = (f'<small>{html_escape(str(secondary))}</small>'
+                   if secondary is not None else "")
+            return (
+                f'<div class="snb-live-vertical-item" style="--snb-bar-pct:{100*ratio:.4f}%">'
+                '<div class="snb-live-plot"><div class="snb-live-height">'
+                f'<strong>{html_escape(str(headline))}{sub}</strong>'
+                '<span class="snb-live-vertical-track">'
+                f'<i style="background:linear-gradient(0deg,{color},rgba(255,255,255,.16))"></i>'
+                '</span></div></div>'
+                f'<small class="snb-live-label" title="{html_escape(str(label),quote=True)}">'
+                f'{safe_label}</small></div>'
+            )
+
         promise_columns = "".join(
-            '<div class="snb-live-vertical-item">'
-            f'<strong>{float(rate):.1f}%</strong>'
-            f'<span class="snb-live-vertical-track"><i style="height:{100*float(rate)/max(1,promise_max):.2f}%;'
-            f'background:linear-gradient(0deg,{("#5be39a" if index < best_count else "#7fd6e0")},'
-            f'rgba(255,255,255,.16))"></i></span>'
-            f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
-            '</div>'
-            for index, (name, count, promised, rate) in enumerate(shown_promises)
+            _snb_live_column(name, f"{float(rate):.1f}%",
+                             float(rate) / max(1, promise_max),
+                             "#5be39a" if i < best_count else "#7fd6e0")
+            for i, (name, count, promised, rate) in enumerate(shown_promises)
         )
         if best_count and worst_count:
-            promise_columns = (
-                "".join(
-                    '<div class="snb-live-vertical-item">'
-                    f'<strong>{float(row[3]):.1f}%</strong>'
-                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#5be39a,rgba(255,255,255,.16))"></i></span>'
-                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
-                    for row in shown_promises[:best_count]
-                ) + '<i class="snb-live-separator"></i>' +
-                "".join(
-                    '<div class="snb-live-vertical-item">'
-                    f'<strong>{float(row[3]):.1f}%</strong>'
-                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#7fd6e0,rgba(255,255,255,.16))"></i></span>'
-                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
-                    for row in shown_promises[best_count:]
-                )
+            green = "".join(
+                _snb_live_column(row[0], f"{float(row[3]):.1f}%",
+                                 float(row[3]) / max(1, promise_max), "#5be39a")
+                for row in shown_promises[:best_count]
             )
+            blue = "".join(
+                _snb_live_column(row[0], f"{float(row[3]):.1f}%",
+                                 float(row[3]) / max(1, promise_max), "#7fd6e0")
+                for row in shown_promises[best_count:]
+            )
+            promise_columns = green + '<i class="snb-live-separator"></i>' + blue
         live_promise = (
             '<div class="snb-live-subtitle">«واعد بالسداد» · محصل 15 مكالمة فأكثر</div>'
             '<div class="snb-live-vertical">' + promise_columns + '</div>'
@@ -10065,15 +10090,12 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             f'<div class="snb-live-subtitle">الرقم غير صحيح + الجوال مغلق · {int(update_counts.sum())} مكالمة</div>'
             '<div class="snb-live-vertical">' +
             "".join(
-                '<div class="snb-live-vertical-item">'
-                f'<strong>{int(count)}</strong>'
-                f'<span class="snb-live-vertical-track"><i style="height:{100*int(count)/max(1,update_max):.2f}%;'
-                'background:linear-gradient(0deg,#5be39a,#7fd6e0)"></i></span>'
-                f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
-                '</div>'
+                _snb_live_column(name, str(int(count)),
+                                 int(count) / max(1, update_max), "#5be39a")
                 for name, count in update_top.items()
             ) + '</div>'
         )
+
         # Clone the existing hourly chart for live presentation, leaving the
         # historical HTML/Excel charts and hourly counts entirely unchanged.
         fig6_live = go.Figure(fig6)
@@ -10123,11 +10145,11 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         live_status = (
             '<div class="snb-live-vertical snb-live-states">' +
             "".join(
-                '<div class="snb-live-vertical-item">'
-                f'<strong>{float(row["%"]):.1f}%<small>{int(row["عدد المكالمات"])}</small></strong>'
-                f'<span class="snb-live-vertical-track"><i style="height:{100*int(row["عدد المكالمات"])/max(1,int(d8["عدد المكالمات"].max())):.2f}%;background:linear-gradient(0deg,{colors[i%len(colors)]},rgba(255,255,255,.12))"></i></span>'
-                f'<small title="{html_escape(str(row["الحالة"]),quote=True)}">{html_escape(str(row["الحالة"]))}</small>'
-                '</div>'
+                _snb_live_column(
+                    row["الحالة"], f'{float(row["%"]):.1f}%',
+                    int(row["عدد المكالمات"]) / max(1, int(d8["عدد المكالمات"].max())),
+                    colors[i % len(colors)], secondary=int(row["عدد المكالمات"])
+                )
                 for i, (_, row) in enumerate(d8.iterrows())
             ) + '</div>'
         )
