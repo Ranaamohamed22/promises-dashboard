@@ -12027,39 +12027,26 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             manual_decisions.copy(), slash_row_decisions.copy(),
         )
         st.caption("✅ التقرير جاهز للتحميل بالتقييمات المعتمدة.")
-        # Keep the weekly download visible after Streamlit reruns. Invalidate
-        # cached bytes if the input file, chosen week, or approved ratings change.
-        weekly_export_signature = None
-        if activity_kind == "أسبوعي":
-            weekly_export_signature = hashlib.sha256(
-                activity_upload.getvalue()
-                + repr((
-                    tuple(map(str, selected.index)),
-                    tuple(result["تقييم المكالمات"].astype(str)),
-                    activity_kind,
-                )).encode("utf-8")
-            ).hexdigest()
-            prior = st.session_state.get("snb_weekly_excel_download")
-            if prior and prior.get("signature") != weekly_export_signature:
-                st.session_state.pop("snb_weekly_excel_download", None)
-        prepare_requested = st.button(
-            "📦 إعادة تجهيز ملفات Excel للنشاط" if activity_kind == "أسبوعي"
-            else "📦 تجهيز ملفات Excel للنشاط",
-            key="snb_activity_prepare_excel",
-            help="تجهيز ملف النشاط الكامل وملف Activity وتفاصيل المحصلين",
+        # Automatically prepare the approved Excel once per input/rating/period.
+        # Weekly retains its existing cache signature and key. Other modes also
+        # include the selected daily period/shift so switching it invalidates bytes.
+        export_signature = hashlib.sha256(
+            activity_upload.getvalue()
+            + repr((
+                tuple(map(str, selected.index)),
+                tuple(result["تقييم المكالمات"].astype(str)),
+                activity_kind,
+            ) + ((period,) if activity_kind != "أسبوعي" else ())).encode("utf-8")
+        ).hexdigest()
+        export_cache_key = (
+            "snb_weekly_excel_download" if activity_kind == "أسبوعي"
+            else "snb_activity_excel_download"
         )
-        # Weekly: immediately prepare the approved workbook on the first
-        # successful review. Do not make its download depend on a second click.
-        # Reuse the stored workbook on subsequent Streamlit reruns.
-        cached_weekly = (
-            st.session_state.get("snb_weekly_excel_download")
-            if activity_kind == "أسبوعي" else None
-        )
-        must_build_weekly = (
-            activity_kind == "أسبوعي"
-            and (not cached_weekly or cached_weekly.get("signature") != weekly_export_signature)
-        )
-        if must_build_weekly or prepare_requested:
+        cached_export = st.session_state.get(export_cache_key)
+        if cached_export and cached_export.get("signature") != export_signature:
+            st.session_state.pop(export_cache_key, None)
+            cached_export = None
+        if cached_export is None:
             weekly_report = activity_kind == "أسبوعي"
             details_sheet = (
                 "Wasted_Time_Details_Weekly" if weekly_report
@@ -12161,44 +12148,34 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                 ].width = 32
                 for row_idx in range(2, percentage_sheet.max_row + 1):
                     percentage_sheet.cell(row=row_idx, column=percentage_col).number_format = "0.0%"
-            # Preserve the existing day/month behavior; for weekly reports
-            # retain the Excel bytes so the download survives widget reruns.
+            # Store the same workbook bytes; subsequent reruns only render buttons.
+            st.session_state[export_cache_key] = {
+                "signature": export_signature,
+                "data": output.getvalue(),
+                "file_name": f"SNB_Activity_{activity_kind}_Processed.xlsx",
+            }
+        # The download remains visible in both existing locations on every rerun.
+        ready_excel = st.session_state.get(export_cache_key)
+        if ready_excel and ready_excel.get("signature") == export_signature:
             if activity_kind == "أسبوعي":
-                st.session_state["snb_weekly_excel_download"] = {
-                    "signature": weekly_export_signature,
-                    "data": output.getvalue(),
-                    "file_name": f"SNB_Activity_{activity_kind}_Processed.xlsx",
-                }
-            else:
-                with _snb_activity_download_slot.container():
-                    st.download_button(
-                        "تحميل نشاط SNB",
-                        data=output.getvalue(),
-                        file_name=f"SNB_Activity_{activity_kind}_Processed.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key="download_snb_activity_processed", on_click="ignore"
-                    )
-        # Weekly: render a real download directly below the ready status,
-        # independently of the prepare-button click on any rerun.
-        if activity_kind == "أسبوعي":
-            ready_excel = st.session_state.get("snb_weekly_excel_download")
-            if ready_excel and ready_excel.get("signature") == weekly_export_signature:
                 st.success("✅ ملف النشاط الأسبوعي جاهز — اضغطي «تحميل نشاط SNB» لتنزيل Excel.")
+            st.download_button(
+                "تحميل نشاط SNB",
+                data=ready_excel["data"],
+                file_name=ready_excel["file_name"],
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="download_snb_activity_weekly_visible"
+                if activity_kind == "أسبوعي" else "download_snb_activity_visible",
+                on_click="ignore"
+            )
+            with _snb_activity_download_slot.container():
                 st.download_button(
                     "تحميل نشاط SNB",
                     data=ready_excel["data"],
                     file_name=ready_excel["file_name"],
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key="download_snb_activity_weekly_visible", on_click="ignore"
+                    key="download_snb_activity_processed", on_click="ignore"
                 )
-                with _snb_activity_download_slot.container():
-                    st.download_button(
-                        "تحميل نشاط SNB",
-                        data=ready_excel["data"],
-                        file_name=ready_excel["file_name"],
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key="download_snb_activity_processed", on_click="ignore"
-                    )
 
 
 selected_bank = st.session_state.selected_bank
