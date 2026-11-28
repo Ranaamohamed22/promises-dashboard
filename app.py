@@ -9332,12 +9332,12 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:space-between}
 .st-key-snb_visual_board .snb-fc-cover-row{height:22px;min-height:22px}
 .st-key-snb_visual_board .snb-live-gaps{height:100%;min-height:0;max-height:100%;padding:0 3px;gap:0;justify-content:space-evenly;overflow:hidden}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:36px;align-items:center}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:min(36px,calc(242px / var(--snb-gap-row-count)));align-items:center}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{height:36px;background:rgba(127,214,224,.07)}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{height:min(36px,calc(242px / var(--snb-gap-row-count)));background:rgba(127,214,224,.07)}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hbar i{height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6)}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left}
-.st-key-snb_visual_board .snb-live-states{height:250px;max-height:250px;align-items:flex-end}
+.st-key-snb_visual_board .snb-live-states{height:260px;max-height:260px;align-items:flex-end}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:400 11px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-track>i{min-height:4px}
@@ -10091,7 +10091,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         )
         # Chart 9 live styling; original gap calculations and export stay unchanged.
         live_gaps = (
-            '<div class="snb-v-horizontal-list snb-live-gaps">' +
+            f'<div class="snb-v-horizontal-list snb-live-gaps" style="--snb-gap-row-count:{max(1,min(8,len(gap_counts)))}">' +
             "".join(
                 '<div class="snb-v-hrow">'
                 f'<span title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</span>'
