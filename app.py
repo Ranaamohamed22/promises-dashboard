@@ -9362,6 +9362,129 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 '</summary>' + _activity_modal_html(title, detail, key) + '</details>'
             )
 
+        # Three new live display modals; the original export cards stay unchanged.
+        from snb_activity_first3 import covered_success_rows, unsuccessful_rows, first_call_hours
+        _activity_lazy_downloads = {}
+
+        def _fc_original_rows(data):
+            """Preserve original-row order and all source-like columns; do not export UI columns."""
+            data = data.copy()
+            order = "__ejada_source_row" if "__ejada_source_row" in data else None
+            if order:
+                data = data.sort_values(order, kind="stable")
+            source_columns = [col for col in data.columns
+                              if not str(col).startswith("__") and not str(col).startswith("_")
+                              and col not in ("تقييم المكالمات",)]
+            return data[source_columns].head(20000).copy()
+
+        def _fc_excel(data):
+            from openpyxl import Workbook
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "التفاصيل"
+            _write_df_sheet(ws, _fc_original_rows(data))
+            ws.freeze_panes = "A2"
+            ws.sheet_view.rightToLeft = False
+            output = io.BytesIO()
+            wb.save(output)
+            return output.getvalue()
+
+        def _fc_modal(title, mid, records, columns, filter_status=False, count_label="مكالمة"):
+            heading = re.sub(r"\s*\(أعلى \d+\)$", "", title)
+            cols = "".join(f"<th>{html_escape(label)}</th>" for label in columns)
+            body = []
+            for record in records[:50]:
+                values, status = record
+                rowcls = (' class="st-ok"' if status == "ناجحة" else
+                          ' class="st-bad"' if status == "غير ناجحة" else "")
+                cells = "".join(f"<td>{value}</td>" for value in values)
+                body.append(f"<tr{rowcls}>{cells}</tr>")
+            notes = (f'<p class="snb-pr-note">أول 50 صف من {len(records)} — الباقي في ملف التنزيل</p>'
+                     if len(records) > 50 else "")
+            radios = (f'<input type="radio" name="f-{mid}" id="f-{mid}-a" class="f-all" checked>'
+                      f'<input type="radio" name="f-{mid}" id="f-{mid}-o" class="f-ok">'
+                      f'<input type="radio" name="f-{mid}" id="f-{mid}-b" class="f-bad">'
+                      if filter_status else "")
+            seg = (f'<div class="snb-m-seg"><label class="la" for="f-{mid}-a">الكل</label>'
+                   f'<label class="lo" for="f-{mid}-o">ناجحة</label>'
+                   f'<label class="lb" for="f-{mid}-b">غير ناجحة</label></div>'
+                   if filter_status else "")
+            return (
+                '<details class="snb-pr-details snb-v-details"><summary>'
+                '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                '</summary><div class="snb-m-panel"><div class="snb-m-box">'
+                + radios +
+                '<div class="snb-m-head"><span class="snb-m-ic">📋</span><div class="snb-m-t">'
+                f'<h4>{html_escape(heading)}</h4>'
+                '<span>تفاصيل الصفوف من الملف المحمّل · قراءة فقط</span></div>'
+                f'<span class="snb-m-count">{len(records)} {count_label}</span>'
+                f'<a class="snb-m-dl" href="#" role="button" data-snb-activity-download="{mid}">⬇ تحميل Excel</a>'
+                '</div>' + seg + '<div class="snb-m-tblwrap"><table class="snb-m-tbl">'
+                '<thead><tr>' + cols + '</tr></thead><tbody>'
+                + "".join(body) + '</tbody></table>' + notes + '</div></div></div></details>'
+            )
+
+        def _fc_records(subset, mode, ordered_names=None):
+            """For display only; retain original unshortened source records in Excel."""
+            ordered_names = list(ordered_names if ordered_names is not None else calls.index)
+            order_map = {name: i for i, name in enumerate(ordered_names)}
+            view = subset.copy()
+            view["_fc_name"] = (view[collector_col].fillna("(بدون اسم)")
+                                .astype(str).str.strip().replace("", "(بدون اسم)"))
+            view["_fc_time"] = pd.to_datetime(view[stamp], errors="coerce")
+            view["_fc_order"] = view["_fc_name"].map(order_map).fillna(len(order_map))
+            if mode == "first":
+                view = view.sort_values(["_fc_time", "_fc_name"], kind="stable")
+                view = view.drop_duplicates("_fc_name", keep="first")
+            elif mode == "unsuccessful":
+                view = view.sort_values(["_fc_order", "_fc_time"], kind="stable")
+            else:
+                view = view.sort_values(["_fc_order", "_fc_time"], kind="stable")
+            customer_col = (_snb_find_column(view, "Debitor Name", "Debtor Name", "اسم العميل",
+                                             "Customer Name", "Client Name")
+                            or _snb_find_column(view, "Customer Account Number"))
+            state_col = _snb_find_column(view, "Final State", "الحالة النهائية")
+            formatted = []
+            for _, item in view.iterrows():
+                name = html_escape(short_name(item["_fc_name"]))
+                dt = item["_fc_time"]
+                time_string = dt.strftime("%Y-%m-%d %H:%M") if pd.notna(dt) else "—"
+                time_html = f'<span class="snb-m-date" dir="ltr">{time_string}</span>'
+                if mode == "first":
+                    remark = ("أول بداية" if len(firsts) and item["_fc_name"] == firsts.index[0]
+                              else "آخر بداية" if len(firsts) and item["_fc_name"] == firsts.index[-1]
+                              else "")
+                    note = ('<span class="snb-m-chip ok">أول بداية</span>' if remark == "أول بداية"
+                            else '<span class="snb-m-chip bad">آخر بداية</span>' if remark else "")
+                    values = [name, time_html, f"{dt.hour:02d}:00" if pd.notna(dt) else "—", note]
+                    status = ""
+                elif mode == "unsuccessful":
+                    customer = html_escape(str(item.get(customer_col, "—"))) if customer_col else "—"
+                    final = html_escape(str(item.get(state_col, "—")).replace("||", " › ")) if state_col else "—"
+                    values = [name, customer, time_html, final]
+                    status = "غير ناجحة"
+                else:
+                    customer = html_escape(str(item.get(customer_col, "—"))) if customer_col else "—"
+                    status = str(item.get("تقييم المكالمات", "")).strip()
+                    chip = ('<span class="snb-m-chip ok">ناجحة</span>' if status == "ناجحة"
+                            else '<span class="snb-m-chip bad">غير ناجحة</span>' if status == "غير ناجحة"
+                            else html_escape(status or "—"))
+                    values = [name, customer, time_html, chip]
+                formatted.append((values, status))
+            return formatted, view.drop(columns=["_fc_name", "_fc_time", "_fc_order"], errors="ignore")
+
+        def open_fc_card(number, title, custom, mid, records, raw_rows, columns,
+                         filter_status=False, count_label="مكالمة", overlay=False):
+            _activity_lazy_downloads[mid] = raw_rows
+            with st.container(border=True, key=f"snb_activity_card_{'12' if mid == 'fc1' else '3' if mid == 'fc2' else '5'}"):
+                st.markdown(f"**{number}. {title}**")
+                st.markdown(custom, unsafe_allow_html=True)
+                if not preview:
+                    st.markdown(_fc_modal(title, mid, records, columns,
+                                          filter_status=filter_status, count_label=count_label),
+                                unsafe_allow_html=True)
+
         def open_card(number, title, figure, detail, key, custom=None):
             with st.container(border=True, key=f"snb_activity_card_{key}"):
                 st.markdown(f"**{number}. {title}**")
