@@ -9274,14 +9274,6 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .snb-fc-hour-person time{font:12px Cairo,sans-serif;direction:ltr;color:#7fd6e0}
 .snb-fc-hour-panel p{font:12px Cairo,sans-serif;color:#b9f2d8}
 .snb-fc-first-note{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.55);margin-top:4px}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3){position:relative!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) [data-testid="stElementContainer"]{position:static!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details{position:static}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details>summary{
- position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;cursor:pointer}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:6px}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details>summary{min-height:28px}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 .snb-pr-detail-btn{margin-top:0}
 </style>
 """, unsafe_allow_html=True)
 
@@ -9316,27 +9308,47 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-funnel-step span{font:700 12px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-funnel-step strong{font:700 22px Cairo,sans-serif;color:#fff;text-align:left;line-height:1.1}
 .st-key-snb_visual_board .snb-live-funnel-step small{display:block;font:600 10px Cairo,sans-serif;color:#fff}
-/* Shared content/44px footer layout. Reuse existing card frame and modal helpers. */
-.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .snb-v-details){
-  display:flex!important;flex-direction:column!important;gap:0!important;height:100%!important;min-height:0!important}
-.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .snb-v-details)>[data-testid="stElementContainer"]:has(.snb-v-details){
-  flex:0 0 44px!important;min-height:44px!important;height:44px!important;display:flex!important;
-  justify-content:center!important;align-items:flex-end!important;overflow:visible!important}
-.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .snb-v-details)>[data-testid="stElementContainer"]:not(:first-child):not(:has(.snb-v-details)){
-  flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
-.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] .snb-v-details>summary{
-  position:relative!important;inset:auto!important;min-height:44px!important;height:44px!important;
-  padding:0 0 2px!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;
-  justify-content:center!important;cursor:pointer}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:0}
-.st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:space-between}
+/* SNB Activity v2: one anchored details control geometry for all 12 charts.
+   The Streamlit card itself owns the positioning, never the chart body. */
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"]{
+  position:relative!important;padding-bottom:52px!important;overflow:hidden!important;
+  box-sizing:border-box!important;height:360px!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"]){
+  position:static!important;max-height:360px!important;
+  overflow:visible!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stElementContainer"]:has(.snb-v-details){
+  position:static!important;flex:0 0 auto!important;min-height:0!important;height:0!important;
+  overflow:visible!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] details.snb-v-details{
+  position:static!important;height:0!important;min-height:0!important;margin:0!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] details.snb-v-details>summary{
+  position:absolute!important;top:auto!important;right:auto!important;bottom:14px!important;
+  left:50%!important;transform:translateX(-50%)!important;z-index:3!important;
+  width:max-content!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;display:flex!important;justify-content:center!important;
+  align-items:center!important;white-space:nowrap!important;cursor:pointer!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] details.snb-v-details>summary .snb-pr-detail-btn{
+  position:static!important;inset:auto!important;transform:none!important;
+  margin:0!important;white-space:nowrap!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stElementContainer"]:not(:has(.snb-v-details)){
+  max-height:308px!important;min-height:0!important}
+.st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:flex-start;gap:6px}
 .st-key-snb_visual_board .snb-fc-cover-row{height:22px;min-height:22px}
-.st-key-snb_visual_board .snb-live-gaps{height:100%;min-height:0;max-height:100%;padding:0 3px;gap:0;justify-content:space-evenly;overflow:hidden}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:var(--snb-gap-row-height);align-items:center}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{height:var(--snb-gap-row-height);background:rgba(127,214,224,.07)}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar i{height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6)}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left}
+.st-key-snb_visual_board .snb-live-gaps{
+  display:flex;flex-direction:column;gap:10px;justify-content:flex-start;
+  min-height:0;height:auto;max-height:246px;overflow:hidden;padding:0 3px}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{
+  display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;
+  height:22px;min-height:22px;max-height:22px;flex:0 0 22px;align-items:center}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{
+  font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{
+  box-sizing:border-box;height:22px;max-height:22px;border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar i{
+  display:block;height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6);border-radius:7px}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{
+  font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left;white-space:nowrap}
 .st-key-snb_visual_board .snb-live-states{height:260px;max-height:260px;align-items:flex-end}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:400 11px Cairo,sans-serif}
@@ -9472,16 +9484,16 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 + '</div></div></div>'
             )
 
+        def _snb_activity_details_pill():
+            """Shared visual button for all 12 Activity cards (modal builders unchanged)."""
+            return '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+
         def _activity_details_html(title, detail, key):
             # Same HTML component and close/backdrop classes as promises.
             return (
                 '<details class="snb-pr-details snb-v-details"><summary>'
-                '<span class="snb-pr-detail-btn snb-pr-btn-open">'
-                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" '
-                'stroke="currentColor" stroke-width="2.4">'
-                '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z"/>'
-                '<circle cx="12" cy="12" r="3"/></svg>عرض التفاصيل</span>'
-                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                + _snb_activity_details_pill()
+                + '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
                 '</summary>' + _activity_modal_html(title, detail, key) + '</details>'
             )
 
@@ -9534,8 +9546,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                    if filter_status else "")
             return (
                 '<details class="snb-pr-details snb-v-details"><summary>'
-                '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
-                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                + _snb_activity_details_pill()
+                + '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
                 '</summary><div class="snb-m-panel"><div class="snb-m-box">'
                 + radios +
                 '<div class="snb-m-head"><span class="snb-m-ic">📋</span><div class="snb-m-t">'
@@ -10091,7 +10103,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         )
         # Chart 9 live styling; original gap calculations and export stay unchanged.
         live_gaps = (
-            f'<div class="snb-v-horizontal-list snb-live-gaps" style="--snb-gap-row-height:{min(36,242/max(1,min(8,len(gap_counts)))):.2f}px">' +
+            '<div class="snb-v-horizontal-list snb-live-gaps">' +
             "".join(
                 '<div class="snb-v-hrow">'
                 f'<span title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</span>'
