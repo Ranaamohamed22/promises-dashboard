@@ -9233,50 +9233,55 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
  -webkit-backdrop-filter:none!important;filter:none!important;contain:none!important;will-change:auto!important}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"]:has(details.snb-pr-details[open]) :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stElementContainer"],[data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){
  overflow:visible!important;max-height:none!important;transform:none!important;contain:none!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) .snb-fc-cover-list{display:flex;flex-direction:column;gap:5px;direction:rtl}
-.snb-fc-cover-row{display:grid;grid-template-columns:minmax(100px,30%) 1fr 78px;gap:8px;align-items:center;height:30px;direction:rtl}
-.snb-fc-cover-name{font:700 12px Cairo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) .snb-fc-cover-list{display:flex;flex-direction:column;gap:3px;direction:rtl;margin-right:-8px;margin-left:-3px}
+.snb-fc-cover-row{display:grid;grid-template-columns:minmax(92px,27%) 1fr 78px;gap:8px;align-items:center;height:25px;direction:rtl}
+.snb-fc-cover-name{font:700 12px Cairo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:right;justify-self:stretch}
 .snb-fc-cover-track{height:13px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;position:relative;justify-self:start}
 .snb-fc-cover-track i{position:absolute;right:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(270deg,#5be39a,#2fb3a6)}
 .snb-fc-cover-pct{font:800 11.5px Cairo,sans-serif;color:#b9f2d8;text-align:left;white-space:nowrap}
-.snb-fc-legend{display:flex;justify-content:center;gap:16px;font:10.5px Cairo,sans-serif;margin-top:7px;color:rgba(255,255,255,.75)}
+.snb-fc-legend{display:flex;justify-content:center;gap:16px;font:10.5px Cairo,sans-serif;margin-top:4px;color:rgba(255,255,255,.75)}
 .snb-fc-sq{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:4px}
 .snb-fc-sq.pale{background:rgba(255,255,255,.18)}.snb-fc-sq.green{background:#5be39a}
 .snb-fc-legend>span:last-child{color:#b9f2d8}
 .snb-fc-foot{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.6);margin-top:6px}
-.snb-fc-sub{text-align:center;font:10px Cairo,sans-serif;color:#b9f2d8;margin-bottom:9px}
-.snb-fc-fails{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:rtl}
-.snb-fc-fail{height:58px;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.snb-fc-sub{text-align:center;font:10px Cairo,sans-serif;color:#b9f2d8;margin-bottom:6px}
+.snb-fc-fails{display:grid;grid-template-columns:1fr 1fr;gap:5px;direction:rtl}
+.snb-fc-fail{height:52px;box-sizing:border-box;padding:5px 10px;min-width:0;overflow:hidden;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
 .snb-fc-fail-head,.snb-fc-fail-base{display:flex;justify-content:space-between;align-items:center;direction:rtl}
-.snb-fc-fail-head span{font:700 13px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:87%}
-.snb-fc-fail-head b{font:800 10.5px Cairo,sans-serif;color:#7fd6e0;direction:ltr}
-.snb-fc-fail-base{margin-top:4px}
-.snb-fc-fail-base strong{font:800 19px Cairo,sans-serif;color:#5be39a;line-height:1}
+.snb-fc-fail-head{line-height:1.2;height:16px}
+.snb-fc-fail-head span{font:700 13px Cairo,sans-serif;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:87%}
+.snb-fc-fail-head b{font:800 10.5px Cairo,sans-serif;line-height:1.2;color:#7fd6e0;direction:ltr}
+.snb-fc-fail-base{height:22px;margin-top:4px}
+.snb-fc-fail-base strong{font:800 19px Cairo,sans-serif;color:#5be39a;line-height:1;white-space:nowrap}
 .snb-fc-meter{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin:0 10px}
 .snb-fc-meter i{display:block;height:6px;background:#2fb3a6;border-radius:3px}
-.snb-fc-fail-base small{font:12px Cairo,sans-serif;color:#b9f2d8;direction:ltr}
-.snb-fc-first-pills{display:flex;gap:8px;margin-bottom:10px;direction:rtl}
+.snb-fc-fail-base small{font:12px Cairo,sans-serif;color:#b9f2d8;direction:ltr;line-height:1;white-space:nowrap}
+.snb-fc-first-pills{display:flex;gap:8px;margin-bottom:8px;direction:rtl}
 .snb-fc-first-pills span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:5px 6px;font:700 11px Cairo,sans-serif}
 .snb-fc-first-pills span:first-child{background:rgba(91,227,154,.15);border:1px solid rgba(91,227,154,.4);color:#5be39a}
 .snb-fc-first-pills span:last-child{background:rgba(127,214,224,.12);border:1px solid rgba(127,214,224,.4);color:#7fd6e0}
 .snb-fc-first>input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
 .snb-fc-first-body{display:flex;gap:12px;direction:rtl;width:100%}
-.snb-fc-hour-tabs{width:100px;flex:0 0 100px;max-height:204px;overflow-y:auto}
-.snb-fc-hour-tabs label{display:block;text-align:center;padding:10px 0;margin-bottom:8px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);cursor:pointer}
+.snb-fc-hour-tabs{width:100px;flex:0 0 100px;max-height:184px;overflow-y:auto}
+.snb-fc-hour-tabs label{display:block;text-align:center;padding:8px 0;margin-bottom:6px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);cursor:pointer}
 .snb-fc-hour-tabs strong{display:block;font:800 18px Cairo,sans-serif;line-height:1.1}
 .snb-fc-hour-tabs small{display:block;color:#b9f2d8;font:10.5px Cairo,sans-serif}
-.snb-fc-hour-panels{flex:1;min-width:0;height:204px;overflow-y:auto}
+.snb-fc-hour-panels{flex:1;min-width:0;height:184px;overflow-y:auto}
 .snb-fc-hour-panel{display:none;direction:rtl}
 .snb-fc-hour-panel>strong{display:block;color:#b9f2d8;font:700 12px Cairo,sans-serif;margin-bottom:5px}
 .snb-fc-hour-person{display:flex;justify-content:space-between;align-items:center;border-radius:10px;background:rgba(255,255,255,.07);padding:5px 10px;margin-bottom:5px;font:700 13px Cairo,sans-serif;gap:8px}
 .snb-fc-hour-person span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snb-fc-hour-person time{font:12px Cairo,sans-serif;direction:ltr;color:#7fd6e0}
 .snb-fc-hour-panel p{font:12px Cairo,sans-serif;color:#b9f2d8}
-.snb-fc-first-note{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.55);margin-top:8px}
+.snb-fc-first-note{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.55);margin-top:4px}
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3){position:relative!important}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) [data-testid="stElementContainer"]{position:static!important}
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details{position:static}
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details>summary{
- position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;cursor:pointer}
+ position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;cursor:pointer}
+.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:6px}
+.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details>summary{min-height:28px}
+.st-key-snb_visual_board .st-key-snb_activity_card_5 .snb-pr-detail-btn{margin-top:0}
 </style>
 """, unsafe_allow_html=True)
 
@@ -9831,7 +9836,6 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             '<span><i class="snb-fc-sq pale"></i>المغطاة (الكلية)</span>'
             '<span><i class="snb-fc-sq green"></i>ناجحة</span>'
             '<span>ناجحة/المغطاة · نسبة النجاح</span></div>'
-            '<div class="snb-fc-foot">مرتبة حسب المغطاة · الباقي في «عرض التفاصيل»</div>'
         )
         fc_failed = unsuccessful_rows(unsuccessful, full_unsuccessful_total)
         fc_max_bad = max([row[1] for row in fc_failed] or [1])
