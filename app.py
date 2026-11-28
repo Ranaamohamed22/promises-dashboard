@@ -10008,7 +10008,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         live_promise = (
             '<div class="snb-live-subtitle">«واعد بالسداد» · محصل 15 مكالمة فأكثر</div>'
             '<div class="snb-live-vertical">' + promise_columns + '</div>'
-        )
+        ) if not qualifying.empty else None
         # Exact matching Sub State rows, computed from the current filtered frame.
         sub_col = _snb_find_column(frame, "Sub State", "الحالة الفرعية")
         wrong_phone = (
