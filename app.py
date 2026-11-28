@@ -9289,11 +9289,12 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
  height:100%;text-align:center;color:#fff;overflow:hidden}
 .st-key-snb_visual_board .snb-live-plot{
- position:relative;flex:1 1 auto;min-height:0;width:100%}
-.st-key-snb_visual_board .snb-live-plot>strong{
- position:absolute;bottom:calc(max(4px,var(--snb-bar-ratio) * (100% - 38px)) + 5px);
+ position:relative;flex:1 1 auto;min-height:0;width:100%;padding-top:38px;box-sizing:border-box}
+.st-key-snb_visual_board .snb-live-height{position:relative;height:100%;width:100%}
+.st-key-snb_visual_board .snb-live-height>strong{
+ position:absolute;bottom:calc(max(4px,var(--snb-bar-pct)) + 5px);
  left:0;width:100%;font:800 13px Cairo,sans-serif;color:#fff;line-height:1.2;white-space:nowrap}
-.st-key-snb_visual_board .snb-live-plot>strong small{
+.st-key-snb_visual_board .snb-live-height>strong small{
  display:block;font:400 11px Cairo,sans-serif;color:#fff;line-height:1.2}
 .st-key-snb_visual_board .snb-live-vertical-item>.snb-live-label{
  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;box-sizing:border-box;
@@ -9302,7 +9303,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
  color:#fff}
 .st-key-snb_visual_board .snb-live-vertical-track{
  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
- height:max(4px,var(--snb-bar-ratio) * (100% - 38px));
+ height:max(4px,var(--snb-bar-pct));
  width:min(33px,85%);display:block;border-radius:8px 8px 2px 2px;
  background:transparent;overflow:hidden}
 .st-key-snb_visual_board .snb-live-vertical-track>i{
@@ -9316,7 +9317,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow{min-height:25px;grid-template-columns:37% minmax(0,1fr) 25%}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow span{font:600 11px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow b{font:700 11px Cairo,sans-serif;color:#fff}
-.st-key-snb_visual_board .snb-live-states .snb-live-plot>strong small{font:800 13px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board .snb-live-states .snb-live-height>strong small{font:800 13px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-product .snb-pr-product-gauge{margin:0 auto 4px;top:-26px}
 .st-key-snb_visual_board .snb-live-product .snb-v-ring-center small{font:600 10px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-product-chips{display:flex;direction:rtl;gap:38px;justify-content:center;align-items:center}
@@ -9368,7 +9369,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{
   font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left;white-space:nowrap}
 .st-key-snb_visual_board .snb-live-states{height:232px;max-height:232px}
-.st-key-snb_visual_board .snb-live-states .snb-live-plot>strong small{font:400 11px Cairo,sans-serif}
+.st-key-snb_visual_board .snb-live-states .snb-live-height>strong small{font:400 11px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-product .snb-live-product-chips{transform:none}
 /* Excluded footnotes: intentionally smaller than the 11px chart-label rule. */
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-legend,.snb-fc-first-note,.snb-fc-foot){font-size:9px!important;font-weight:600!important}
@@ -10039,12 +10040,12 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             sub = (f'<small>{html_escape(str(secondary))}</small>'
                    if secondary is not None else "")
             return (
-                f'<div class="snb-live-vertical-item" style="--snb-bar-ratio:{ratio:.6f}">'
-                '<div class="snb-live-plot">'
+                f'<div class="snb-live-vertical-item" style="--snb-bar-pct:{100*ratio:.4f}%">'
+                '<div class="snb-live-plot"><div class="snb-live-height">'
                 f'<strong>{html_escape(str(headline))}{sub}</strong>'
                 '<span class="snb-live-vertical-track">'
                 f'<i style="background:linear-gradient(0deg,{color},rgba(255,255,255,.16))"></i>'
-                '</span></div>'
+                '</span></div></div>'
                 f'<small class="snb-live-label" title="{html_escape(str(label),quote=True)}">'
                 f'{safe_label}</small></div>'
             )
