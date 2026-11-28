@@ -12159,15 +12159,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
         if ready_excel and ready_excel.get("signature") == export_signature:
             if activity_kind == "أسبوعي":
                 st.success("✅ ملف النشاط الأسبوعي جاهز — اضغطي «تحميل نشاط SNB» لتنزيل Excel.")
-            st.download_button(
-                "تحميل نشاط SNB",
-                data=ready_excel["data"],
-                file_name=ready_excel["file_name"],
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="download_snb_activity_weekly_visible"
-                if activity_kind == "أسبوعي" else "download_snb_activity_visible",
-                on_click="ignore"
-            )
             with _snb_activity_download_slot.container():
                 st.download_button(
                     "تحميل نشاط SNB",
@@ -14534,14 +14525,16 @@ elif page_uploaded is None:
               max-height:44px!important;overflow:hidden!important}
             /* Top-row download remains visible only after review approval. */
             .st-key-snb_activity_header_row [data-testid="stColumn"]:has(.st-key-download_snb_activity_processed){
-              display:flex!important;align-items:center!important;justify-content:flex-start!important}
+              display:flex!important;flex-direction:column!important;align-self:stretch!important;
+              align-items:stretch!important;justify-content:flex-end!important}
+            .st-key-snb_activity_header_row .st-key-download_snb_activity_processed{
+              margin-top:auto!important}
             .st-key-snb_activity_header_row .st-key-download_snb_activity_processed button{
               background:#fff!important;color:#0a7a3f!important;
-              border:1px solid #b9f2d8!important;border-radius:999px!important;
-              font:800 13px Cairo,sans-serif!important;white-space:nowrap!important;
-              height:42px!important;padding:7px 17px!important}
-            .st-key-snb_activity_header_row .st-key-download_snb_activity_processed button::before{
-              content:"⬇";margin-inline-end:7px;color:#0a7a3f}
+              border:1px solid rgba(250,250,250,.2)!important;border-radius:8px!important;
+              font:400 16px "Source Sans Pro","Source Sans 3",sans-serif!important;
+              white-space:nowrap!important;box-sizing:border-box!important;
+              height:40px!important;min-height:40px!important;padding:4px 12px!important}
             .st-key-snb_activity_header_row .st-key-download_snb_activity_processed button *{
               color:#0a7a3f!important;-webkit-text-fill-color:#0a7a3f!important}
             </style>""",unsafe_allow_html=True)
