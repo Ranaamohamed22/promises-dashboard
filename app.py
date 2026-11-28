@@ -9096,7 +9096,7 @@ def _snb_activity_visual_dashboard(result, collector_col, notes_col, kind, perio
     activity_export_style = """
 <style>
 /* Ranked horizontal collector bars, card 1 only. */
-.st-key-snb_visual_board [class*="st-key-snb_activity_card_1"] [data-testid="stMarkdown"] strong{
+.st-key-snb_visual_board .st-key-snb_activity_card_1 [data-testid="stMarkdown"] strong{
  text-align:center}
 .st-key-snb_visual_board .snb-v-callbars{
  direction:rtl;display:flex;flex-direction:column;justify-content:start;
