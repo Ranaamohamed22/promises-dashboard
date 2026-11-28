@@ -9757,12 +9757,117 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             ("المكالمات حسب المنتج",None,d10,custom10),
             (f"عملاء اتكلمنا معاهم أكتر من مرة ({len(repeat)})",None,d11,custom11)
         ]
-        for start in range(0,len(cards),3):
+        # The cards list above remains the byte-identical legacy HTML export source.
+        # Only the live Streamlit visual ordering changes.
+        fc_top = covered_success_rows(calls, success)
+        fc_max = max([row[1] for row in fc_top] or [1])
+        fc_rows = "".join(
+            '<div class="snb-fc-cover-row">'
+            f'<span class="snb-fc-cover-name">{html_escape(short_name(name))}</span>'
+            f'<div class="snb-fc-cover-track" style="width:{100*covered/max(1,fc_max):.2f}%">'
+            f'<i style="width:{100*ok/max(1,covered):.2f}%"></i></div>'
+            f'<span class="snb-fc-cover-pct">{ok}/{covered} · {pct}%</span></div>'
+            for name,covered,ok,pct in fc_top
+        )
+        fc1_html = (
+            '<div class="snb-fc-cover-list">' + fc_rows +
+            '</div><div class="snb-fc-legend">'
+            '<span><i class="snb-fc-sq pale"></i>المغطاة (الكلية)</span>'
+            '<span><i class="snb-fc-sq green"></i>ناجحة</span>'
+            '<span>ناجحة/المغطاة · نسبة النجاح</span></div>'
+            '<div class="snb-fc-foot">مرتبة حسب المغطاة · الباقي في «عرض التفاصيل»</div>'
+        )
+        fc_failed = unsuccessful_rows(unsuccessful, full_unsuccessful_total)
+        fc_max_bad = max([row[1] for row in fc_failed] or [1])
+        fc2_html = (
+            f'<div class="snb-fc-sub">نسبة كل محصل من إجمالي غير الناجحة ({full_unsuccessful_total})</div>'
+            '<div class="snb-fc-fails">' +
+            "".join(
+                '<div class="snb-fc-fail">'
+                f'<div class="snb-fc-fail-head"><span>{html_escape(short_name(name))}</span>'
+                f'<b>#{rank}</b></div><div class="snb-fc-fail-base">'
+                f'<strong>{count}</strong><span class="snb-fc-meter"><i style="width:{100*count/max(1,fc_max_bad):.2f}%"></i></span>'
+                f'<small>{pct:.1f}%</small></div></div>'
+                for rank,(name,count,pct) in enumerate(fc_failed,1)
+            ) + '</div>'
+        )
+        fc_firsts, fc_hours, fc_default = first_call_hours(names, timestamps)
+        fc3_html = '<div class="snb-fc-empty">—</div>'
+        if not fc_firsts.empty:
+            fc_first_name, fc_first_dt = fc_firsts.index[0], fc_firsts.iloc[0]
+            fc_last_name, fc_last_dt = fc_firsts.index[-1], fc_firsts.iloc[-1]
+            fc3_pills = (
+                '<div class="snb-fc-first-pills">'
+                f'<span>أول: {fc_first_dt:%H:%M} · {html_escape(short_name(fc_first_name))}</span>'
+                f'<span>آخر: {fc_last_dt:%H:%M} · {html_escape(short_name(fc_last_name))}</span>'
+                '</div>'
+            )
+            fc3_inputs = "".join(
+                f'<input type="radio" name="snb-fc-first-hours" id="snb-fs-h{hour:02d}"'
+                + (" checked" if hour == fc_default else "") + '>'
+                for hour in fc_hours
+            )
+            fc3_styles = "".join(
+                f'#snb-fs-h{hour:02d}:checked ~ .snb-fc-first-body .snb-fc-panel-h{hour:02d}'
+                '{display:block}'
+                f'#snb-fs-h{hour:02d}:checked ~ .snb-fc-first-body label[for="snb-fs-h{hour:02d}"]'
+                '{border-color:#5be39a;background:linear-gradient(135deg,rgba(47,181,166,.55),rgba(91,227,154,.4));box-shadow:0 0 16px rgba(91,227,154,.5);color:#fff}'
+                for hour in fc_hours
+            )
+            fc3_tabs = "".join(
+                f'<label for="snb-fs-h{hour:02d}"><strong>{hour:02d}:00</strong>'
+                f'<small>{len(rows)} محصل</small></label>' for hour,rows in fc_hours.items()
+            )
+            fc3_panels = "".join(
+                f'<div class="snb-fc-hour-panel snb-fc-panel-h{hour:02d}">'
+                f'<strong>{hour:02d}:00 · {len(rows)} محصل</strong>'
+                + ("".join(
+                    '<div class="snb-fc-hour-person">'
+                    f'<span>{html_escape(short_name(name))}</span><time>{dt:%H:%M}</time>'
+                    '</div>' for name,dt in rows
+                ) if rows else '<p>ما حدش بدأ في الساعة دي</p>') + '</div>'
+                for hour,rows in fc_hours.items()
+            )
+            fc3_html = (
+                fc3_pills + f'<style>{fc3_styles}</style>'
+                '<div class="snb-fc-first">' + fc3_inputs +
+                '<div class="snb-fc-first-body"><div class="snb-fc-hour-tabs">' + fc3_tabs +
+                '</div><div class="snb-fc-hour-panels">' + fc3_panels + '</div></div></div>'
+                '<div class="snb-fc-first-note">اسحبي لتحت لباقي الأسماء · بدأ = أول مكالمة للمحصل</div>'
+            )
+        fc_all_records, fc_all_raw = _fc_records(frame, "all")
+        fc_bad_records, fc_bad_raw = _fc_records(frame.loc[rated.eq("غير ناجحة")],
+                                                  "unsuccessful", unsuccessful.sort_values(ascending=False,kind="stable").index)
+        fc_first_records, fc_first_raw = _fc_records(frame, "first")
+        fc_display = [
+            ("fc1", "المغطاة والناجحة لكل محصل" + (" (أعلى 8)" if len(calls)>8 else ""),
+             fc1_html,fc_all_records,fc_all_raw,["المحصل","العميل","وقت المكالمة","الحالة"],True,"مكالمة"),
+            ("fc2", cards[2][0],fc2_html,fc_bad_records,fc_bad_raw,
+             ["المحصل","العميل","وقت المكالمة","الحالة النهائية"],False,"مكالمة"),
+            ("fc3", "مين بدأ الأول ومين بدأ الأخير",fc3_html,fc_first_records,fc_first_raw,
+             ["المحصل","وقت أول مكالمة","الساعة","ملاحظة"],False,"محصل")
+        ]
+        # Preserve existing registrations (and bytes) of Excel card exports 3 and 5.
+        if not preview:
+            _activity_modal_html(cards[2][0],cards[2][2],3)
+            _activity_modal_html(cards[4][0],cards[4][2],5)
+        # Other eight cards retain all original internal Streamlit keys and contents.
+        live_display = [("new",i) for i in range(3)] + [
+            ("old",i) for i in range(len(cards)) if i not in (2,4)
+        ]
+        for start in range(0,len(live_display),3):
             row = st.columns(3,gap="small")
-            for col,i in zip(row,range(start,min(start+3,len(cards)))):
+            for col,position in zip(row,range(start,min(start+3,len(live_display)))):
                 with col:
-                    title,figure,details,custom = cards[i]
-                    open_card(i+1,title,figure,details,i+1,custom)
+                    kind_of_card,index = live_display[position]
+                    if kind_of_card == "new":
+                        mid,title,custom,records,raw_rows,columns,filtering,unit = fc_display[index]
+                        open_fc_card(position+1,title,custom,mid,records,raw_rows,columns,
+                                     filter_status=filtering,count_label=unit,overlay=index<2)
+                    else:
+                        title,figure,details,custom = cards[index]
+                        open_card(position+1,title,figure,details,index+1,custom)
+
 
         summary = pd.DataFrame({
             "المحصل":calls.index,
@@ -9831,7 +9936,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             '.snb-v-table th{color:#b4d5dc;font-weight:700}'
             '.snb-v-total{color:#5be39a;font-weight:800}'
             '</style>'
-            '<details class="snb-v-summary"><summary>١٢. ملخص لكل محصل ('
+            '<details class="snb-v-summary"><summary>' + ''.join("٠١٢٣٤٥٦٧٨٩"[int(d)] for d in str(len(cards)+2)) + '. ملخص لكل محصل ('
             +html_escape(suffix)
             +')</summary><div class="snb-v-table-wrap"><table class="snb-v-table">'
             '<thead><tr><th>المحصل</th><th>المكالمات</th><th>نسبة الناجحة</th>'
