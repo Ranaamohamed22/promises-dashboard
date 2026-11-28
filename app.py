@@ -9095,6 +9095,27 @@ def _snb_activity_visual_dashboard(result, collector_col, notes_col, kind, perio
 
     activity_export_style = """
 <style>
+/* Ranked horizontal collector bars, card 1 only. */
+.st-key-snb_visual_board .st-key-snb_activity_card_1 [data-testid="stMarkdown"] strong{
+ text-align:center}
+.st-key-snb_visual_board .snb-v-callbars{
+ direction:rtl;display:flex;flex-direction:column;justify-content:start;
+ gap:6px;height:284px;max-height:284px;overflow:hidden;padding:2px 0}
+.st-key-snb_visual_board .snb-v-callrow{
+ direction:rtl;display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 44px;
+ gap:8px;align-items:center;min-height:22px;height:22px;box-sizing:border-box}
+.st-key-snb_visual_board .snb-v-callname{
+ direction:rtl;font:700 12px Cairo,sans-serif;white-space:nowrap;
+ text-overflow:ellipsis;overflow:hidden;text-align:right;color:var(--text)}
+.st-key-snb_visual_board .snb-v-calltrack{
+ height:13px;border-radius:999px;background:rgba(255,255,255,.1);
+ overflow:hidden;position:relative}
+.st-key-snb_visual_board .snb-v-callfill{
+ height:100%;border-radius:999px;background:linear-gradient(90deg,#2fb3a6,#5be39a)}
+.st-key-snb_visual_board .snb-v-callfill.snb-v-calltop{
+ background:linear-gradient(90deg,#5be39a,#b9f2d8)}
+.st-key-snb_visual_board .snb-v-callcount{
+ color:#b9f2d8;font:800 12px Cairo,sans-serif;text-align:left;white-space:nowrap}
 .st-key-snb_visual_board {direction:rtl}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"]{
  border:1px solid rgba(127,214,224,.28)!important;
@@ -9340,12 +9361,21 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         short_name = _snb_activity_short_name
 
         top = calls.head(10)
-        fig1 = fig_base()
-        fig1.add_trace(go.Bar(x=top.index.tolist(),y=top.tolist(),marker_color=colors[0],
-                              text=top.tolist(),textposition="outside"))
-        fig1.update_layout(margin=dict(l=7,r=7,t=20,b=35), bargap=.34)
-        fig1.update_xaxes(tickmode="array",tickvals=top.index.tolist(),
-                          ticktext=[short_name(n) for n in top.index],tickangle=0,autorange="reversed")
+        # Ranked horizontal SVG-free HTML bars; same exact top 10 and counts.
+        custom1 = (
+            '<div class="snb-v-callbars" dir="rtl">'
+            + "".join(
+                f'<div class="snb-v-callrow" title="{html_escape(str(name), quote=True)}">'
+                f'<span class="snb-v-callname">{html_escape(short_name(name))}</span>'
+                '<div class="snb-v-calltrack">'
+                f'<div class="snb-v-callfill{" snb-v-calltop" if rank == 0 else ""}" '
+                f'style="width:{100 * int(count) / max(1, int(top.max())):.2f}%"></div>'
+                '</div>'
+                f'<strong class="snb-v-callcount">{int(count):,}</strong>'
+                '</div>'
+                for rank, (name, count) in enumerate(top.items())
+            ) + '</div>'
+        )
         d1 = pd.DataFrame({"#":list(range(1,len(top)+1)),
                            "المحصل":top.index,"عدد المكالمات":top.values})
 
@@ -9574,7 +9604,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         ) + '</div>'
 
         cards = [
-            ("المكالمات لكل محصل" + (" (أعلى 10)" if len(calls)>10 else ""),fig1,d1,None),
+            ("المكالمات لكل محصل (أعلى 10)",None,d1,custom1),
             ("ناجحة / غير ناجحة لكل محصل",None,d2,custom2),
             ("أكتر المحصلين مكالمات غير ناجحة" + (" (أعلى 8)" if len(calls)>8 else ""),None,d3,custom3),
             ("أكتر المحصلين وقت مهدر" + (" (أعلى 8)" if len(calls)>8 else ""),None,d4,custom4),
@@ -14196,6 +14226,10 @@ elif page_uploaded is None:
               min-width:0!important;width:auto!important;flex:1 1 auto!important}
             html body .stApp .st-key-snb_activity_header_row .st-key-snb_activity_upload_card .uploaded-filename{
               min-width:0!important;max-width:100%!important}
+            /* Compact invisible style-only markdown wrappers above SNB KPI cards. */
+            .st-key-snb_activity_work_area [data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"]):not(:has(p,h1,h2,h3,h4,h5,li,table,details,article,section,svg,img,a,button,input)){
+              display:none!important}
+            .st-key-snb_activity_work_area .snb-act-kpi-panel{margin-top:8px!important}
             .st-key-snb_activity_header_row .st-key-snb_activity_upload_card{
               direction:rtl!important;display:flex!important;align-items:center!important;
               gap:14px!important;min-height:60px!important;padding:6px 14px!important;
