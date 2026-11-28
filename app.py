@@ -9316,7 +9316,9 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-funnel-step strong{font:700 22px Cairo,sans-serif;color:#fff;text-align:left;line-height:1.1}
 .st-key-snb_visual_board .snb-live-funnel-step small{display:block;font:700 11px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_6,.st-key-snb_activity_card_7,.st-key-snb_activity_card_8,.st-key-snb_activity_card_9,.st-key-snb_activity_card_10,.st-key-snb_activity_card_11,.st-key-snb_activity_card_13,.st-key-snb_activity_card_14) :is(.snb-v-hrow,.snb-v-lrow,.snb-v-hrow b,.snb-v-lrow b,.snb-v-heat small,.snb-v-heat strong,.snb-v-horizontal-list small,.snb-v-rank-row,.snb-v-ring-center small){font-size:11px!important;font-weight:700!important;color:#fff!important;opacity:1!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-cover-pct,.snb-fc-cover-name,.snb-fc-fail-base small,.snb-fc-fail-head b,.snb-fc-hour-tabs small,.snb-fc-hour-panel strong,.snb-fc-hour-person time,.snb-fc-first-note,.snb-fc-legend,.snb-fc-sub){font-weight:700!important;font-size:max(11px,1em);color:#fff!important;opacity:1!important}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-cover-pct,.snb-fc-cover-name,.snb-fc-fail-base small,.snb-fc-fail-head b,.snb-fc-hour-tabs small,.snb-fc-hour-panel strong,.snb-fc-hour-person time,.snb-fc-sub){font-weight:700!important;font-size:max(11px,1em);color:#fff!important;opacity:1!important}
+/* Excluded footnotes: intentionally smaller than the 11px chart-label rule. */
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-legend,.snb-fc-first-note,.snb-fc-foot){font-size:9px!important;font-weight:600!important}
 </style>
 """, unsafe_allow_html=True)
 
