@@ -9492,16 +9492,16 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 + '</div></div></div>'
             )
 
+        def _snb_activity_details_pill():
+            """Shared visual button for all 12 Activity cards (modal builders unchanged)."""
+            return '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+
         def _activity_details_html(title, detail, key):
             # Same HTML component and close/backdrop classes as promises.
             return (
                 '<details class="snb-pr-details snb-v-details"><summary>'
-                '<span class="snb-pr-detail-btn snb-pr-btn-open">'
-                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" '
-                'stroke="currentColor" stroke-width="2.4">'
-                '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z"/>'
-                '<circle cx="12" cy="12" r="3"/></svg>عرض التفاصيل</span>'
-                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                + _snb_activity_details_pill()
+                + '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
                 '</summary>' + _activity_modal_html(title, detail, key) + '</details>'
             )
 
@@ -9554,8 +9554,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                    if filter_status else "")
             return (
                 '<details class="snb-pr-details snb-v-details"><summary>'
-                '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
-                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                + _snb_activity_details_pill()
+                + '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
                 '</summary><div class="snb-m-panel"><div class="snb-m-box">'
                 + radios +
                 '<div class="snb-m-head"><span class="snb-m-ic">📋</span><div class="snb-m-t">'
