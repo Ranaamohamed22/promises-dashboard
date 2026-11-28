@@ -9285,6 +9285,41 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 </style>
 """, unsafe_allow_html=True)
 
+    # Content-only styles for SNB live cards 4–12. The shared card frames,
+    # titles, modals and hover pills are inherited from open_card / Promises.
+    st.markdown("""
+<style>
+.st-key-snb_visual_board .snb-live-subtitle{font:700 11px Cairo,sans-serif;color:#b9f2d8;text-align:center;margin:0 0 9px;white-space:nowrap}
+.st-key-snb_visual_board .snb-live-vertical{display:flex;align-items:flex-end;justify-content:space-around;gap:5px;direction:rtl;height:232px;max-height:232px;padding:4px 2px 0;box-sizing:border-box;overflow:hidden}
+.st-key-snb_visual_board .snb-live-vertical-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;text-align:center;color:#fff}
+.st-key-snb_visual_board .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif;color:#fff;line-height:1.25;white-space:nowrap}
+.st-key-snb_visual_board .snb-live-vertical-item>strong small{font:700 11px Cairo,sans-serif;color:#fff;display:block}
+.st-key-snb_visual_board .snb-live-vertical-item>small{font:700 11px Cairo,sans-serif;color:#fff;line-height:1.35;max-height:42px;overflow:hidden;overflow-wrap:anywhere}
+.st-key-snb_visual_board .snb-live-vertical-track{height:150px;width:min(33px,85%);flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;border-radius:8px 8px 3px 3px;background:rgba(255,255,255,.07);overflow:hidden}
+.st-key-snb_visual_board .snb-live-vertical-track>i{display:block;width:100%;border-radius:8px 8px 2px 2px;min-height:2px}
+.st-key-snb_visual_board .snb-live-separator{height:184px;width:1px;flex:0 0 1px;background:rgba(255,255,255,.35);align-self:center}
+.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat-grid{min-height:0!important;gap:5px!important}
+.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat{height:62px!important;max-height:62px!important;min-height:0!important;padding:4px 7px!important}
+.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat strong{font-size:18px!important;line-height:1.1!important}
+.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat small{font-size:11px!important;font-weight:700!important;color:#fff!important;opacity:1!important}
+.st-key-snb_visual_board .snb-live-classification{min-height:0;max-height:252px;overflow-y:auto;gap:9px}
+.st-key-snb_visual_board .snb-live-classification .snb-v-lrow{min-height:25px;grid-template-columns:37% minmax(0,1fr) 25%}
+.st-key-snb_visual_board .snb-live-classification .snb-v-lrow span{font:700 11px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board .snb-live-classification .snb-v-lrow b{font:700 11px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board .snb-live-states .snb-live-vertical-track{height:155px}
+.st-key-snb_visual_board .snb-live-product .snb-pr-product-gauge{margin:0 auto 4px}
+.st-key-snb_visual_board .snb-live-product-chips{display:flex;direction:rtl;gap:38px;justify-content:center;align-items:center}
+.st-key-snb_visual_board .snb-live-product-chips span{font:700 17px Cairo,sans-serif;color:#fff;background:rgba(255,255,255,.10);border-radius:8px;padding:7px 14px;white-space:nowrap}
+.st-key-snb_visual_board .snb-live-funnel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:260px}
+.st-key-snb_visual_board .snb-live-funnel-step{height:60px;min-height:60px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding:5px 14px;border-radius:12px;border:1px solid var(--snb-funnel-accent);background:linear-gradient(110deg,color-mix(in srgb,var(--snb-funnel-accent) 72%,transparent),color-mix(in srgb,var(--snb-funnel-accent) 24%,transparent));color:#fff;direction:rtl}
+.st-key-snb_visual_board .snb-live-funnel-step span{font:700 13px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board .snb-live-funnel-step strong{font:700 22px Cairo,sans-serif;color:#fff;text-align:left;line-height:1.1}
+.st-key-snb_visual_board .snb-live-funnel-step small{display:block;font:700 11px Cairo,sans-serif;color:#fff}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_6,.st-key-snb_activity_card_7,.st-key-snb_activity_card_8,.st-key-snb_activity_card_9,.st-key-snb_activity_card_10,.st-key-snb_activity_card_11,.st-key-snb_activity_card_13,.st-key-snb_activity_card_14) :is(.snb-v-hrow,.snb-v-lrow,.snb-v-hrow b,.snb-v-lrow b,.snb-v-heat small,.snb-v-heat strong,.snb-v-horizontal-list small,.snb-v-rank-row,.snb-v-ring-center small){font-size:11px!important;font-weight:700!important;color:#fff!important;opacity:1!important}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-cover-pct,.snb-fc-cover-name,.snb-fc-fail-base small,.snb-fc-fail-head b,.snb-fc-hour-tabs small,.snb-fc-hour-panel strong,.snb-fc-hour-person time,.snb-fc-first-note,.snb-fc-legend,.snb-fc-sub){font-weight:700!important;font-size:max(11px,1em);color:#fff!important;opacity:1!important}
+</style>
+""", unsafe_allow_html=True)
+
     _activity_downloads = {}
     with st.container(key="snb_visual_board"):
         if preview:
@@ -9911,9 +9946,171 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         if not preview:
             _activity_modal_html(cards[2][0],cards[2][2],3)
             _activity_modal_html(cards[4][0],cards[4][2],5)
-        # Other eight cards retain all original internal Streamlit keys and contents.
+        # New live presentation only. The old cards[] above MUST remain the
+        # unmodified source for the historical HTML dashboard export.
+        final_col = _snb_find_column(frame, "Final State", "الحالة النهائية")
+        if final_col:
+            promise_flag = frame[final_col].fillna("").astype(str).str.strip().str.startswith("واعد")
+        else:
+            promise_flag = pd.Series(False, index=frame.index)
+        qualifying = calls.loc[calls.ge(15)]
+        qualifying_promises = names.loc[promise_flag].value_counts().reindex(
+            qualifying.index, fill_value=0
+        )
+        promise_detail = pd.DataFrame({
+            "المحصل": qualifying.index,
+            "المكالمات": qualifying.values,
+            "مكالمات الوعد": qualifying_promises.values,
+            "نسبة الوعود": [
+                round(100 * int(qualifying_promises.get(name, 0)) / max(1, int(count)), 1)
+                for name, count in qualifying.items()
+            ],
+        })
+        promise_sorted = promise_detail.sort_values(
+            ["نسبة الوعود", "المكالمات", "المحصل"],
+            ascending=[False, False, True], kind="stable"
+        ).reset_index(drop=True)
+        # Show distinct best/worst collectors when fewer than six qualify.
+        best_count = min(3, len(promise_sorted))
+        worst_count = min(3, max(0, len(promise_sorted) - best_count))
+        shown_promises = list(promise_sorted.head(best_count).itertuples(index=False, name=None))
+        if worst_count:
+            shown_promises += list(promise_sorted.tail(worst_count).iloc[::-1].itertuples(index=False, name=None))
+        promise_max = max([float(row[3]) for row in shown_promises] or [1.0])
+        promise_columns = "".join(
+            '<div class="snb-live-vertical-item">'
+            f'<strong>{float(rate):.1f}%</strong>'
+            f'<span class="snb-live-vertical-track"><i style="height:{100*float(rate)/max(1,promise_max):.2f}%;'
+            f'background:linear-gradient(0deg,{("#5be39a" if index < best_count else "#7fd6e0")},'
+            f'rgba(255,255,255,.16))"></i></span>'
+            f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
+            '</div>'
+            for index, (name, count, promised, rate) in enumerate(shown_promises)
+        )
+        if best_count and worst_count:
+            promise_columns = (
+                "".join(
+                    '<div class="snb-live-vertical-item">'
+                    f'<strong>{float(row[3]):.1f}%</strong>'
+                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#5be39a,rgba(255,255,255,.16))"></i></span>'
+                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
+                    for row in shown_promises[:best_count]
+                ) + '<i class="snb-live-separator"></i>' +
+                "".join(
+                    '<div class="snb-live-vertical-item">'
+                    f'<strong>{float(row[3]):.1f}%</strong>'
+                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#7fd6e0,rgba(255,255,255,.16))"></i></span>'
+                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
+                    for row in shown_promises[best_count:]
+                )
+            )
+        live_promise = (
+            '<div class="snb-live-subtitle">«واعد بالسداد» · محصل 15 مكالمة فأكثر</div>'
+            '<div class="snb-live-vertical">' + promise_columns + '</div>'
+        )
+        # Exact matching Sub State rows, computed from the current filtered frame.
+        sub_col = _snb_find_column(frame, "Sub State", "الحالة الفرعية")
+        wrong_phone = (
+            frame[sub_col].fillna("").astype(str).str.strip().isin(
+                ("الرقم غير صحيح", "الجوال مغلق")
+            ) if sub_col else pd.Series(False, index=frame.index)
+        )
+        update_counts = names.loc[wrong_phone].value_counts()
+        update_detail = pd.DataFrame({
+            "المحصل": update_counts.index,
+            "أرقام محتاجة تحديث": update_counts.values
+        })
+        update_top = update_counts.head(6)
+        update_max = max([int(v) for v in update_top.values] or [1])
+        live_update = (
+            '<div class="snb-live-subtitle">الرقم غير صحيح · الجوال مغلق</div>'
+            '<div class="snb-live-vertical">' +
+            "".join(
+                '<div class="snb-live-vertical-item">'
+                f'<strong>{int(count)}</strong>'
+                f'<span class="snb-live-vertical-track"><i style="height:{100*int(count)/max(1,update_max):.2f}%;'
+                'background:linear-gradient(0deg,#5be39a,#7fd6e0)"></i></span>'
+                f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
+                '</div>'
+                for name, count in update_top.items()
+            ) + '</div>'
+        )
+        # Clone the existing hourly chart for live presentation, leaving the
+        # historical HTML/Excel charts and hourly counts entirely unchanged.
+        fig6_live = go.Figure(fig6)
+        fig6_live.update_layout(
+            font=dict(color="#fff", family="Arial", size=12),
+            margin=dict(l=44, r=15, t=23, b=29)
+        )
+        fig6_live.update_xaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
+        fig6_live.update_yaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
+        fig6_live.update_traces(
+            textfont=dict(size=13, color="#fff", family="Arial Black"),
+            textposition=(["middle right"] + ["top center"] * (len(hourly)-1))
+            if len(hourly) else "top center",
+            selector=dict(type="scatter")
+        )
+        # Live classification reuses the exact existing value-counts/percentages.
+        live_classification = (
+            '<div class="snb-v-lollipop snb-live-classification">' +
+            "".join(
+                f'<div class="snb-v-lrow"><span title="{html_escape(str(row["التصنيف"]),quote=True)}">{html_escape(str(row["التصنيف"]))}</span>'
+                f'<div class="snb-v-ltrack"><i style="width:{100*int(row["عدد المكالمات"])/max(1,int(d9["عدد المكالمات"].max())):.1f}%;background:{colors[i%len(colors)]}"></i>'
+                f'<em style="left:{100*int(row["عدد المكالمات"])/max(1,int(d9["عدد المكالمات"].max())):.1f}%;background:{colors[i%len(colors)]};'
+                'transform:translate(-50%,-50%);width:11px;height:11px"></em></div>'
+                f'<b>{int(row["عدد المكالمات"])} · {float(row["%"]):.0f}%</b></div>'
+                for i, (_, row) in enumerate(d9.sort_values("عدد المكالمات", ascending=False,kind="stable").iterrows())
+            ) + '</div>'
+        )
+        # Live status categories are bars, with the same d8 total and percentages.
+        live_status = (
+            '<div class="snb-live-vertical snb-live-states">' +
+            "".join(
+                '<div class="snb-live-vertical-item">'
+                f'<strong>{int(row["عدد المكالمات"])}<small>{float(row["%"]):.1f}%</small></strong>'
+                f'<span class="snb-live-vertical-track"><i style="height:{100*int(row["عدد المكالمات"])/max(1,int(d8["عدد المكالمات"].max())):.2f}%;background:linear-gradient(0deg,{colors[i%len(colors)]},rgba(255,255,255,.12))"></i></span>'
+                f'<small title="{html_escape(str(row["الحالة"]),quote=True)}">{html_escape(str(row["الحالة"]))}</small>'
+                '</div>'
+                for i, (_, row) in enumerate(d8.iterrows())
+            ) + '</div>'
+        )
+        # Preserve the donut SVG/arcs and input grouping; alter count chips only.
+        live_product = (
+            '<div class="snb-v-donut snb-pr-product-section snb-live-product">'
+            '<div class="snb-pr-product-gauge">' + _ring_svg +
+            f'<strong class="snb-v-ring-center">{total:,}<small>مكالمة</small></strong></div>'
+            '<div class="snb-live-product-chips">' +
+            "".join(
+                f'<span>{html_escape(product)} · {int(pv.get(product,0))}</span>'
+                for product in ("CC+PF", "RF")
+            ) + '</div></div>'
+        )
+        funnel_widths = (100, 72, 48)
+        live_repeat = (
+            '<div class="snb-live-funnel">' +
+            "".join(
+                f'<div class="snb-live-funnel-step" style="width:{funnel_widths[min(i,len(funnel_widths)-1)]}%;'
+                f'--snb-funnel-accent:{colors[i%len(colors)]}">'
+                f'<span>{html_escape(str(row["عدد مرات الاتصال"]))}</span>'
+                f'<strong>{int(row["عدد العملاء"])}<small>{float(row["%"]):.1f}%</small></strong></div>'
+                for i, (_, row) in enumerate(d11.iterrows())
+            ) + '</div>'
+        )
+        # Overrides affect live graphics ONLY: no changes to cards[] or HTML export.
+        live_overrides = {
+            3: (None, d4, custom4),  # existing data; compacted by scoped CSS
+            5: (fig6_live, d6, None),
+            6: (None, d7, custom7),
+            7: (None, d8, live_status),
+            8: (None, d9, live_classification),
+            9: (None, d10, live_product),
+            10: (None, d11, live_repeat),
+        }
+        # 1-3 stay precisely as before; remaining live cards are ordered RTL.
         live_display = [("new",i) for i in range(3)] + [
-            ("old",i) for i in range(len(cards)) if i not in (2,4)
+            ("promise", None), ("old", 5), ("old", 3),
+            ("update", None), ("old", 8), ("old", 6),
+            ("old", 7), ("old", 9), ("old", 10),
         ]
         for start in range(0,len(live_display),3):
             row = st.columns(3,gap="small")
@@ -9924,8 +10121,17 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                         mid,title,custom,records,raw_rows,columns,filtering,unit = fc_display[index]
                         open_fc_card(position+1,title,custom,mid,records,raw_rows,columns,
                                      filter_status=filtering,count_label=unit,overlay=index<2)
+                    elif kind_of_card == "promise":
+                        open_card(position+1, "نسبة الوعود لكل محصل", None,
+                                  promise_detail, 13, live_promise)
+                    elif kind_of_card == "update":
+                        open_card(position+1, "أرقام محتاجة تحديث", None,
+                                  update_detail, 14, live_update)
                     else:
                         title,figure,details,custom = cards[index]
+                        figure,details,custom = live_overrides.get(
+                            index, (figure,details,custom)
+                        )
                         open_card(position+1,title,figure,details,index+1,custom)
 
 
