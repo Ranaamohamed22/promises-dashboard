@@ -9224,6 +9224,62 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 </style>
 """,unsafe_allow_html=True)
 
+    # Scoped live-only CSS for the three new cards and centered Promises modals.
+    st.markdown("""
+<style>
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"]:has(details.snb-pr-details[open]),
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"]:has(details.snb-pr-details[open]):hover{
+ transform:none!important;overflow:visible!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;filter:none!important;contain:none!important;will-change:auto!important}
+.st-key-snb_visual_board [class*="st-key-snb_activity_card_"]:has(details.snb-pr-details[open]) :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stElementContainer"],[data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){
+ overflow:visible!important;max-height:none!important;transform:none!important;contain:none!important}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) .snb-fc-cover-list{display:flex;flex-direction:column;gap:5px;direction:rtl}
+.snb-fc-cover-row{display:grid;grid-template-columns:minmax(100px,30%) 1fr 78px;gap:8px;align-items:center;height:30px;direction:rtl}
+.snb-fc-cover-name{font:700 12px Cairo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snb-fc-cover-track{height:13px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;position:relative;justify-self:start}
+.snb-fc-cover-track i{position:absolute;right:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(270deg,#5be39a,#2fb3a6)}
+.snb-fc-cover-pct{font:800 11.5px Cairo,sans-serif;color:#b9f2d8;text-align:left;white-space:nowrap}
+.snb-fc-legend{display:flex;justify-content:center;gap:16px;font:10.5px Cairo,sans-serif;margin-top:7px;color:rgba(255,255,255,.75)}
+.snb-fc-sq{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:4px}
+.snb-fc-sq.pale{background:rgba(255,255,255,.18)}.snb-fc-sq.green{background:#5be39a}
+.snb-fc-legend>span:last-child{color:#b9f2d8}
+.snb-fc-foot{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.6);margin-top:6px}
+.snb-fc-sub{text-align:center;font:10px Cairo,sans-serif;color:#b9f2d8;margin-bottom:9px}
+.snb-fc-fails{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:rtl}
+.snb-fc-fail{height:58px;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.snb-fc-fail-head,.snb-fc-fail-base{display:flex;justify-content:space-between;align-items:center;direction:rtl}
+.snb-fc-fail-head span{font:700 13px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:87%}
+.snb-fc-fail-head b{font:800 10.5px Cairo,sans-serif;color:#7fd6e0;direction:ltr}
+.snb-fc-fail-base{margin-top:4px}
+.snb-fc-fail-base strong{font:800 19px Cairo,sans-serif;color:#5be39a;line-height:1}
+.snb-fc-meter{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin:0 10px}
+.snb-fc-meter i{display:block;height:6px;background:#2fb3a6;border-radius:3px}
+.snb-fc-fail-base small{font:12px Cairo,sans-serif;color:#b9f2d8;direction:ltr}
+.snb-fc-first-pills{display:flex;gap:8px;margin-bottom:10px;direction:rtl}
+.snb-fc-first-pills span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:5px 6px;font:700 11px Cairo,sans-serif}
+.snb-fc-first-pills span:first-child{background:rgba(91,227,154,.15);border:1px solid rgba(91,227,154,.4);color:#5be39a}
+.snb-fc-first-pills span:last-child{background:rgba(127,214,224,.12);border:1px solid rgba(127,214,224,.4);color:#7fd6e0}
+.snb-fc-first>input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.snb-fc-first-body{display:flex;gap:12px;direction:rtl;width:100%}
+.snb-fc-hour-tabs{width:100px;flex:0 0 100px;max-height:204px;overflow-y:auto}
+.snb-fc-hour-tabs label{display:block;text-align:center;padding:10px 0;margin-bottom:8px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);cursor:pointer}
+.snb-fc-hour-tabs strong{display:block;font:800 18px Cairo,sans-serif;line-height:1.1}
+.snb-fc-hour-tabs small{display:block;color:#b9f2d8;font:10.5px Cairo,sans-serif}
+.snb-fc-hour-panels{flex:1;min-width:0;height:204px;overflow-y:auto}
+.snb-fc-hour-panel{display:none;direction:rtl}
+.snb-fc-hour-panel>strong{display:block;color:#b9f2d8;font:700 12px Cairo,sans-serif;margin-bottom:5px}
+.snb-fc-hour-person{display:flex;justify-content:space-between;align-items:center;border-radius:10px;background:rgba(255,255,255,.07);padding:5px 10px;margin-bottom:5px;font:700 13px Cairo,sans-serif;gap:8px}
+.snb-fc-hour-person span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snb-fc-hour-person time{font:12px Cairo,sans-serif;direction:ltr;color:#7fd6e0}
+.snb-fc-hour-panel p{font:12px Cairo,sans-serif;color:#b9f2d8}
+.snb-fc-first-note{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.55);margin-top:8px}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3){position:relative!important}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details{position:static}
+.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details>summary{
+ position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;cursor:pointer}
+</style>
+""", unsafe_allow_html=True)
+
     _activity_downloads = {}
     with st.container(key="snb_visual_board"):
         if preview:
@@ -9361,6 +9417,129 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
                 '</summary>' + _activity_modal_html(title, detail, key) + '</details>'
             )
+
+        # Three new live display modals; the original export cards stay unchanged.
+        from snb_activity_first3 import covered_success_rows, unsuccessful_rows, first_call_hours
+        _activity_lazy_downloads = {}
+
+        def _fc_original_rows(data):
+            """Preserve original-row order and all source-like columns; do not export UI columns."""
+            data = data.copy()
+            order = "__ejada_source_row" if "__ejada_source_row" in data else None
+            if order:
+                data = data.sort_values(order, kind="stable")
+            source_columns = [col for col in data.columns
+                              if not str(col).startswith("__") and not str(col).startswith("_")
+                              and col not in ("تقييم المكالمات",)]
+            return data[source_columns].head(20000).copy()
+
+        def _fc_excel(data):
+            from openpyxl import Workbook
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "التفاصيل"
+            _write_df_sheet(ws, _fc_original_rows(data))
+            ws.freeze_panes = "A2"
+            ws.sheet_view.rightToLeft = False
+            output = io.BytesIO()
+            wb.save(output)
+            return output.getvalue()
+
+        def _fc_modal(title, mid, records, columns, filter_status=False, count_label="مكالمة"):
+            heading = re.sub(r"\s*\(أعلى \d+\)$", "", title)
+            cols = "".join(f"<th>{html_escape(label)}</th>" for label in columns)
+            body = []
+            for record in records[:50]:
+                values, status = record
+                rowcls = (' class="st-ok"' if status == "ناجحة" else
+                          ' class="st-bad"' if status == "غير ناجحة" else "")
+                cells = "".join(f"<td>{value}</td>" for value in values)
+                body.append(f"<tr{rowcls}>{cells}</tr>")
+            notes = (f'<p class="snb-pr-note">أول 50 صف من {len(records)} — الباقي في ملف التنزيل</p>'
+                     if len(records) > 50 else "")
+            radios = (f'<input type="radio" name="f-{mid}" id="f-{mid}-a" class="f-all" checked>'
+                      f'<input type="radio" name="f-{mid}" id="f-{mid}-o" class="f-ok">'
+                      f'<input type="radio" name="f-{mid}" id="f-{mid}-b" class="f-bad">'
+                      if filter_status else "")
+            seg = (f'<div class="snb-m-seg"><label class="la" for="f-{mid}-a">الكل</label>'
+                   f'<label class="lo" for="f-{mid}-o">ناجحة</label>'
+                   f'<label class="lb" for="f-{mid}-b">غير ناجحة</label></div>'
+                   if filter_status else "")
+            return (
+                '<details class="snb-pr-details snb-v-details"><summary>'
+                '<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+                '<span class="snb-m-backdrop"></span><span class="snb-m-close">✕</span>'
+                '</summary><div class="snb-m-panel"><div class="snb-m-box">'
+                + radios +
+                '<div class="snb-m-head"><span class="snb-m-ic">📋</span><div class="snb-m-t">'
+                f'<h4>{html_escape(heading)}</h4>'
+                '<span>تفاصيل الصفوف من الملف المحمّل · قراءة فقط</span></div>'
+                f'<span class="snb-m-count">{len(records)} {count_label}</span>'
+                f'<a class="snb-m-dl" href="#" role="button" data-snb-activity-download="{mid}">⬇ تحميل Excel</a>'
+                '</div>' + seg + '<div class="snb-m-tblwrap"><table class="snb-m-tbl">'
+                '<thead><tr>' + cols + '</tr></thead><tbody>'
+                + "".join(body) + '</tbody></table>' + notes + '</div></div></div></details>'
+            )
+
+        def _fc_records(subset, mode, ordered_names=None):
+            """For display only; retain original unshortened source records in Excel."""
+            ordered_names = list(ordered_names if ordered_names is not None else calls.index)
+            order_map = {name: i for i, name in enumerate(ordered_names)}
+            view = subset.copy()
+            view["_fc_name"] = (view[collector_col].fillna("(بدون اسم)")
+                                .astype(str).str.strip().replace("", "(بدون اسم)"))
+            view["_fc_time"] = pd.to_datetime(view[stamp], errors="coerce")
+            view["_fc_order"] = view["_fc_name"].map(order_map).fillna(len(order_map))
+            if mode == "first":
+                view = view.sort_values(["_fc_time", "_fc_name"], kind="stable")
+                view = view.drop_duplicates("_fc_name", keep="first")
+            elif mode == "unsuccessful":
+                view = view.sort_values(["_fc_order", "_fc_time"], kind="stable")
+            else:
+                view = view.sort_values(["_fc_order", "_fc_time"], kind="stable")
+            customer_col = (_snb_find_column(view, "Debitor Name", "Debtor Name", "اسم العميل",
+                                             "Customer Name", "Client Name")
+                            or _snb_find_column(view, "Customer Account Number"))
+            state_col = _snb_find_column(view, "Final State", "الحالة النهائية")
+            formatted = []
+            for _, item in view.iterrows():
+                name = html_escape(short_name(item["_fc_name"]))
+                dt = item["_fc_time"]
+                time_string = dt.strftime("%Y-%m-%d %H:%M") if pd.notna(dt) else "—"
+                time_html = f'<span class="snb-m-date" dir="ltr">{time_string}</span>'
+                if mode == "first":
+                    remark = ("أول بداية" if len(firsts) and item["_fc_name"] == firsts.index[0]
+                              else "آخر بداية" if len(firsts) and item["_fc_name"] == firsts.index[-1]
+                              else "")
+                    note = ('<span class="snb-m-chip ok">أول بداية</span>' if remark == "أول بداية"
+                            else '<span class="snb-m-chip bad">آخر بداية</span>' if remark else "")
+                    values = [name, time_html, f"{dt.hour:02d}:00" if pd.notna(dt) else "—", note]
+                    status = ""
+                elif mode == "unsuccessful":
+                    customer = html_escape(str(item.get(customer_col, "—"))) if customer_col else "—"
+                    final = html_escape(str(item.get(state_col, "—")).replace("||", " › ")) if state_col else "—"
+                    values = [name, customer, time_html, final]
+                    status = "غير ناجحة"
+                else:
+                    customer = html_escape(str(item.get(customer_col, "—"))) if customer_col else "—"
+                    status = str(item.get("تقييم المكالمات", "")).strip()
+                    chip = ('<span class="snb-m-chip ok">ناجحة</span>' if status == "ناجحة"
+                            else '<span class="snb-m-chip bad">غير ناجحة</span>' if status == "غير ناجحة"
+                            else html_escape(status or "—"))
+                    values = [name, customer, time_html, chip]
+                formatted.append((values, status))
+            return formatted, view.drop(columns=["_fc_name", "_fc_time", "_fc_order"], errors="ignore")
+
+        def open_fc_card(number, title, custom, mid, records, raw_rows, columns,
+                         filter_status=False, count_label="مكالمة", overlay=False):
+            _activity_lazy_downloads[mid] = raw_rows
+            with st.container(border=True, key=f"snb_activity_card_{'12' if mid == 'fc1' else '3' if mid == 'fc2' else '5'}"):
+                st.markdown(f"**{number}. {title}**")
+                st.markdown(custom, unsafe_allow_html=True)
+                if not preview:
+                    st.markdown(_fc_modal(title, mid, records, columns,
+                                          filter_status=filter_status, count_label=count_label),
+                                unsafe_allow_html=True)
 
         def open_card(number, title, figure, detail, key, custom=None):
             with st.container(border=True, key=f"snb_activity_card_{key}"):
@@ -9634,12 +9813,117 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             ("المكالمات حسب المنتج",None,d10,custom10),
             (f"عملاء اتكلمنا معاهم أكتر من مرة ({len(repeat)})",None,d11,custom11)
         ]
-        for start in range(0,len(cards),3):
+        # The cards list above remains the byte-identical legacy HTML export source.
+        # Only the live Streamlit visual ordering changes.
+        fc_top = covered_success_rows(calls, success)
+        fc_max = max([row[1] for row in fc_top] or [1])
+        fc_rows = "".join(
+            '<div class="snb-fc-cover-row">'
+            f'<span class="snb-fc-cover-name">{html_escape(short_name(name))}</span>'
+            f'<div class="snb-fc-cover-track" style="width:{100*covered/max(1,fc_max):.2f}%">'
+            f'<i style="width:{100*ok/max(1,covered):.2f}%"></i></div>'
+            f'<span class="snb-fc-cover-pct">{ok}/{covered} · {pct}%</span></div>'
+            for name,covered,ok,pct in fc_top
+        )
+        fc1_html = (
+            '<div class="snb-fc-cover-list">' + fc_rows +
+            '</div><div class="snb-fc-legend">'
+            '<span><i class="snb-fc-sq pale"></i>المغطاة (الكلية)</span>'
+            '<span><i class="snb-fc-sq green"></i>ناجحة</span>'
+            '<span>ناجحة/المغطاة · نسبة النجاح</span></div>'
+            '<div class="snb-fc-foot">مرتبة حسب المغطاة · الباقي في «عرض التفاصيل»</div>'
+        )
+        fc_failed = unsuccessful_rows(unsuccessful, full_unsuccessful_total)
+        fc_max_bad = max([row[1] for row in fc_failed] or [1])
+        fc2_html = (
+            f'<div class="snb-fc-sub">نسبة كل محصل من إجمالي غير الناجحة ({full_unsuccessful_total})</div>'
+            '<div class="snb-fc-fails">' +
+            "".join(
+                '<div class="snb-fc-fail">'
+                f'<div class="snb-fc-fail-head"><span>{html_escape(short_name(name))}</span>'
+                f'<b>#{rank}</b></div><div class="snb-fc-fail-base">'
+                f'<strong>{count}</strong><span class="snb-fc-meter"><i style="width:{100*count/max(1,fc_max_bad):.2f}%"></i></span>'
+                f'<small>{pct:.1f}%</small></div></div>'
+                for rank,(name,count,pct) in enumerate(fc_failed,1)
+            ) + '</div>'
+        )
+        fc_firsts, fc_hours, fc_default = first_call_hours(names, timestamps)
+        fc3_html = '<div class="snb-fc-empty">—</div>'
+        if not fc_firsts.empty:
+            fc_first_name, fc_first_dt = fc_firsts.index[0], fc_firsts.iloc[0]
+            fc_last_name, fc_last_dt = fc_firsts.index[-1], fc_firsts.iloc[-1]
+            fc3_pills = (
+                '<div class="snb-fc-first-pills">'
+                f'<span>أول: {fc_first_dt:%H:%M} · {html_escape(short_name(fc_first_name))}</span>'
+                f'<span>آخر: {fc_last_dt:%H:%M} · {html_escape(short_name(fc_last_name))}</span>'
+                '</div>'
+            )
+            fc3_inputs = "".join(
+                f'<input type="radio" name="snb-fc-first-hours" id="snb-fs-h{hour:02d}"'
+                + (" checked" if hour == fc_default else "") + '>'
+                for hour in fc_hours
+            )
+            fc3_styles = "".join(
+                f'#snb-fs-h{hour:02d}:checked ~ .snb-fc-first-body .snb-fc-panel-h{hour:02d}'
+                '{display:block}'
+                f'#snb-fs-h{hour:02d}:checked ~ .snb-fc-first-body label[for="snb-fs-h{hour:02d}"]'
+                '{border-color:#5be39a;background:linear-gradient(135deg,rgba(47,181,166,.55),rgba(91,227,154,.4));box-shadow:0 0 16px rgba(91,227,154,.5);color:#fff}'
+                for hour in fc_hours
+            )
+            fc3_tabs = "".join(
+                f'<label for="snb-fs-h{hour:02d}"><strong>{hour:02d}:00</strong>'
+                f'<small>{len(rows)} محصل</small></label>' for hour,rows in fc_hours.items()
+            )
+            fc3_panels = "".join(
+                f'<div class="snb-fc-hour-panel snb-fc-panel-h{hour:02d}">'
+                f'<strong>{hour:02d}:00 · {len(rows)} محصل</strong>'
+                + ("".join(
+                    '<div class="snb-fc-hour-person">'
+                    f'<span>{html_escape(short_name(name))}</span><time>{dt:%H:%M}</time>'
+                    '</div>' for name,dt in rows
+                ) if rows else '<p>ما حدش بدأ في الساعة دي</p>') + '</div>'
+                for hour,rows in fc_hours.items()
+            )
+            fc3_html = (
+                fc3_pills + f'<style>{fc3_styles}</style>'
+                '<div class="snb-fc-first">' + fc3_inputs +
+                '<div class="snb-fc-first-body"><div class="snb-fc-hour-tabs">' + fc3_tabs +
+                '</div><div class="snb-fc-hour-panels">' + fc3_panels + '</div></div></div>'
+                '<div class="snb-fc-first-note">اسحبي لتحت لباقي الأسماء · بدأ = أول مكالمة للمحصل</div>'
+            )
+        fc_all_records, fc_all_raw = _fc_records(frame, "all")
+        fc_bad_records, fc_bad_raw = _fc_records(frame.loc[rated.eq("غير ناجحة")],
+                                                  "unsuccessful", unsuccessful.sort_values(ascending=False,kind="stable").index)
+        fc_first_records, fc_first_raw = _fc_records(frame, "first")
+        fc_display = [
+            ("fc1", "المغطاة والناجحة لكل محصل" + (" (أعلى 8)" if len(calls)>8 else ""),
+             fc1_html,fc_all_records,fc_all_raw,["المحصل","العميل","وقت المكالمة","الحالة"],True,"مكالمة"),
+            ("fc2", cards[2][0],fc2_html,fc_bad_records,fc_bad_raw,
+             ["المحصل","العميل","وقت المكالمة","الحالة النهائية"],False,"مكالمة"),
+            ("fc3", "مين بدأ الأول ومين بدأ الأخير",fc3_html,fc_first_records,fc_first_raw,
+             ["المحصل","وقت أول مكالمة","الساعة","ملاحظة"],False,"محصل")
+        ]
+        # Preserve existing registrations (and bytes) of Excel card exports 3 and 5.
+        if not preview:
+            _activity_modal_html(cards[2][0],cards[2][2],3)
+            _activity_modal_html(cards[4][0],cards[4][2],5)
+        # Other eight cards retain all original internal Streamlit keys and contents.
+        live_display = [("new",i) for i in range(3)] + [
+            ("old",i) for i in range(len(cards)) if i not in (2,4)
+        ]
+        for start in range(0,len(live_display),3):
             row = st.columns(3,gap="small")
-            for col,i in zip(row,range(start,min(start+3,len(cards)))):
+            for col,position in zip(row,range(start,min(start+3,len(live_display)))):
                 with col:
-                    title,figure,details,custom = cards[i]
-                    open_card(i+1,title,figure,details,i+1,custom)
+                    kind_of_card,index = live_display[position]
+                    if kind_of_card == "new":
+                        mid,title,custom,records,raw_rows,columns,filtering,unit = fc_display[index]
+                        open_fc_card(position+1,title,custom,mid,records,raw_rows,columns,
+                                     filter_status=filtering,count_label=unit,overlay=index<2)
+                    else:
+                        title,figure,details,custom = cards[index]
+                        open_card(position+1,title,figure,details,index+1,custom)
+
 
         summary = pd.DataFrame({
             "المحصل":calls.index,
@@ -9708,7 +9992,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             '.snb-v-table th{color:#b4d5dc;font-weight:700}'
             '.snb-v-total{color:#5be39a;font-weight:800}'
             '</style>'
-            '<details class="snb-v-summary"><summary>١٢. ملخص لكل محصل ('
+            '<details class="snb-v-summary"><summary>' + ''.join("٠١٢٣٤٥٦٧٨٩"[int(d)] for d in str(len(cards)+2)) + '. ملخص لكل محصل ('
             +html_escape(suffix)
             +')</summary><div class="snb-v-table-wrap"><table class="snb-v-table">'
             '<thead><tr><th>المحصل</th><th>المكالمات</th><th>نسبة الناجحة</th>'
@@ -9721,6 +10005,13 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         # Same hidden-native-button transport and click delegation as promises tab.
         if _activity_downloads:
             with st.container(key="snb_activity_hidden_downloads"):
+                for mid, raw_rows in _activity_lazy_downloads.items():
+                    st.download_button(
+                        "تحميل Excel", data=lambda rows=raw_rows: _fc_excel(rows),
+                        file_name=f"SNB_Activity_{mid}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key=f"snb_activity_dl_{mid}", on_click="ignore"
+                    )
                 for mid, payload in _activity_downloads.items():
                     st.download_button(
                         "تحميل Excel", data=payload,
@@ -9748,7 +10039,7 @@ overflow:hidden!important;opacity:0!important;pointer-events:none!important}
                      selected?.classList.contains('f-bad') ? '3' : '1';
       mid = mid + suffix;
     }
-    if (!/^(?:\d+|collectors)$/.test(mid)) return;
+    if (!/^(?:\d+|collectors|fc[123])$/.test(mid)) return;
     const host = document.querySelector('.st-key-snb_activity_dl_' + mid);
     const button = host && host.querySelector('button');
     if (button) button.click();
