@@ -9274,14 +9274,6 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .snb-fc-hour-person time{font:12px Cairo,sans-serif;direction:ltr;color:#7fd6e0}
 .snb-fc-hour-panel p{font:12px Cairo,sans-serif;color:#b9f2d8}
 .snb-fc-first-note{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.55);margin-top:4px}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3){position:relative!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) [data-testid="stElementContainer"]{position:static!important}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details{position:static}
-.st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3) details.snb-v-details>summary{
- position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;cursor:pointer}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:6px}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details>summary{min-height:28px}
-.st-key-snb_visual_board .st-key-snb_activity_card_5 .snb-pr-detail-btn{margin-top:0}
 </style>
 """, unsafe_allow_html=True)
 
@@ -9322,7 +9314,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
   position:relative!important;padding-bottom:52px!important;overflow:hidden!important;
   box-sizing:border-box!important;height:360px!important}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"] :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"]){
-  position:static!important;max-height:308px!important;min-height:0!important;
+  position:static!important;max-height:360px!important;
   overflow:visible!important}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stElementContainer"]:has(.snb-v-details){
   position:static!important;flex:0 0 auto!important;min-height:0!important;height:0!important;
@@ -9340,7 +9332,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
   margin:0!important;white-space:nowrap!important}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"] [data-testid="stElementContainer"]:not(:has(.snb-v-details)){
   max-height:308px!important;min-height:0!important}
-.st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:space-between}
+.st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:flex-start;gap:6px}
 .st-key-snb_visual_board .snb-fc-cover-row{height:22px;min-height:22px}
 .st-key-snb_visual_board .snb-live-gaps{
   display:flex;flex-direction:column;gap:10px;justify-content:flex-start;
