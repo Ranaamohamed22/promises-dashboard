@@ -9326,15 +9326,15 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
   flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"] .snb-v-details>summary{
   position:relative!important;inset:auto!important;min-height:44px!important;height:44px!important;
-  padding:0 0 14px!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;
+  padding:0 0 2px!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;
   justify-content:center!important;cursor:pointer}
 .st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:0}
 .st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:space-between}
 .st-key-snb_visual_board .snb-fc-cover-row{height:22px;min-height:22px}
 .st-key-snb_visual_board .snb-live-gaps{height:100%;min-height:0;max-height:100%;padding:0 3px;gap:0;justify-content:space-evenly;overflow:hidden}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:min(36px,calc(242px / var(--snb-gap-row-count)));align-items:center}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:var(--snb-gap-row-height);align-items:center}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{height:min(36px,calc(242px / var(--snb-gap-row-count)));background:rgba(127,214,224,.07)}
+.st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{height:var(--snb-gap-row-height);background:rgba(127,214,224,.07)}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hbar i{height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6)}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{font:700 11px Cairo,sans-serif;color:#e7f5f2;text-align:left}
 .st-key-snb_visual_board .snb-live-states{height:260px;max-height:260px;align-items:flex-end}
@@ -10091,7 +10091,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         )
         # Chart 9 live styling; original gap calculations and export stay unchanged.
         live_gaps = (
-            f'<div class="snb-v-horizontal-list snb-live-gaps" style="--snb-gap-row-count:{max(1,min(8,len(gap_counts)))}">' +
+            f'<div class="snb-v-horizontal-list snb-live-gaps" style="--snb-gap-row-height:{min(36,242/max(1,min(8,len(gap_counts)))):.2f}px">' +
             "".join(
                 '<div class="snb-v-hrow">'
                 f'<span title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</span>'
