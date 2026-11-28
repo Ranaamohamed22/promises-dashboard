@@ -9306,7 +9306,9 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow span{font:600 11px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow b{font:700 11px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-track{height:155px}
+.st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:800 13px Cairo,sans-serif;color:#fff}
 .st-key-snb_visual_board .snb-live-product .snb-pr-product-gauge{margin:0 auto 4px}
+.st-key-snb_visual_board .snb-live-product .snb-v-ring-center small{font:600 10px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-product-chips{display:flex;direction:rtl;gap:38px;justify-content:center;align-items:center}
 .st-key-snb_visual_board .snb-live-product-chips span{font:700 17px Cairo,sans-serif;color:#fff;background:rgba(255,255,255,.10);border-radius:8px;padding:7px 14px;white-space:nowrap}
 .st-key-snb_visual_board .snb-live-funnel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:260px}
