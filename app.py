@@ -9300,7 +9300,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-separator{height:184px;width:1px;flex:0 0 1px;background:rgba(255,255,255,.35);align-self:center}
 .st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat-grid{min-height:0!important;gap:6px!important}
 .st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat{height:56px!important;max-height:56px!important;min-height:0!important;padding:3px 7px!important}
-.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat strong{font-size:18px!important;line-height:1.1!important}
+.st-key-snb_visual_board .st-key-snb_activity_card_4 .snb-v-heat strong{font-size:22px!important;line-height:1.1!important}
 .st-key-snb_visual_board .snb-live-classification{min-height:0;max-height:252px;overflow-y:auto;gap:9px}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow{min-height:25px;grid-template-columns:37% minmax(0,1fr) 25%}
 .st-key-snb_visual_board .snb-live-classification .snb-v-lrow span{font:600 11px Cairo,sans-serif;color:#fff}
@@ -9329,6 +9329,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
   padding:0 0 14px!important;box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;
   justify-content:center!important;cursor:pointer}
 .st-key-snb_visual_board .st-key-snb_activity_card_5 details.snb-v-details{margin-top:0}
+.st-key-snb_visual_board .snb-fc-cover-list{height:228px;max-height:228px;justify-content:space-between}
+.st-key-snb_visual_board .snb-fc-cover-row{height:22px;min-height:22px}
 .st-key-snb_visual_board .snb-live-gaps{height:100%;min-height:0;max-height:100%;padding:0 3px;gap:0;justify-content:space-evenly;overflow:hidden}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow{display:grid;grid-template-columns:minmax(115px,33%) minmax(0,1fr) 48px;gap:7px;min-height:36px;align-items:center}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -9338,7 +9340,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-states{height:250px;max-height:250px;align-items:flex-end}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong{font:800 13px Cairo,sans-serif}
 .st-key-snb_visual_board .snb-live-states .snb-live-vertical-item>strong small{font:400 11px Cairo,sans-serif}
-.st-key-snb_visual_board .snb-live-vertical-track>i{min-height:4px}
+.st-key-snb_visual_board .snb-live-states .snb-live-vertical-track>i{min-height:4px}
 .st-key-snb_visual_board .snb-live-product .snb-live-product-chips{transform:none}
 /* Excluded footnotes: intentionally smaller than the 11px chart-label rule. */
 .st-key-snb_visual_board :is(.st-key-snb_activity_card_12,.st-key-snb_activity_card_3,.st-key-snb_activity_card_5) :is(.snb-fc-legend,.snb-fc-first-note,.snb-fc-foot){font-size:9px!important;font-weight:600!important}
@@ -10067,8 +10069,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             font=dict(color="#fff", family="Arial", size=12),
             margin=dict(l=44, r=15, t=23, b=29)
         )
-        fig6_live.update_xaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
-        fig6_live.update_yaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
+        fig6_live.update_xaxes(tickfont=dict(size=13, color="#fff", family="Arial Black"))
+        fig6_live.update_yaxes(tickfont=dict(size=13, color="#fff", family="Arial Black"))
         fig6_live.update_traces(
             textfont=dict(size=13, color="#fff", family="Arial Black"),
             textposition=(["middle right"] + ["top center"] * (len(hourly)-1))
@@ -10098,6 +10100,13 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 for name, value in gap_counts.head(8).items()
             ) + '</div>'
         )
+        live_gap_details = pd.DataFrame({
+            "المحصل": gap_counts.index,
+            "عدد الفجوات": gap_counts.values,
+            "أطول فجوة (د)": [
+                round(gaps.max().get(name, 0), 1) for name in gap_counts.index
+            ],
+        })
         # Live status categories are bars, with the same d8 total and percentages.
         live_status = (
             '<div class="snb-live-vertical snb-live-states">' +
@@ -10137,7 +10146,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         live_overrides = {
             3: (None, d4, custom4),  # existing data; compacted by scoped CSS
             5: (fig6_live, d6, None),
-            6: (None, d7, live_gaps),
+            6: (None, live_gap_details, live_gaps),
             7: (None, d8, live_status),
             8: (None, d9, live_classification),
             9: (None, d10, live_product),
