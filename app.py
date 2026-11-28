@@ -9911,9 +9911,171 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         if not preview:
             _activity_modal_html(cards[2][0],cards[2][2],3)
             _activity_modal_html(cards[4][0],cards[4][2],5)
-        # Other eight cards retain all original internal Streamlit keys and contents.
+        # New live presentation only. The old cards[] above MUST remain the
+        # unmodified source for the historical HTML dashboard export.
+        final_col = _snb_find_column(frame, "Final State", "الحالة النهائية")
+        if final_col:
+            promise_flag = frame[final_col].fillna("").astype(str).str.strip().str.startswith("واعد")
+        else:
+            promise_flag = pd.Series(False, index=frame.index)
+        qualifying = calls.loc[calls.ge(15)]
+        qualifying_promises = names.loc[promise_flag].value_counts().reindex(
+            qualifying.index, fill_value=0
+        )
+        promise_detail = pd.DataFrame({
+            "المحصل": qualifying.index,
+            "المكالمات": qualifying.values,
+            "مكالمات الوعد": qualifying_promises.values,
+            "نسبة الوعود": [
+                round(100 * int(qualifying_promises.get(name, 0)) / max(1, int(count)), 1)
+                for name, count in qualifying.items()
+            ],
+        })
+        promise_sorted = promise_detail.sort_values(
+            ["نسبة الوعود", "المكالمات", "المحصل"],
+            ascending=[False, False, True], kind="stable"
+        ).reset_index(drop=True)
+        # Show distinct best/worst collectors when fewer than six qualify.
+        best_count = min(3, len(promise_sorted))
+        worst_count = min(3, max(0, len(promise_sorted) - best_count))
+        shown_promises = list(promise_sorted.head(best_count).itertuples(index=False, name=None))
+        if worst_count:
+            shown_promises += list(promise_sorted.tail(worst_count).iloc[::-1].itertuples(index=False, name=None))
+        promise_max = max([float(row[3]) for row in shown_promises] or [1.0])
+        promise_columns = "".join(
+            '<div class="snb-live-vertical-item">'
+            f'<strong>{float(rate):.1f}%</strong>'
+            f'<span class="snb-live-vertical-track"><i style="height:{100*float(rate)/max(1,promise_max):.2f}%;'
+            f'background:linear-gradient(0deg,{("#5be39a" if index < best_count else "#7fd6e0")},'
+            f'rgba(255,255,255,.16))"></i></span>'
+            f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
+            '</div>'
+            for index, (name, count, promised, rate) in enumerate(shown_promises)
+        )
+        if best_count and worst_count:
+            promise_columns = (
+                "".join(
+                    '<div class="snb-live-vertical-item">'
+                    f'<strong>{float(row[3]):.1f}%</strong>'
+                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#5be39a,rgba(255,255,255,.16))"></i></span>'
+                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
+                    for row in shown_promises[:best_count]
+                ) + '<i class="snb-live-separator"></i>' +
+                "".join(
+                    '<div class="snb-live-vertical-item">'
+                    f'<strong>{float(row[3]):.1f}%</strong>'
+                    f'<span class="snb-live-vertical-track"><i style="height:{100*float(row[3])/max(1,promise_max):.2f}%;background:linear-gradient(0deg,#7fd6e0,rgba(255,255,255,.16))"></i></span>'
+                    f'<small>{html_escape(short_name(row[0]))}</small></div>'
+                    for row in shown_promises[best_count:]
+                )
+            )
+        live_promise = (
+            '<div class="snb-live-subtitle">«واعد بالسداد» · محصل 15 مكالمة فأكثر</div>'
+            '<div class="snb-live-vertical">' + promise_columns + '</div>'
+        )
+        # Exact matching Sub State rows, computed from the current filtered frame.
+        sub_col = _snb_find_column(frame, "Sub State", "الحالة الفرعية")
+        wrong_phone = (
+            frame[sub_col].fillna("").astype(str).str.strip().isin(
+                ("الرقم غير صحيح", "الجوال مغلق")
+            ) if sub_col else pd.Series(False, index=frame.index)
+        )
+        update_counts = names.loc[wrong_phone].value_counts()
+        update_detail = pd.DataFrame({
+            "المحصل": update_counts.index,
+            "أرقام محتاجة تحديث": update_counts.values
+        })
+        update_top = update_counts.head(6)
+        update_max = max([int(v) for v in update_top.values] or [1])
+        live_update = (
+            '<div class="snb-live-subtitle">الرقم غير صحيح · الجوال مغلق</div>'
+            '<div class="snb-live-vertical">' +
+            "".join(
+                '<div class="snb-live-vertical-item">'
+                f'<strong>{int(count)}</strong>'
+                f'<span class="snb-live-vertical-track"><i style="height:{100*int(count)/max(1,update_max):.2f}%;'
+                'background:linear-gradient(0deg,#5be39a,#7fd6e0)"></i></span>'
+                f'<small title="{html_escape(str(name),quote=True)}">{html_escape(short_name(name))}</small>'
+                '</div>'
+                for name, count in update_top.items()
+            ) + '</div>'
+        )
+        # Clone the existing hourly chart for live presentation, leaving the
+        # historical HTML/Excel charts and hourly counts entirely unchanged.
+        fig6_live = go.Figure(fig6)
+        fig6_live.update_layout(
+            font=dict(color="#fff", family="Arial", size=12),
+            margin=dict(l=44, r=15, t=23, b=29)
+        )
+        fig6_live.update_xaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
+        fig6_live.update_yaxes(tickfont=dict(size=12, color="#fff", family="Arial Black"))
+        fig6_live.update_traces(
+            textfont=dict(size=13, color="#fff", family="Arial Black"),
+            textposition=(["middle right"] + ["top center"] * (len(hourly)-1))
+            if len(hourly) else "top center",
+            selector=dict(type="scatter")
+        )
+        # Live classification reuses the exact existing value-counts/percentages.
+        live_classification = (
+            '<div class="snb-v-lollipop snb-live-classification">' +
+            "".join(
+                f'<div class="snb-v-lrow"><span title="{html_escape(str(row["التصنيف"]),quote=True)}">{html_escape(str(row["التصنيف"]))}</span>'
+                f'<div class="snb-v-ltrack"><i style="width:{100*int(row["عدد المكالمات"])/max(1,int(d9["عدد المكالمات"].max())):.1f}%;background:{colors[i%len(colors)]}"></i>'
+                f'<em style="left:{100*int(row["عدد المكالمات"])/max(1,int(d9["عدد المكالمات"].max())):.1f}%;background:{colors[i%len(colors)]};'
+                'transform:translate(-50%,-50%);width:11px;height:11px"></em></div>'
+                f'<b>{int(row["عدد المكالمات"])} · {float(row["%"]):.0f}%</b></div>'
+                for i, (_, row) in enumerate(d9.sort_values("عدد المكالمات", ascending=False,kind="stable").iterrows())
+            ) + '</div>'
+        )
+        # Live status categories are bars, with the same d8 total and percentages.
+        live_status = (
+            '<div class="snb-live-vertical snb-live-states">' +
+            "".join(
+                '<div class="snb-live-vertical-item">'
+                f'<strong>{int(row["عدد المكالمات"])}<small>{float(row["%"]):.1f}%</small></strong>'
+                f'<span class="snb-live-vertical-track"><i style="height:{100*int(row["عدد المكالمات"])/max(1,int(d8["عدد المكالمات"].max())):.2f}%;background:linear-gradient(0deg,{colors[i%len(colors)]},rgba(255,255,255,.12))"></i></span>'
+                f'<small title="{html_escape(str(row["الحالة"]),quote=True)}">{html_escape(str(row["الحالة"]))}</small>'
+                '</div>'
+                for i, (_, row) in enumerate(d8.iterrows())
+            ) + '</div>'
+        )
+        # Preserve the donut SVG/arcs and input grouping; alter count chips only.
+        live_product = (
+            '<div class="snb-v-donut snb-pr-product-section snb-live-product">'
+            '<div class="snb-pr-product-gauge">' + _ring_svg +
+            f'<strong class="snb-v-ring-center">{total:,}<small>مكالمة</small></strong></div>'
+            '<div class="snb-live-product-chips">' +
+            "".join(
+                f'<span>{html_escape(product)} · {int(pv.get(product,0))}</span>'
+                for product in ("CC+PF", "RF")
+            ) + '</div></div>'
+        )
+        funnel_widths = (100, 72, 48)
+        live_repeat = (
+            '<div class="snb-live-funnel">' +
+            "".join(
+                f'<div class="snb-live-funnel-step" style="width:{funnel_widths[min(i,len(funnel_widths)-1)]}%;'
+                f'--snb-funnel-accent:{colors[i%len(colors)]}">'
+                f'<span>{html_escape(str(row["عدد مرات الاتصال"]))}</span>'
+                f'<strong>{int(row["عدد العملاء"])}<small>{float(row["%"]):.1f}%</small></strong></div>'
+                for i, (_, row) in enumerate(d11.iterrows())
+            ) + '</div>'
+        )
+        # Overrides affect live graphics ONLY: no changes to cards[] or HTML export.
+        live_overrides = {
+            3: (None, d4, custom4),  # existing data; compacted by scoped CSS
+            5: (fig6_live, d6, None),
+            6: (None, d7, custom7),
+            7: (None, d8, live_status),
+            8: (None, d9, live_classification),
+            9: (None, d10, live_product),
+            10: (None, d11, live_repeat),
+        }
+        # 1-3 stay precisely as before; remaining live cards are ordered RTL.
         live_display = [("new",i) for i in range(3)] + [
-            ("old",i) for i in range(len(cards)) if i not in (2,4)
+            ("promise", None), ("old", 5), ("old", 3),
+            ("update", None), ("old", 8), ("old", 6),
+            ("old", 7), ("old", 9), ("old", 10),
         ]
         for start in range(0,len(live_display),3):
             row = st.columns(3,gap="small")
@@ -9924,8 +10086,17 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                         mid,title,custom,records,raw_rows,columns,filtering,unit = fc_display[index]
                         open_fc_card(position+1,title,custom,mid,records,raw_rows,columns,
                                      filter_status=filtering,count_label=unit,overlay=index<2)
+                    elif kind_of_card == "promise":
+                        open_card(position+1, "نسبة الوعود لكل محصل", None,
+                                  promise_detail, 13, live_promise)
+                    elif kind_of_card == "update":
+                        open_card(position+1, "أرقام محتاجة تحديث", None,
+                                  update_detail, 14, live_update)
                     else:
                         title,figure,details,custom = cards[index]
+                        figure,details,custom = live_overrides.get(
+                            index, (figure,details,custom)
+                        )
                         open_card(position+1,title,figure,details,index+1,custom)
 
 
