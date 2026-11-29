@@ -240,6 +240,48 @@ def build_combined_snb_performance_workbook(processed_bytes, portfolio_table):
     return output.getvalue()
 
 
+@st.cache_data(show_spinner=False, max_entries=6)
+def build_three_sheet_snb_performance_workbook(processed_bytes, daily_bytes, portfolio_table):
+    """One workbook with three sheets in order: المعالج, سدادات اليوم, المحفظة.
+
+    Re-uses the already built processed, daily and portfolio outputs as they are.
+    The two-sheet builder above is called unchanged; the daily sheet is only
+    copied (values, styles, widths, freeze panes, filter) into position 2.
+    """
+    from copy import copy
+    book = load_workbook(BytesIO(build_combined_snb_performance_workbook(
+        processed_bytes, portfolio_table
+    )))
+    daily_book = load_workbook(BytesIO(daily_bytes))
+    if daily_book.sheetnames != ["سدادات اليوم"]:
+        raise ValueError("ملف سدادات اليوم لا يحتوي على الشيت المتوقع؛ تم إيقاف الدمج الآمن.")
+    source = daily_book["سدادات اليوم"]
+    target = book.create_sheet("سدادات اليوم", 1)
+    for row in source.iter_rows():
+        for cell in row:
+            copied = target.cell(row=cell.row, column=cell.column, value=cell.value)
+            if cell.has_style:
+                copied.font = copy(cell.font)
+                copied.fill = copy(cell.fill)
+                copied.border = copy(cell.border)
+                copied.alignment = copy(cell.alignment)
+                copied.number_format = cell.number_format
+                copied.protection = copy(cell.protection)
+    for key, dimension in source.column_dimensions.items():
+        target.column_dimensions[key].width = dimension.width
+    for key, dimension in source.row_dimensions.items():
+        if dimension.height:
+            target.row_dimensions[key].height = dimension.height
+    target.freeze_panes = source.freeze_panes
+    if source.auto_filter.ref:
+        target.auto_filter.ref = source.auto_filter.ref
+    output = BytesIO()
+    for ws in book.worksheets:
+        ws.sheet_view.rightToLeft = False
+    book.save(output)
+    return output.getvalue()
+
+
 def render_snb_performance_page():
     # Keep existing uploader keys stable; files can be cleared or replaced
     # directly using Streamlit's built-in uploader controls.
@@ -789,6 +831,7 @@ def render_snb_performance_page():
         # One Performance page, two distinct tabs; both use the SAME uploads.
         processed_tab, portfolio_tab = st.tabs(["المعالج", "المحفظة"])
         processed_result = None
+        portfolio_table = None
         with processed_tab:
             if portfolio_file is None or payments_file is None:
                 st.info("ارفعي ملف المحفظة وملف السدادات معًا لتشغيل تقرير المعالج.")
@@ -801,21 +844,23 @@ def render_snb_performance_page():
                 st.info("ارفعي ملف المحفظة وملف السدادات معًا لعرض جدول المحفظة.")
             else:
                 portfolio_table = render_portfolio_summary(portfolio_file.getvalue())
-                if processed_result is not None and portfolio_table is not None:
-                    # New optional single-file export; old individual Excel downloads
-                    # remain available and unchanged in their respective tabs.
-                    if st.button("📦 تجهيز ملف المعالج + المحفظة", key="snb_perf_prepare_combined"):
-                        st.download_button(
-                            "📥 تحميل ملف واحد: المعالج + المحفظة",
-                            data=build_combined_snb_performance_workbook(
-                                processed_result["processed_bytes"], portfolio_table
-                            ),
-                            file_name=f"SNB_Performance_Combined_{processed_result['today'].isoformat()}.xlsx",
-                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            key="snb_perf_download_combined",
-                            use_container_width=False,
-                            on_click="ignore",
-                        )
+        # The only download on this page: one workbook, sheets in order
+        # المعالج, سدادات اليوم, المحفظة. Built from the already computed outputs.
+        if processed_result is not None and portfolio_table is not None:
+            today_text = processed_result["today"].strftime("%d/%m/%Y")
+            st.markdown(f'<div class="snb-perf-date-line">تاريخ سدادات اليوم بتوقيت مصر: {today_text}</div>', unsafe_allow_html=True)
+            st.download_button(
+                "📥 تحميل ملف الأداء (المعالج + سدادات اليوم + المحفظة)",
+                data=build_three_sheet_snb_performance_workbook(
+                    processed_result["processed_bytes"],
+                    processed_result["daily_bytes"], portfolio_table
+                ),
+                file_name=f"SNB_Performance_{processed_result['today'].isoformat()}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="snb_perf_download_combined",
+                use_container_width=True,
+                on_click="ignore",
+            )
 
 
 @st.cache_data(show_spinner=False, max_entries=6)
@@ -868,28 +913,6 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
         '<section class="snb-ov-card snb-pr-kpi-sect"><div class="snb-pr-metrics snb-pr-performance-kpis" dir="rtl">'
         + kpi_cards + '</div></section>', unsafe_allow_html=True,
     )
-    today_text = result["today"].strftime("%d/%m/%Y")
-    today_filename = result["today"].isoformat()
-    download_a, download_b = st.columns(2, gap="medium")
-    with download_a:
-        st.download_button(
-            "📥 تحميل تقرير المعالج",
-            data=result["processed_bytes"],
-            file_name=f"SNB_Processed_{today_filename}.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="snb_perf_download_processed",
-            use_container_width=True,
-        )
-    with download_b:
-        st.markdown(f'<div class="snb-perf-date-line">تاريخ سدادات اليوم بتوقيت مصر: {today_text}</div>', unsafe_allow_html=True)
-        st.download_button(
-            "📥 تحميل سدادات اليوم",
-            data=result["daily_bytes"],
-            file_name=f"SNB_Daily_Payments_{today_filename}.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key="snb_perf_download_daily",
-            use_container_width=True,
-        )
-        if result["daily_count"] == 0:
-            st.info("لا توجد سدادات بتاريخ اليوم")
+    if result["daily_count"] == 0:
+        st.info("لا توجد سدادات بتاريخ اليوم")
     return result
