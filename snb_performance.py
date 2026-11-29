@@ -345,7 +345,7 @@ def render_snb_performance_page():
       content:"";width:7px;height:7px;border-radius:50%;background:#5be39a;
       box-shadow:0 0 7px #5be39a88;margin-inline-end:7px;align-self:center;flex-shrink:0}
     html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis{
-      grid-template-columns:repeat(3,minmax(0,1fr))!important;direction:rtl!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;direction:rtl!important;
       gap:10px!important;margin:18px 0 24px!important}
     html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis>div{
       background:var(--card)!important;border:1px solid var(--border)!important;
@@ -835,13 +835,6 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
     payments_bytes = payments_file.getvalue()
     portfolio_version = sha256(portfolio_bytes).hexdigest()[:10]
     payments_version = sha256(payments_bytes).hexdigest()[:10]
-    pills = st.container(key="snb_perf_pills", horizontal=True, gap="small")
-    with pills:
-        st.caption(
-            f"الملفات المستخدمة الآن: المحفظة «{portfolio_file.name}» "
-            f"(نسخة {portfolio_version}) | السدادات «{payments_file.name}» "
-            f"(نسخة {payments_version})"
-        )
     try:
         result = _cached_snb_performance_result(
             portfolio_bytes, payments_bytes,
@@ -851,8 +844,6 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
         st.error(f"تعذر تجهيز تقرير الأداء: {exc}")
         return
 
-    with pills:
-        st.caption(f"عمود حالة المعالجة المستخدم من المحفظة الحالية: {result['status_column']}")
     if result["original_count"] == 0:
         examples = "، ".join(
             f"{value or '(فارغ)'} ({count})"
@@ -864,6 +855,7 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
         )
 
     kpi_items = (
+        ("إجمالي المعالج", result["original_count"] + result["payment_count"], "#e1fff7"),
         ("عدد المعالج من المحفظة", result["original_count"], "#5be39a"),
         ("عدد المعالج من السداد", result["payment_count"], "#7fd6e0"),
         ("عدد سدادات اليوم", result["daily_count"], "#b9f2d8"),
