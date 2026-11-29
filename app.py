@@ -9032,6 +9032,48 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
     )
 
 
+def _snb_frame_digest(frame):
+    """Full-content fingerprint (Streamlit alone samples frames over 100k rows)."""
+    hashed = pd.util.hash_pandas_object(frame.reset_index(drop=True), index=False).values.tobytes()
+    meta = repr((list(map(str, frame.columns)), [str(t) for t in frame.dtypes], len(frame)))
+    return hashlib.sha256(hashed + meta.encode("utf-8")).hexdigest()
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _snb_cached_card_rows_xlsx(_subset, digest, collector_col, notes_col, stamp):
+    """Same rows/Excel as before; cached so reruns do not rebuild it."""
+    subset = _subset
+    _records = []
+    for _num, (_, _rec) in enumerate(subset.iterrows(), 1):
+        _dt = pd.to_datetime(_rec.get(stamp), errors="coerce")
+        _records.append({
+            "#": _num, "المحصل": str(_rec.get(collector_col,"—")),
+            "الإفادة": str(_rec.get(notes_col,"—")),
+            "وقت المكالمة": _dt.strftime("%Y-%m-%d %H:%M") if pd.notna(_dt) else "—",
+            "الحالة": str(_rec.get("تقييم المكالمات","—")),
+        })
+    _data = pd.DataFrame(_records, columns=["#","المحصل","الإفادة","وقت المكالمة","الحالة"])
+    _bytes = io.BytesIO()
+    with pd.ExcelWriter(_bytes, engine="openpyxl") as _writer:
+        _data.to_excel(_writer, sheet_name="التفاصيل", index=False)
+    return _bytes.getvalue()
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _snb_cached_details_xlsx_(_detail, digest):
+    detail = _detail
+    excel = io.BytesIO()
+    with pd.ExcelWriter(excel, engine="openpyxl") as writer:
+        detail.to_excel(writer, sheet_name="Details", index=False)
+        writer.book.active.sheet_view.showGridLines = True
+    return excel.getvalue()
+
+
+def _snb_cached_details_xlsx(detail):
+    """Same Details workbook as before; cached by its full table content."""
+    return _snb_cached_details_xlsx_(detail, _snb_frame_digest(detail))
+
+
 def _snb_activity_visual_dashboard(result, collector_col, notes_col, kind, period_label,
                                    product_col=None, upload_digest="", preview=False):
     """SNB-only visualizations over the already approved, deduplicated period rows."""
@@ -9424,20 +9466,13 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                 for _suffix, _rating in (("1", None), ("2", "ناجحة"), ("3", "غير ناجحة")):
                     _key = _card + _suffix
                     _subset = frame if _rating is None else frame.loc[rated.eq(_rating)]
-                    _records = []
-                    for _num, (_, _rec) in enumerate(_subset.iterrows(), 1):
-                        _dt = pd.to_datetime(_rec.get(stamp), errors="coerce")
-                        _records.append({
-                            "#": _num, "المحصل": str(_rec.get(collector_col,"—")),
-                            "الإفادة": str(_rec.get(notes_col,"—")),
-                            "وقت المكالمة": _dt.strftime("%Y-%m-%d %H:%M") if pd.notna(_dt) else "—",
-                            "الحالة": str(_rec.get("تقييم المكالمات","—")),
-                        })
-                    _data = pd.DataFrame(_records, columns=["#","المحصل","الإفادة","وقت المكالمة","الحالة"])
-                    _bytes = io.BytesIO()
-                    with pd.ExcelWriter(_bytes, engine="openpyxl") as _writer:
-                        _data.to_excel(_writer, sheet_name="التفاصيل", index=False)
-                    _activity_downloads[_key] = _bytes.getvalue()
+                    _cols = []
+                    for _c in (stamp, collector_col, notes_col, "تقييم المكالمات"):
+                        if _c in _subset.columns and _c not in _cols:
+                            _cols.append(_c)
+                    _activity_downloads[_key] = _snb_cached_card_rows_xlsx(
+                        _subset[_cols], _snb_frame_digest(_subset[_cols]),
+                        collector_col, notes_col, stamp)
 
         waste_detail, waste_summary = _snb_wasted_time_reports(
             frame, collector_col, notes_col, activity_kind=kind
@@ -9477,11 +9512,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             detail = table(detail).reset_index(drop=True)
             heading = re.sub(r"\s*\(أعلى \d+\)$", "", title)
             unit = "محصل" if str(key)=="1" else "صف"
-            excel = io.BytesIO()
-            with pd.ExcelWriter(excel, engine="openpyxl") as writer:
-                detail.to_excel(writer, sheet_name="Details", index=False)
-                writer.book.active.sheet_view.showGridLines = True
-            _activity_downloads[str(key)] = excel.getvalue()
+            _activity_downloads[str(key)] = _snb_cached_details_xlsx(detail)
             columns = detail.columns.tolist()
             header = "".join(f"<th>{html_escape(str(c))}</th>" for c in columns)
             rows = "".join(
