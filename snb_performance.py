@@ -626,6 +626,16 @@ def render_snb_performance_page():
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipDeleteBtn"]{display:flex!important;order:2;flex:none}
     /* FIX6: remove the red active-tab line (newer Streamlit draws it with a selection indicator). */
     html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] :is([class*="SelectionIndicator"],[class*="selection-indicator"]){display:none!important;height:0!important;background:transparent!important}
+    /* FIX7: one border only around an uploaded file, and cards sit next to each other. */
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploader"][data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"][data-testid="stFileUploaderDropzone"] [data-testid="stFileChip"][data-testid="stFileChip"][data-testid="stFileChip"]{
+      border:0!important;border-width:0!important;background:transparent!important;
+      box-shadow:none!important;border-radius:0!important;padding:0!important;outline:0!important}
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileChips"]{
+      border:0!important;background:transparent!important;box-shadow:none!important}
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page .st-key-snb_perf_titlebar > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"]{
+      justify-content:flex-start!important;gap:12px!important;flex-wrap:nowrap!important}
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page .st-key-snb_perf_titlebar > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{
+      flex:0 0 auto!important;width:max-content!important;min-width:0!important}
     /* Streamlit DOM versions use role=tablist, not always data-baseweb=tab-list. */
     html body .stApp .st-key-snb_performance_page [data-testid="stTabs"]
     :is([role="tablist"],[data-baseweb="tab-list"]){
