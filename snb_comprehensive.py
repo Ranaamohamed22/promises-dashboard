@@ -66,7 +66,7 @@ def _is_writeoff(value):
 def _historical_number(sheet, row, col):
     value = sheet.cell(row, col).value
     header = str(sheet.cell(1, col).value or "").strip()
-    if re.fullmatch(r"BUCKET[ _]+\d+", header, re.I) and re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
+    if (header.upper() == "DPD_BUCKET" or re.fullmatch(r"BUCKET[ _]+\d+", header, re.I)) and re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
         days = int(float(value))
         return 1 if days == 0 else 2 + days // 30
     return _bucket_number(value)
@@ -174,8 +174,8 @@ def build_comprehensive_report(source_bytes, excluded_names=()):
         if _is_writeoff(latest_cell.value):
             latest_cell.value = "Writeoff"
 
-        b1 = _bucket_number(sheet.cell(row, first_bucket).value)
-        bn = None if _is_writeoff(latest_cell.value) else _bucket_number(latest_cell.value)
+        b1 = _historical_number(sheet, row, first_bucket)
+        bn = None if _is_writeoff(latest_cell.value) else _historical_number(sheet, row, last_bucket)
         category = _treatment_category(sheet, row, bucket_history, b1, bn, excluded_columns)
         status = "غير معالج" if category == "untreated" else "معالج"
         status_counts[status] += 1
@@ -183,12 +183,17 @@ def build_comprehensive_report(source_bytes, excluded_names=()):
             status_counts[category] += 1
         # B1 is intentionally NOT a visible column: refer to the original
         # first bucket directly in the BN-B1 formula.
+        first_raw = str(sheet.cell(row, first_bucket).value).strip()
+        last_raw = str(latest_cell.value).strip()
+        first_numeric = bool(re.fullmatch(r"\d+(?:\.0+)?", first_raw))
+        last_numeric = bool(re.fullmatch(r"\d+(?:\.0+)?", last_raw))
+        first_expr = (f"IF(VALUE({first_ref}{row})=0,1,2+INT(VALUE({first_ref}{row})/30))" if first_numeric else f"VALUE(LEFT({first_ref}{row},2))")
         formulas = (
-            f"=LEFT({last_ref}{row},2)",
+            (f'=TEXT(IF(VALUE({last_ref}{row})=0,1,2+INT(VALUE({last_ref}{row})/30)),"00")' if last_numeric else f"=LEFT({last_ref}{row},2)"),
             f"=VALUE({letters[0]}{row})-1",
             f"={letters[1]}{row}-1",
             f"={letters[2]}{row}-1",
-            f"=VALUE({letters[0]}{row})-VALUE(LEFT({first_ref}{row},2))",
+            f"=VALUE({letters[0]}{row})-{first_expr}",
         )
         for offset in range(5):
             target = sheet.cell(row, start + offset)
@@ -381,7 +386,7 @@ def render_snb_comprehensive_page():
 
     with st.expander("عرض خطوات المعالجة", expanded=False):
         st.markdown(
-            "1. BN: أول خانتين من آخر BUCKET، مع تحويل 29 - 999 إلى Writeoff  \n"
+            "1. BN: كود آخر BUCKET أو تحويل عدد الأيام إلى كود، مع تحويل 29 - 999 إلى Writeoff  \n"
             "2. B-1: قيمة BN ناقص 1  \n"
             "3. B-2: قيمة B-1 ناقص 1  \n"
             "4. B-3: قيمة B-2 ناقص 1  \n"
