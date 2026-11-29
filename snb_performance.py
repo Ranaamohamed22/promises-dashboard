@@ -247,50 +247,132 @@ def render_snb_performance_page():
         st.session_state["snb_perf_upload_generation"] = 0
     generation = st.session_state["snb_perf_upload_generation"]
 
-    # Styling only: the same upload widget keys and their processing remain intact.
+    # Performance-only styles: out-specify the global Streamlit rules safely.
+    # The upload widgets, their data, keys, and Excel exports are unchanged.
     st.markdown("""
     <style>
-    .st-key-snb_performance_page{direction:rtl;color:var(--text)}
-    .st-key-snb_perf_titlebar{margin:4px 0 24px;direction:rtl}
-    .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{direction:rtl;gap:12px;align-items:stretch}
-    .st-key-snb_perf_titlebar [data-testid="stColumn"]{min-width:0;flex:1 1 0}
-    .st-key-snb_perf_titlebar .st-key-upload_field_snb_perf_portfolio,
-    .st-key-snb_perf_titlebar .st-key-upload_field_snb_perf_payments{width:100%;box-sizing:border-box}
-    .st-key-snb_perf_titlebar .upload-field-label{flex:0 0 auto}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"]{height:40px;box-sizing:border-box}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] button{min-height:30px!important;height:30px!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] [data-baseweb="tab-list"]{width:max-content;max-width:100%}
-    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] p{font:700 14px/1.2 Cairo,sans-serif!important;margin:0!important;padding:0!important;white-space:nowrap!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"] p{color:#0E2A47!important;font-weight:800!important}
-    .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){
-      display:flex;gap:12px;align-items:center;min-width:0;min-height:50px;padding:8px 12px;
-      background:var(--card);border:1px solid #ffffff33;border-radius:14px;backdrop-filter:var(--blur)}
-    .st-key-snb_perf_titlebar .upload-field-label{font:800 14px Cairo,sans-serif!important;color:var(--text)!important;white-space:nowrap;text-align:right!important}
-    .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"]{flex:1;min-width:0}
-    .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"] [data-testid="stVerticalBlockBorderWrapper"]{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;box-shadow:none!important}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploader"]{width:100%;min-width:0}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"]{min-height:40px!important;padding:2px 8px!important;background:var(--card)!important;border:1px solid #ffffff33!important;border-radius:11px!important;box-shadow:none!important}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzoneInstructions"]{display:none!important}
-    .st-key-snb_perf_titlebar [data-testid="stFileChip"]{max-width:100%;background:#ffffff19!important;border-radius:999px!important}
-    .st-key-snb_perf_titlebar [data-testid="stFileChipName"]{max-width:220px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] button{background:var(--card)!important;color:var(--btn-text)!important;border-radius:10px!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] [data-baseweb="tab-list"]{display:inline-flex!important;direction:rtl!important;gap:2px!important;padding:4px!important;background:#ffffff0d!important;border:1px solid #ffffff24!important;border-radius:999px!important;margin-bottom:18px!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"]{border:0!important;border-radius:999px!important;padding:8px 26px!important;color:#ffffffaa!important;background:transparent!important;font:700 14px Cairo,sans-serif!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:linear-gradient(135deg,#2fb5a6,#5be39a)!important;color:#0E2A47!important;font-weight:800!important;box-shadow:0 3px 10px #2fb5a659!important}
-    .st-key-snb_performance_page [data-testid="stTabs"] :is([data-baseweb="tab-highlight"],[data-baseweb="tab-border"]){display:none!important}
-    .st-key-snb_performance_page [data-testid="stAlert"]{border:1px solid #ffffff2e!important;border-radius:14px!important;background:var(--card)!important;padding:14px!important;color:#b9f5d8!important}
-    .st-key-snb_performance_page [data-testid="stCaptionContainer"]{display:inline-flex!important;max-width:100%;border:1px solid #ffffff2e;border-radius:999px;padding:4px 12px;background:var(--card);color:#b9f5d8;font:400 12px Cairo,sans-serif}
-    .st-key-snb_performance_page [data-testid="stCaptionContainer"]::before{content:"";width:7px;height:7px;border-radius:50%;background:#5be39a;box-shadow:0 0 7px #5be39a88;margin-inline-end:7px;align-self:center;flex-shrink:0}
-    .st-key-snb_performance_page .snb-pr-performance-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 24px}
-    .st-key-snb_performance_page .snb-pr-performance-kpis>div{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px 8px;min-height:115px}
-    .st-key-snb_performance_page .snb-pr-performance-kpis>div+div{border-inline-start:1px solid var(--border)}
-    .st-key-snb_performance_page .snb-pr-performance-kpis span{color:var(--text);font:700 14px Cairo,sans-serif}
-    .st-key-snb_performance_page .snb-pr-performance-kpis strong{font:800 clamp(25px,4vw,44px)/1.2 Cairo,sans-serif;color:var(--text)}
-    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button,.st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button{width:100%;min-height:50px!important;padding:0 18px!important;border-radius:10px!important;border:1px solid #ffffff40!important;background:var(--card)!important;color:var(--btn-text)!important;font:700 16px Cairo,sans-serif!important}
-    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button p,.st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button p{color:var(--btn-text)!important;font-weight:700!important}
-    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button:disabled{opacity:.55}
-    .st-key-snb_performance_page .snb-perf-date-line{color:#b9f5d8;font:700 15px Cairo,sans-serif;margin:0 0 8px}
-    @media(max-width:850px){.st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{flex-wrap:wrap}}
+    html body .stApp .st-key-snb_performance_page{direction:rtl;color:var(--text)}
+    html body .stApp .st-key-snb_perf_titlebar{margin:4px 0 24px;direction:rtl}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{
+      direction:rtl!important;gap:12px!important;align-items:stretch!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stColumn"]{
+      min-width:0!important;flex:1 1 0!important}
+    html body .stApp .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){
+      display:flex!important;gap:12px!important;align-items:center!important;width:100%!important;
+      box-sizing:border-box!important;min-width:0!important;min-height:50px!important;
+      padding:8px 12px!important;background:var(--card)!important;
+      border:1px solid rgba(255,255,255,.2)!important;border-radius:14px!important;
+      backdrop-filter:var(--blur)}
+    html body .stApp .st-key-snb_perf_titlebar .upload-field-label{
+      flex:0 0 auto;color:#fff!important;-webkit-text-fill-color:#fff!important;
+      font:800 14px Cairo,sans-serif!important;white-space:nowrap!important;text-align:right!important}
+    html body .stApp .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"]{
+      flex:1 1 auto!important;min-width:0!important}
+    html body .stApp .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"] [data-testid="stVerticalBlockBorderWrapper"]{
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      padding:0!important;min-height:0!important;max-width:100%!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"]{
+      width:100%!important;min-width:0!important;max-width:100%!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] > section,
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"]{
+      height:40px!important;min-height:40px!important;max-height:40px!important;
+      padding:2px 8px!important;background:rgba(255,255,255,.06)!important;
+      border:1px solid rgba(255,255,255,.2)!important;border-radius:11px!important;
+      box-shadow:none!important;box-sizing:border-box!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzoneInstructions"],
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] small{
+      display:none!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] section *,
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderFile"] *{
+      color:#fff!important;-webkit-text-fill-color:#fff!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] button{
+      min-height:30px!important;height:30px!important;padding:0 12px!important;
+      background:var(--card)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+      border:1px solid #ffffff40!important;border-radius:10px!important;
+      font:700 13px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderFile"]{
+      display:flex!important;align-items:center!important;min-width:0!important;
+      background:rgba(255,255,255,.1)!important;border:1px solid #ffffff33!important;
+      border-radius:999px!important;margin-top:0!important;padding:3px 9px!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileChip"]{
+      min-width:0!important;max-width:100%!important;
+      background:rgba(255,255,255,.1)!important;border-radius:999px!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileChipName"]{
+      display:block!important;max-width:220px!important;min-width:0!important;
+      overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderFile"]::after{
+      content:"✓";color:#5be39a!important;font:800 15px Cairo,sans-serif;
+      margin-inline-start:8px;flex-shrink:0}
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderDeleteBtn"] button{
+      width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;
+      border:0!important;padding:0!important;border-radius:50%!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [data-baseweb="tab-list"]{
+      display:inline-flex!important;direction:rtl!important;width:max-content!important;max-width:100%!important;
+      gap:2px!important;padding:4px!important;margin-bottom:18px!important;
+      background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;
+      border-radius:999px!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"]{
+      background:transparent!important;color:rgba(255,255,255,.65)!important;
+      padding:8px 26px!important;border:0!important;border-radius:999px!important;
+      font:700 14px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] p,
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] *{
+      margin:0!important;padding:0!important;white-space:nowrap!important;
+      line-height:1.2!important;color:rgba(255,255,255,.65)!important;
+      -webkit-text-fill-color:rgba(255,255,255,.65)!important;font:700 14px/1.2 Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"]{
+      background:linear-gradient(135deg,#2fb5a6,#5be39a)!important;
+      color:#0E2A47!important;font-weight:800!important;
+      box-shadow:0 3px 10px rgba(47,181,166,.35)!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"] *,
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"] p{
+      color:#0E2A47!important;-webkit-text-fill-color:#0E2A47!important;font-weight:800!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] :is([data-baseweb="tab-highlight"],[data-baseweb="tab-border"]){
+      display:none!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stAlert"]{
+      border:1px solid #ffffff2e!important;border-radius:14px!important;
+      background:var(--card)!important;padding:14px!important;color:#b9f5d8!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stAlert"] p{
+      color:#b9f5d8!important;-webkit-text-fill-color:#b9f5d8!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_pills{
+      direction:rtl!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_pills [data-testid="stCaptionContainer"]{
+      display:inline-flex!important;align-items:center!important;width:max-content!important;
+      max-width:100%!important;white-space:normal!important;border:1px solid #ffffff2e!important;
+      border-radius:999px!important;padding:4px 12px!important;background:var(--card)!important;
+      color:#b9f5d8!important;font:400 12px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_pills [data-testid="stCaptionContainer"]::before{
+      content:"";width:7px;height:7px;border-radius:50%;background:#5be39a;
+      box-shadow:0 0 7px #5be39a88;margin-inline-end:7px;align-self:center;flex-shrink:0}
+    html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis{
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;direction:rtl!important;
+      gap:10px!important;margin:18px 0 24px!important}
+    html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis>div{
+      background:var(--card)!important;border:1px solid var(--border)!important;
+      border-radius:18px!important;box-shadow:var(--shadow)!important;
+      padding:14px 8px!important;min-height:115px!important}
+    html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis>div+div{
+      border-inline-start:1px solid var(--border)!important}
+    html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis span{
+      color:var(--text)!important;font:700 14px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page .snb-pr-performance-kpis strong{
+      color:var(--text)!important;font:800 clamp(25px,4vw,44px)/1.2 Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button,
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button{
+      width:100%!important;min-height:50px!important;padding:0 18px!important;
+      background:var(--card)!important;border:1px solid #ffffff40!important;
+      border-radius:10px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+      font:700 16px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button *,
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button *{
+      color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700!important}
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button:disabled{
+      opacity:.55!important}
+    html body .stApp .st-key-snb_performance_page .snb-perf-date-line{
+      color:#b9f5d8!important;font:700 15px Cairo,sans-serif!important;margin:0 0 8px}
+    @media(max-width:850px){
+      html body .stApp .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important}
+    }
     </style>
     """,unsafe_allow_html=True)
     with st.container(key="snb_performance_page"):
@@ -367,11 +449,13 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
     payments_bytes = payments_file.getvalue()
     portfolio_version = sha256(portfolio_bytes).hexdigest()[:10]
     payments_version = sha256(payments_bytes).hexdigest()[:10]
-    st.caption(
-        f"الملفات المستخدمة الآن: المحفظة «{portfolio_file.name}» "
-        f"(نسخة {portfolio_version}) | السدادات «{payments_file.name}» "
-        f"(نسخة {payments_version})"
-    )
+    pills = st.container(key="snb_perf_pills", horizontal=True, gap="small")
+    with pills:
+        st.caption(
+            f"الملفات المستخدمة الآن: المحفظة «{portfolio_file.name}» "
+            f"(نسخة {portfolio_version}) | السدادات «{payments_file.name}» "
+            f"(نسخة {payments_version})"
+        )
     try:
         result = _cached_snb_performance_result(
             portfolio_bytes, payments_bytes,
@@ -381,7 +465,8 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
         st.error(f"تعذر تجهيز تقرير الأداء: {exc}")
         return
 
-    st.caption(f"عمود حالة المعالجة المستخدم من المحفظة الحالية: {result['status_column']}")
+    with pills:
+        st.caption(f"عمود حالة المعالجة المستخدم من المحفظة الحالية: {result['status_column']}")
     if result["original_count"] == 0:
         examples = "، ".join(
             f"{value or '(فارغ)'} ({count})"
