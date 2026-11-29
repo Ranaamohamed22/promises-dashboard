@@ -1943,11 +1943,11 @@ st.markdown(f"""
         border:1px solid #ffffff33;border-radius:14px;background:var(--card);
         backdrop-filter:var(--blur);color:var(--text);font-size:16px;white-space:nowrap;
     }}
-    html body .stApp .st-key-snb_pr_change_bank button {{
+    html body .stApp :is(.st-key-snb_pr_change_bank,.st-key-ejada_change_bank_btn) button {{
         min-height:46px !important;padding:0 20px !important;border-radius:12px !important;
         background:var(--card) !important;white-space:nowrap;
     }}
-    html body .stApp .st-key-snb_pr_change_bank button p {{
+    html body .stApp :is(.st-key-snb_pr_change_bank,.st-key-ejada_change_bank_btn) button p {{
         color:var(--btn-text) !important;-webkit-text-fill-color:var(--btn-text) !important;font-size:16px !important;font-weight:700 !important;
     }}
     .stApp .st-key-snb_pr_navigation {{padding-bottom:14px;border-bottom:1px solid #ffffff40;}}
@@ -1956,12 +1956,14 @@ st.markdown(f"""
         flex-wrap:nowrap !important;width:100% !important;overflow-x:auto;padding:0 0 2px !important;
     }}
     html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind] {{
-        min-height:42px !important;height:42px !important;padding:0 24px !important;
+        display:inline-flex !important;align-items:center !important;justify-content:center !important;
+        min-height:42px !important;height:42px !important;padding:0 24px !important;line-height:1 !important;
         border-radius:14px !important;white-space:nowrap;background:var(--card) !important;
         backdrop-filter:var(--blur);border:1px solid #ffffff33 !important;
     }}
     html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind] p {{
         color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;font-size:15px !important;font-weight:600 !important;
+        margin:0 !important;padding:0 !important;line-height:1 !important;white-space:nowrap !important;
     }}
     html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind="primary"] {{
         background:var(--card) !important;box-shadow:0 6px 18px #0004 !important;
@@ -2830,7 +2832,9 @@ _snb_promises_page = (st.session_state.current_page == "Promises"
                       and st.session_state.selected_bank == "SNB")
 _snb_activity_page = (st.session_state.current_page == "Activity"
                       and st.session_state.selected_bank == "SNB")
-if _snb_promises_page or _snb_activity_page:
+_snb_performance_page = (st.session_state.current_page == "Performance"
+                         and st.session_state.selected_bank == "SNB")
+if _snb_promises_page or _snb_activity_page or _snb_performance_page:
     with st.container(key="snb_pr_header", horizontal=True, vertical_alignment="center"):
         badge = """<div dir="ltr" style="position:relative;padding:4px 6px;line-height:1">
     <div style="font-family:'Cairo',sans-serif;font-size:40px;font-weight:800;letter-spacing:2px;background:linear-gradient(180deg,var(--snb-start),var(--snb-end));-webkit-background-clip:text;background-clip:text;color:transparent">SNB</div>
@@ -2847,6 +2851,9 @@ if _snb_promises_page or _snb_activity_page:
         if _snb_activity_page:
             files = st.session_state.get("activity_page_uploads", {}).get("SNB", {}).get("activity")
             latest = st.session_state.get("snb_activity_upload_time") if files else None
+        elif _snb_performance_page:
+            # Display-only timestamp: avoid reading or mutating uploader/session data.
+            latest = None
         else:
             files = st.session_state.get("page_files", {}).get("SNB", {}).get("Promises")
             latest = st.session_state.get("snb_promises_upload_time") if files else None
@@ -2858,7 +2865,7 @@ if _snb_promises_page or _snb_activity_page:
         if _snb_activity_page:
             st.button("إدارة موديل النشاط", key="snb_act_manage_model", width="content",
                       on_click=set_page, args=("ModelManagement",))
-        st.button("تغيير البنك ⌄", key="snb_pr_change_bank", width="content",
+        st.button("تغيير البنك ⌄", key=("ejada_change_bank_btn" if _snb_performance_page else "snb_pr_change_bank"), width="content",
                   on_click=set_page, args=("Home",))
 elif _snb_overview_page:
     with st.container(key="snb_ov_header", horizontal=True, vertical_alignment="center"):
@@ -2931,8 +2938,8 @@ def _render_ejada_main_navigation():
                     type="primary" if st.session_state.current_page == page else "secondary"
                 )
 
-if _snb_overview_page or _snb_promises_page or _snb_activity_page:
-    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page) else "snb_ov_navigation"):
+if _snb_overview_page or _snb_promises_page or _snb_activity_page or _snb_performance_page:
+    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page or _snb_performance_page) else "snb_ov_navigation"):
         _render_ejada_main_navigation()
 elif st.session_state.current_page != 'Home':
     # A bank is selected on Home; its reports stay grouped behind that choice.
@@ -2945,11 +2952,8 @@ elif st.session_state.current_page != 'Home':
                         unsafe_allow_html=True, width="content")
             st.button("تغيير البنك", key="ejada_change_bank_btn", width="content",
                       on_click=set_page, args=("Home",))
-            st.button(
-                "إدارة موديل النشاط", key="ejada_model_manager_btn",
-                width="content", on_click=set_page, args=("ModelManagement",),
-                type="primary" if st.session_state.current_page == "ModelManagement" else "secondary",
-            )
+            # Management entry points belong only to SNB Overview and Activity.
+            # The standalone management route is unchanged.
         with nav_col:
             _render_ejada_main_navigation()
     if st.session_state.current_page == 'Overview':

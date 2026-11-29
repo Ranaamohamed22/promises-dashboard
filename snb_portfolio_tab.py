@@ -288,7 +288,7 @@ def _portfolio_html(table, rows_to_show=100):
                 rendered = html_escape(str(value))
             row.append(f"<td>{rendered}</td>")
         cells.append("<tr>" + "".join(row) + "</tr>")
-    return """<div class="ejada-portfolio-scroll" dir="ltr">
+    return """<div class="ejada-portfolio-glass"><div class="ejada-portfolio-scroll" dir="ltr">
     <table class="ejada-portfolio-table">
       <thead>
         <tr><th rowspan="2">اسم المحصل</th><th rowspan="2">المنتج</th>
@@ -298,7 +298,7 @@ def _portfolio_html(table, rows_to_show=100):
             <th>عدد الحسابات</th><th>إجمالي المديونية</th>
             <th>عدد الحسابات</th><th>إجمالي المديونية</th></tr>
       </thead>
-      <tbody>""" + "".join(cells) + """</tbody></table></div>"""
+      <tbody>""" + "".join(cells) + """</tbody></table></div></div>"""
 
 
 def render_portfolio_summary(portfolio_bytes):
@@ -330,22 +330,38 @@ def render_portfolio_summary(portfolio_bytes):
 
     st.markdown(
         """<style>
-        .ejada-portfolio-scroll {overflow:auto;max-width:100%;border:1px solid #A9BDB6;border-radius:8px;}
-        .ejada-portfolio-table {width:100%;border-collapse:collapse;min-width:950px;
-            background:#FFFFFF;color:#101820;font:15px Arial,Tahoma,sans-serif;}
-        .ejada-portfolio-table th,.ejada-portfolio-table td {
-            border:1px solid #A9BDB6;padding:10px 13px;text-align:center;white-space:nowrap;
-        }
-        .ejada-portfolio-table thead tr:first-child th {
-            background:#075143;color:white;font-weight:800;height:45px;
-        }
-        .ejada-portfolio-table thead tr:nth-child(2) th {
-            background:#E0EFE9;color:#064B3D;font-weight:800;height:38px;
-        }
-        .ejada-portfolio-table tbody td:first-child {text-align:right;direction:rtl;}
-        .ejada-portfolio-table tbody tr:hover {background:#EDF8F1;}
-        </style>""",
-        unsafe_allow_html=True,
+        .st-key-snb_performance_page .ejada-portfolio-glass{
+            padding:14px;border-radius:22px;background:var(--card);
+            border:1px solid transparent;
+            background:linear-gradient(var(--card),var(--card)) padding-box,
+                linear-gradient(135deg,rgba(127,214,224,.55),rgba(91,227,154,.5)) border-box;
+            backdrop-filter:var(--blur);box-shadow:0 10px 30px rgba(4,27,51,.35)}
+        .st-key-snb_performance_page .ejada-portfolio-scroll{
+            overflow:auto;max-width:100%;border:1px solid rgba(255,255,255,.1);border-radius:14px}
+        .st-key-snb_performance_page .ejada-portfolio-table{
+            width:100%;min-width:950px;border-collapse:collapse;background:transparent;
+            color:rgba(255,255,255,.9);font:14px Cairo,sans-serif}
+        .st-key-snb_performance_page .ejada-portfolio-table th,
+        .st-key-snb_performance_page .ejada-portfolio-table td{
+            border:1px solid rgba(255,255,255,.06);padding:11px 14px;text-align:center;white-space:nowrap}
+        .st-key-snb_performance_page .ejada-portfolio-table thead tr:first-child th{
+            background:rgba(9,27,42,.85);color:#fff;font-weight:800}
+        .st-key-snb_performance_page .ejada-portfolio-table thead tr:nth-child(2) th{
+            background:rgba(9,27,42,.85);color:rgba(255,255,255,.6);
+            font-size:12px;font-weight:700}
+        .st-key-snb_performance_page .ejada-portfolio-table thead tr:first-child th:nth-child(3){
+            border-bottom:3px solid #5be39a}
+        .st-key-snb_performance_page .ejada-portfolio-table thead tr:first-child th:nth-child(4){
+            border-bottom:3px solid #7fd6e0}
+        .st-key-snb_performance_page .ejada-portfolio-table thead tr:first-child th:nth-child(5){
+            border-bottom:3px solid #b9f2d8}
+        .st-key-snb_performance_page .ejada-portfolio-table tbody tr:nth-child(even){
+            background:rgba(255,255,255,.03)}
+        .st-key-snb_performance_page .ejada-portfolio-table tbody tr:hover{
+            background:rgba(91,227,154,.07)}
+        .st-key-snb_performance_page .ejada-portfolio-table tbody td:first-child{
+            direction:rtl;text-align:right;font-weight:700}
+        </style>""", unsafe_allow_html=True,
     )
     st.markdown(_portfolio_html(table), unsafe_allow_html=True)
     if len(table) > 100:

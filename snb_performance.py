@@ -247,80 +247,97 @@ def render_snb_performance_page():
         st.session_state["snb_perf_upload_generation"] = 0
     generation = st.session_state["snb_perf_upload_generation"]
 
-    # Match the existing Activity page's upload_field markup and shared CSS.
-    # Keep both actual upload widgets, their keys and their original positions.
-    # Label color is explicitly white against the dark bank page background.
-    st.markdown(
-        """
-        <style>
-        .stApp .st-key-upload_field_snb_perf_portfolio .upload-field-label,
-        .stApp .st-key-upload_field_snb_perf_payments .upload-field-label {
-            color:#FFFFFF!important;
-            -webkit-text-fill-color:#FFFFFF!important;
-            font-size:17px!important;
-            font-weight:800!important;
-            line-height:1.4!important;
-            text-align:center!important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    portfolio_col, payments_col, heading_col = st.columns(
-        [1.1, 1.1, 2.3], gap="small", vertical_alignment="top"
-    )
-    with portfolio_col, st.container(key="upload_field_snb_perf_portfolio"):
-        st.markdown(
-            '<div class="upload-field-label">رفع ملف المحفظة</div>',
-            unsafe_allow_html=True,
-        )
-        with st.container(border=True, key="upload_box_snb_perf_portfolio"):
-            portfolio_file = st.file_uploader(
-                "رفع ملف المحفظة", type=["xlsx"],
-                label_visibility="collapsed",
-                key=f"snb_perf_portfolio_{generation}",
+    # Styling only: the same upload widget keys and their processing remain intact.
+    st.markdown("""
+    <style>
+    .st-key-snb_performance_page{direction:rtl;color:var(--text)}
+    .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{direction:rtl;gap:12px}
+    .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){
+      display:flex;gap:12px;align-items:center;min-width:0;min-height:50px;padding:8px 12px;
+      background:var(--card);border:1px solid #ffffff33;border-radius:14px;backdrop-filter:var(--blur)}
+    .st-key-snb_perf_titlebar .upload-field-label{font:800 14px Cairo,sans-serif!important;color:var(--text)!important;white-space:nowrap;text-align:right!important}
+    .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"]{flex:1;min-width:0}
+    .st-key-snb_perf_titlebar [class*="st-key-upload_box_snb_perf_"] [data-testid="stVerticalBlockBorderWrapper"]{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;box-shadow:none!important}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploader"]{width:100%;min-width:0}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"]{min-height:40px!important;padding:2px 8px!important;background:var(--card)!important;border:1px solid #ffffff33!important;border-radius:11px!important;box-shadow:none!important}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzoneInstructions"]{display:none!important}
+    .st-key-snb_perf_titlebar [data-testid="stFileChip"]{max-width:100%;background:#ffffff19!important;border-radius:999px!important}
+    .st-key-snb_perf_titlebar [data-testid="stFileChipName"]{max-width:220px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] button{background:var(--card)!important;color:var(--btn-text)!important;border-radius:10px!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] [data-baseweb="tab-list"]{display:inline-flex!important;direction:rtl!important;gap:2px!important;padding:4px!important;background:#ffffff0d!important;border:1px solid #ffffff24!important;border-radius:999px!important;margin-bottom:18px!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"]{border:0!important;border-radius:999px!important;padding:8px 26px!important;color:#ffffffaa!important;background:transparent!important;font:700 14px Cairo,sans-serif!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:linear-gradient(135deg,#2fb5a6,#5be39a)!important;color:#0E2A47!important;font-weight:800!important;box-shadow:0 3px 10px #2fb5a659!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] :is([data-baseweb="tab-highlight"],[data-baseweb="tab-border"]){display:none!important}
+    .st-key-snb_performance_page [data-testid="stAlert"]{border:1px solid #ffffff2e!important;border-radius:14px!important;background:var(--card)!important;padding:14px!important;color:#b9f5d8!important}
+    .st-key-snb_performance_page [data-testid="stCaptionContainer"]{display:inline-flex!important;max-width:100%;border:1px solid #ffffff2e;border-radius:999px;padding:4px 12px;background:var(--card);color:#b9f5d8;font:400 12px Cairo,sans-serif}
+    .st-key-snb_performance_page [data-testid="stCaptionContainer"]::before{content:"";width:7px;height:7px;border-radius:50%;background:#5be39a;box-shadow:0 0 7px #5be39a88;margin-inline-end:7px;align-self:center;flex-shrink:0}
+    .st-key-snb_performance_page .snb-pr-performance-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 24px}
+    .st-key-snb_performance_page .snb-pr-performance-kpis>div{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px 8px;min-height:115px}
+    .st-key-snb_performance_page .snb-pr-performance-kpis>div+div{border-inline-start:1px solid var(--border)}
+    .st-key-snb_performance_page .snb-pr-performance-kpis span{color:var(--text);font:700 14px Cairo,sans-serif}
+    .st-key-snb_performance_page .snb-pr-performance-kpis strong{font:800 clamp(25px,4vw,44px)/1.2 Cairo,sans-serif;color:var(--text)}
+    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button,.st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button{width:100%;min-height:50px!important;padding:0 18px!important;border-radius:10px!important;border:1px solid #ffffff40!important;background:var(--card)!important;color:var(--btn-text)!important;font:700 16px Cairo,sans-serif!important}
+    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button p,.st-key-snb_performance_page [class*="st-key-snb_perf_prepare_"] button p{color:var(--btn-text)!important;font-weight:700!important}
+    .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button:disabled{opacity:.55}
+    .st-key-snb_performance_page .snb-perf-date-line{color:#b9f5d8;font:700 15px Cairo,sans-serif;margin:0 0 8px}
+    @media(max-width:850px){.st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{flex-wrap:wrap}}
+    </style>
+    """,unsafe_allow_html=True)
+    with st.container(key="snb_performance_page"):
+        with st.container(key="snb_perf_titlebar"):
+            portfolio_col, payments_col = st.columns(2,gap="small",vertical_alignment="center")
+        with portfolio_col, st.container(key="upload_field_snb_perf_portfolio"):
+            st.markdown(
+                '<div class="upload-field-label">ارفعي ملف المحفظة</div>',
+                unsafe_allow_html=True,
             )
-    with payments_col, st.container(key="upload_field_snb_perf_payments"):
-        st.markdown(
-            '<div class="upload-field-label">رفع ملف السدادات</div>',
-            unsafe_allow_html=True,
-        )
-        with st.container(border=True, key="upload_box_snb_perf_payments"):
-            payments_file = st.file_uploader(
-                "رفع ملف السدادات", type=["xlsx"],
-                label_visibility="collapsed",
-                key=f"snb_perf_payments_{generation}",
+            with st.container(border=True, key="upload_box_snb_perf_portfolio"):
+                portfolio_file = st.file_uploader(
+                    "رفع ملف المحفظة", type=["xlsx"],
+                    label_visibility="collapsed",
+                    key=f"snb_perf_portfolio_{generation}",
+                )
+        with payments_col, st.container(key="upload_field_snb_perf_payments"):
+            st.markdown(
+                '<div class="upload-field-label">ارفعي ملف السدادات</div>',
+                unsafe_allow_html=True,
             )
-    # One Performance page, two distinct tabs; both use the SAME uploads.
-    processed_tab, portfolio_tab = st.tabs(["المعالج", "المحفظة"])
-    processed_result = None
-    with processed_tab:
-        if portfolio_file is None or payments_file is None:
-            st.info("ارفعي ملف المحفظة وملف السدادات معًا لتشغيل تقرير المعالج.")
-        else:
-            processed_result = _render_original_snb_processed_report(
-                portfolio_file, payments_file
-            )
-    with portfolio_tab:
-        if portfolio_file is None or payments_file is None:
-            st.info("ارفعي ملف المحفظة وملف السدادات معًا لعرض جدول المحفظة.")
-        else:
-            portfolio_table = render_portfolio_summary(portfolio_file.getvalue())
-            if processed_result is not None and portfolio_table is not None:
-                # New optional single-file export; old individual Excel downloads
-                # remain available and unchanged in their respective tabs.
-                if st.button("📦 تجهيز ملف المعالج + المحفظة", key="snb_perf_prepare_combined"):
-                    st.download_button(
-                        "📥 تحميل ملف واحد: المعالج + المحفظة",
-                        data=build_combined_snb_performance_workbook(
-                            processed_result["processed_bytes"], portfolio_table
-                        ),
-                        file_name=f"SNB_Performance_Combined_{processed_result['today'].isoformat()}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key="snb_perf_download_combined",
-                        use_container_width=False,
-                        on_click="ignore",
-                    )
+            with st.container(border=True, key="upload_box_snb_perf_payments"):
+                payments_file = st.file_uploader(
+                    "رفع ملف السدادات", type=["xlsx"],
+                    label_visibility="collapsed",
+                    key=f"snb_perf_payments_{generation}",
+                )
+        # One Performance page, two distinct tabs; both use the SAME uploads.
+        processed_tab, portfolio_tab = st.tabs(["المعالج", "المحفظة"])
+        processed_result = None
+        with processed_tab:
+            if portfolio_file is None or payments_file is None:
+                st.info("ارفعي ملف المحفظة وملف السدادات معًا لتشغيل تقرير المعالج.")
+            else:
+                processed_result = _render_original_snb_processed_report(
+                    portfolio_file, payments_file
+                )
+        with portfolio_tab:
+            if portfolio_file is None or payments_file is None:
+                st.info("ارفعي ملف المحفظة وملف السدادات معًا لعرض جدول المحفظة.")
+            else:
+                portfolio_table = render_portfolio_summary(portfolio_file.getvalue())
+                if processed_result is not None and portfolio_table is not None:
+                    # New optional single-file export; old individual Excel downloads
+                    # remain available and unchanged in their respective tabs.
+                    if st.button("📦 تجهيز ملف المعالج + المحفظة", key="snb_perf_prepare_combined"):
+                        st.download_button(
+                            "📥 تحميل ملف واحد: المعالج + المحفظة",
+                            data=build_combined_snb_performance_workbook(
+                                processed_result["processed_bytes"], portfolio_table
+                            ),
+                            file_name=f"SNB_Performance_Combined_{processed_result['today'].isoformat()}.xlsx",
+                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            key="snb_perf_download_combined",
+                            use_container_width=False,
+                            on_click="ignore",
+                        )
 
 
 @st.cache_data(show_spinner=False, max_entries=6)
@@ -365,29 +382,18 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
             f"في العمود المحدد. القيم الموجودة فعلًا: {examples}"
         )
 
-    # Explicit high-contrast cards: global app styling can make Streamlit's
-    # default st.metric text hard to see on the dark SNB background.
     kpi_items = (
-        ("عدد المعالج من المحفظة", result["original_count"]),
-        ("عدد المعالج من السداد", result["payment_count"]),
-        ("عدد سدادات اليوم", result["daily_count"]),
+        ("عدد المعالج من المحفظة", result["original_count"], "#5be39a"),
+        ("عدد المعالج من السداد", result["payment_count"], "#7fd6e0"),
+        ("عدد سدادات اليوم", result["daily_count"], "#b9f2d8"),
     )
     kpi_cards = "".join(
-        '<div style="background:#FFFFFF;border:2px solid #C9D8E7;'
-        'border-radius:14px;padding:20px 14px;text-align:center;'
-        'min-height:115px;box-sizing:border-box;box-shadow:0 3px 12px #0A183025;">'
-        f'<div style="font-size:18px;font-weight:800;color:#183C63;'
-        f'margin-bottom:12px;">{label}</div>'
-        f'<div style="font-size:36px;font-weight:900;color:#10375D;'
-        f'font-variant-numeric:tabular-nums;">{count:,}</div>'
-        '</div>'
-        for label, count in kpi_items
+        f'<div><span>{label}</span><strong>{count:,}</strong><i style="background:{color}"></i></div>'
+        for label, count, color in kpi_items
     )
     st.markdown(
-        '<div dir="rtl" style="display:grid;grid-template-columns:'
-        'repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px;">'
-        + kpi_cards + '</div>',
-        unsafe_allow_html=True,
+        '<section class="snb-ov-card snb-pr-kpi-sect"><div class="snb-pr-metrics snb-pr-performance-kpis" dir="rtl">'
+        + kpi_cards + '</div></section>', unsafe_allow_html=True,
     )
     today_text = result["today"].strftime("%d/%m/%Y")
     today_filename = result["today"].isoformat()
@@ -402,7 +408,7 @@ def _render_original_snb_processed_report(portfolio_file, payments_file):
             use_container_width=True,
         )
     with download_b:
-        st.markdown(f"**تاريخ سدادات اليوم بتوقيت مصر: {today_text}**")
+        st.markdown(f'<div class="snb-perf-date-line">تاريخ سدادات اليوم بتوقيت مصر: {today_text}</div>', unsafe_allow_html=True)
         st.download_button(
             "📥 تحميل سدادات اليوم",
             data=result["daily_bytes"],
