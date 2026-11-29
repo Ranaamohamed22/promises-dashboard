@@ -280,7 +280,7 @@ def render_snb_performance_page():
       border:1px solid rgba(255,255,255,.2)!important;border-radius:11px!important;
       box-shadow:none!important;box-sizing:border-box!important}
     html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzoneInstructions"],
-    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] small{
+    html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] small:not([data-testid$="DeleteBtn"]){
       display:none!important}
     html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploader"] section *,
     html body .stApp .st-key-snb_perf_titlebar [data-testid="stFileUploaderFile"] *{
@@ -431,7 +431,7 @@ def render_snb_performance_page():
     [data-testid="stFileUploaderDropzone"] button *{
       color:var(--btn-text)!important;-webkit-text-fill-color:var(--btn-text)!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
-    [data-testid="stFileUploaderDropzone"] :is([data-testid="stFileUploaderDropzoneInstructions"],small){
+    [data-testid="stFileUploaderDropzone"] :is([data-testid="stFileUploaderDropzoneInstructions"],small:not([data-testid$="DeleteBtn"])){
       display:none!important}
     /* Retain the native file chip, its filename, and its working X on upload. */
     /* Hide the empty dropzone only for a populated native file chip. */
@@ -441,8 +441,7 @@ def render_snb_performance_page():
     [data-testid="stFileUploader"]:has(
       :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
       :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
-    ) [data-testid="stFileUploaderDropzone"]{
-      display:none!important}
+    ) [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])){display:none!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is([data-testid="stFileChips"],[data-testid="stFileUploaderFileList"]){
       display:flex!important;flex-direction:row!important;align-items:center!important;
@@ -578,8 +577,7 @@ def render_snb_performance_page():
     [data-testid="stFileUploader"]:has(
       :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
       :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
-    ) [data-testid="stFileUploaderDropzone"]{
-      display:none!important}
+    ) [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])){display:none!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is([data-testid="stFileChipDeleteBtn"],[data-testid="stFileUploaderDeleteBtn"]) button{
       font-size:0!important;min-width:0!important;width:auto!important;height:30px!important;
@@ -597,6 +595,37 @@ def render_snb_performance_page():
       direction:ltr!important;text-align:right!important;font:700 14px Cairo,sans-serif!important;
       flex:1 1 auto!important;max-width:100%!important;min-width:0!important;
       text-overflow:ellipsis!important;white-space:nowrap!important;overflow:hidden!important}
+    /* FIX6: size the Streamlit wrapper so the 400px field fits inside its card. */
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stElementContainer"]:has(>[data-testid="stFileUploader"]){flex:none!important;width:400px!important;min-width:400px!important;max-width:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments) > [data-testid="stElementContainer"]{flex:none!important;width:max-content!important;min-width:max-content!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments) > [data-testid="stElementContainer"]:has([data-testid="stFileUploader"]){width:400px!important;min-width:400px!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){max-width:none!important;width:max-content!important;min-width:max-content!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar :is([data-testid="stLayoutWrapper"],[data-testid="stElementContainer"]):has(>:is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)){flex:none!important;width:max-content!important;min-width:max-content!important;max-width:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipDeleteBtn"]{align-self:center!important;line-height:1!important;margin:0!important;padding:0!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipDeleteBtn"] button{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;height:30px!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipDeleteBtn"] button::after{line-height:1!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > div[data-testid="stFileUploaderDropzoneInstructions"],
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > div > [data-testid="stFileUploaderDropzoneInstructions"],
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > div:has([data-testid="stFileUploaderDropzoneInstructions"]):not(:has(button)){display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderDropzoneInstructions"]{display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > span:has(>button){display:contents!important}
+    /* FIX6: when a file is selected, newer Streamlit puts the chip inside the dropzone. */
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"])::before,
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"])::after{display:none!important;content:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > div,
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileChips"],
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileChips"] > div,
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileChips"] > div > div{display:contents!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] > div > button,
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-borderlessIcon"]{display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileUploaderDropzone"] [data-testid="stFileChip"]{flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;background:transparent!important;border-radius:0!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChip"] > div:first-child{display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipName"]{order:1}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipName"] + div{display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChip"] > div:has([data-testid="stFileChipName"]){flex:1 1 auto!important;min-width:0!important;order:1}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stFileChipDeleteBtn"]{display:flex!important;order:2;flex:none}
+    /* FIX6: remove the red active-tab line (newer Streamlit draws it with a selection indicator). */
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] :is([class*="SelectionIndicator"],[class*="selection-indicator"]){display:none!important;height:0!important;background:transparent!important}
     /* Streamlit DOM versions use role=tablist, not always data-baseweb=tab-list. */
     html body .stApp .st-key-snb_performance_page [data-testid="stTabs"]
     :is([role="tablist"],[data-baseweb="tab-list"]){
@@ -645,8 +674,7 @@ def render_snb_performance_page():
     [data-testid="stFileUploader"]:has(
       :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
       :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
-    ) [data-testid="stFileUploaderDropzone"]{
-      display:none!important}
+    ) [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])){display:none!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploader"]:has(
       :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
