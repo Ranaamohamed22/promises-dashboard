@@ -2,6 +2,7 @@
 from copy import copy
 from io import BytesIO
 import re
+import hashlib
 
 import streamlit as st
 from openpyxl import load_workbook
@@ -62,7 +63,44 @@ def _is_writeoff(value):
     )
 
 
-def _treatment_category(sheet, row, history_columns, first_number, latest_number):
+def _historical_number(sheet, row, col):
+    value = sheet.cell(row, col).value
+    header = str(sheet.cell(1, col).value or "").strip()
+    if re.fullmatch(r"BUCKET[ _]+\d+", header, re.I) and re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
+        days = int(float(value))
+        return 1 if days == 0 else 2 + days // 30
+    return _bucket_number(value)
+
+
+@st.cache_data(show_spinner=False, max_entries=6)
+def inspect_bucket_history(source_bytes):
+    sheet = load_workbook(BytesIO(source_bytes), read_only=False).active
+    first, last, history = _find_bucket_columns(sheet)
+    findings = []
+    for i, col in enumerate(history[1:-1], 1):
+        name = str(sheet.cell(1, col).value)
+        comparable = rebounds = numeric = missing = 0
+        for row in range(2, sheet.max_row + 1):
+            value = sheet.cell(row, col).value
+            if re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
+                numeric += 1
+            x = _historical_number(sheet, row, col)
+            p = _historical_number(sheet, row, history[i-1])
+            n = _historical_number(sheet, row, history[i+1])
+            if x is None:
+                missing += 1
+            if None not in (p, x, n):
+                comparable += 1
+                rebounds += int(x < p and x < n)
+        # Heuristic alert only: never establishes an error or excludes data.
+        if numeric or (comparable and rebounds >= 10 and rebounds / comparable >= .10) or (sheet.max_row > 1 and missing / (sheet.max_row - 1) >= .10):
+            findings.append({"Bucket": name, "انخفاض ثم ارتفاع": rebounds,
+                             "صفوف قابلة للمقارنة": comparable,
+                             "قيم رقمية": numeric, "قيم غير مقروءة": missing})
+    return findings
+
+
+def _treatment_category(sheet, row, history_columns, first_number, latest_number, excluded_columns=()):
     """Return a mutually exclusive treatment category for the KPI cards.
 
     'direct' = BN - B1 is negative.
@@ -76,23 +114,9 @@ def _treatment_category(sheet, row, history_columns, first_number, latest_number
         return "direct"
     highest_prior = None
     for col in history_columns:
-        header = str(sheet.cell(1, col).value or "").strip()
-        period = re.fullmatch(r"BUCKET[ _]+(\d+)", header, re.I)
-        if period and int(period.group(1)) == 9:
+        if col in excluded_columns:
             continue
-        value = sheet.cell(row, col).value
-        number = _bucket_number(value)
-        # Bare numeric values in historical bucket fields are DPD, not codes.
-        if period and re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
-            days = int(float(value))
-            if int(period.group(1)) == 25:
-                fallback = next((c for c in range(1, sheet.max_column + 1)
-                    if str(sheet.cell(1, c).value or "").strip().upper() == "DAYS_OUTSTANDING_24"), None)
-                if fallback is not None:
-                    prior = sheet.cell(row, fallback).value
-                    if re.fullmatch(r"\d+(?:\.0+)?", str(prior).strip()):
-                        days = int(float(prior))
-            number = 1 if days == 0 else 2 + days // 30
+        number = _historical_number(sheet, row, col)
         if number is None:
             continue
         if highest_prior is not None and number < highest_prior:
@@ -102,11 +126,12 @@ def _treatment_category(sheet, row, history_columns, first_number, latest_number
 
 
 @st.cache_data(show_spinner=False, max_entries=6)
-def build_comprehensive_report(source_bytes):
+def build_comprehensive_report(source_bytes, excluded_names=()):
     """Generate a fresh SNB workbook with original data and six calculated columns."""
     workbook = load_workbook(BytesIO(source_bytes))
     sheet = workbook.active
     first_bucket, last_bucket, bucket_history = _find_bucket_columns(sheet)
+    excluded_columns = tuple(c for c in bucket_history[1:-1] if str(sheet.cell(1, c).value) in excluded_names)
     titles = [title for title, _ in COMPREHENSIVE_STEPS]
 
     # Repeated exports must not accumulate extra columns. Older outputs used a
@@ -151,7 +176,7 @@ def build_comprehensive_report(source_bytes):
 
         b1 = _bucket_number(sheet.cell(row, first_bucket).value)
         bn = None if _is_writeoff(latest_cell.value) else _bucket_number(latest_cell.value)
-        category = _treatment_category(sheet, row, bucket_history, b1, bn)
+        category = _treatment_category(sheet, row, bucket_history, b1, bn, excluded_columns)
         status = "غير معالج" if category == "untreated" else "معالج"
         status_counts[status] += 1
         if category in ("direct", "middle"):
@@ -303,9 +328,22 @@ def render_snb_comprehensive_page():
         error = None
         if uploaded is not None:
             try:
-                output, count, bucket_names, statuses = build_comprehensive_report(
-                    uploaded.getvalue()
-                )
+                source = uploaded.getvalue()
+                findings = inspect_bucket_history(source)
+                excluded = ()
+                approved = True
+                if findings:
+                    token = hashlib.sha256(source).hexdigest()
+                    with upload_col:
+                        st.warning("تحذير: توجد قيم أو حركات BUCKET تحتاج مراجعة. لا يتم استبعاد أي عمود تلقائياً.")
+                        st.dataframe(findings, use_container_width=True, hide_index=True)
+                        chosen = st.multiselect("اختاري فقط الأعمدة التي تأكدتِ من وجود خطأ بها", [f["Bucket"] for f in findings], key="snb_review_" + token)
+                        approved = st.checkbox("راجعت التحذيرات وأعتمد الاختيار الحالي", key="snb_approve_" + token + "_" + hashlib.sha256(repr(chosen).encode()).hexdigest())
+                        excluded = tuple(chosen)
+                if approved:
+                    output, count, bucket_names, statuses = build_comprehensive_report(source, excluded)
+                else:
+                    error = "راجعي التحذيرات واعتمدي الاختيار أولاً."
             except Exception as exc:
                 error = str(exc)
 
@@ -339,7 +377,7 @@ def render_snb_comprehensive_page():
                 elif uploaded is None:
                     st.info("ارفعي ملف التقرير الشامل لعرض مؤشرات المعالجة.")
                 else:
-                    st.error(f"تعذر معالجة التقرير الشامل: {error}")
+                    st.info(error) if error == "راجعي التحذيرات واعتمدي الاختيار أولاً." else st.error(f"تعذر معالجة التقرير الشامل: {error}")
 
     with st.expander("عرض خطوات المعالجة", expanded=False):
         st.markdown(
@@ -348,7 +386,7 @@ def render_snb_comprehensive_page():
             "3. B-2: قيمة B-1 ناقص 1  \n"
             "4. B-3: قيمة B-2 ناقص 1  \n"
             "5. BN - B1: آخر BUCKET ناقص أول BUCKET؛ B1 غير ظاهر، وWr ينتج #VALUE!  \n"
-            "6. حالة المعالجة: معالج إذا الفرق سالب أو بوكت أحدث انخفض عن بوكت سابق؛ يستبعد BUCKET_9 من المقارنة التاريخية، وتحول قيم الأيام الرقمية إلى بوكت مع استخدام DAYS_OUTSTANDING_24 عند تصحيح BUCKET_25"
+            "6. حالة المعالجة: معالج إذا الفرق سالب أو بوكت أحدث انخفض عن بوكت سابق؛ يتم استبعاد الأعمدة التاريخية فقط بعد مراجعة التحذير واعتماد الاختيار، وتحول قيم الأيام الرقمية إلى بوكت"
         )
     if output is None:
         return
