@@ -1943,11 +1943,11 @@ st.markdown(f"""
         border:1px solid #ffffff33;border-radius:14px;background:var(--card);
         backdrop-filter:var(--blur);color:var(--text);font-size:16px;white-space:nowrap;
     }}
-    html body .stApp .st-key-snb_pr_change_bank button {{
+    html body .stApp :is(.st-key-snb_pr_change_bank,.st-key-ejada_change_bank_btn) button {{
         min-height:46px !important;padding:0 20px !important;border-radius:12px !important;
         background:var(--card) !important;white-space:nowrap;
     }}
-    html body .stApp .st-key-snb_pr_change_bank button p {{
+    html body .stApp :is(.st-key-snb_pr_change_bank,.st-key-ejada_change_bank_btn) button p {{
         color:var(--btn-text) !important;-webkit-text-fill-color:var(--btn-text) !important;font-size:16px !important;font-weight:700 !important;
     }}
     .stApp .st-key-snb_pr_navigation {{padding-bottom:14px;border-bottom:1px solid #ffffff40;}}
@@ -2865,7 +2865,7 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page:
         if _snb_activity_page:
             st.button("إدارة موديل النشاط", key="snb_act_manage_model", width="content",
                       on_click=set_page, args=("ModelManagement",))
-        st.button("تغيير البنك ⌄", key="snb_pr_change_bank", width="content",
+        st.button("تغيير البنك ⌄", key=("ejada_change_bank_btn" if _snb_performance_page else "snb_pr_change_bank"), width="content",
                   on_click=set_page, args=("Home",))
 elif _snb_overview_page:
     with st.container(key="snb_ov_header", horizontal=True, vertical_alignment="center"):
