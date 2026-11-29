@@ -515,71 +515,65 @@ def render_snb_performance_page():
         width:100%!important;flex:1 1 100%!important}
     }
 
-    /* Real Streamlit wrappers must grow, not just the inner keyed upload box. */
+    /* FIX4: Promises-sized upload field, flex card, no percentage-based field sizing. */
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{
-      display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
-      width:100%!important;min-width:0!important;gap:12px!important;direction:rtl!important}
+      display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+      gap:12px!important;align-items:stretch!important;direction:rtl!important;width:100%!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{
-      flex:1 1 0!important;width:50%!important;max-width:none!important;min-width:0!important}
+      flex:1 1 0!important;width:50%!important;min-width:0!important;max-width:none!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){
-      display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
-      align-items:center!important;justify-content:stretch!important;
+      display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+      align-items:center!important;justify-content:flex-start!important;
       gap:14px!important;width:100%!important;min-width:0!important;
       min-height:60px!important;padding:6px 14px!important;
-      border:1px solid #ffffff33!important;border-radius:16px!important;
-      background:var(--card)!important;box-sizing:border-box!important;
-      overflow:visible!important}
-    /* Streamlit usually inserts a VerticalBlock before the two element wrappers.
-       Make that layout container the real two-column grid too. */
+      background:var(--card)!important;border:1px solid #ffffff33!important;
+      border-radius:16px!important;backdrop-filter:var(--blur)!important;
+      box-sizing:border-box!important;overflow:visible!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)
-    > :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"]){
-      display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
-      align-items:center!important;gap:14px!important;width:100%!important;
-      min-width:0!important;max-width:none!important}
+    .upload-field-label{
+      flex:none!important;white-space:nowrap!important;font:600 16px Cairo,sans-serif!important}
+    /* The column and the outer Streamlit wrapper AROUND each keyed card expand fully. */
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
-    :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)
-    [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"]){
+    [data-testid="stColumn"] > :is([data-testid="stVerticalBlock"],[data-testid="stElementContainer"],[data-testid="stLayoutWrapper"]){
       width:100%!important;min-width:0!important;max-width:none!important}
-    /* The Streamlit element/layout wrappers are the actual grid items. */
-    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
-    :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)
-    :is([data-testid="stElementContainer"],[data-testid="stLayoutWrapper"],
-        [data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"],
-        [class*="st-key-upload_box_snb_perf_"]){
-      width:100%!important;min-width:0!important;max-width:none!important;
-      box-sizing:border-box!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)
     :is([data-testid="stElementContainer"],[data-testid="stLayoutWrapper"]):has(.upload-field-label){
-      grid-column:1!important;min-width:max-content!important;width:max-content!important}
+      flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;
+      margin:0!important;padding:0!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments)
     :is([data-testid="stElementContainer"],[data-testid="stLayoutWrapper"]):has([data-testid="stFileUploader"]){
-      grid-column:2!important;min-width:0!important;width:100%!important}
+      flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;
+      margin:0!important;padding:0!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [class*="st-key-upload_box_snb_perf_"],
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [class*="st-key-upload_box_snb_perf_"] :is([data-testid="stVerticalBlock"],
-        [data-testid="stVerticalBlockBorderWrapper"],[data-testid="stLayoutWrapper"]){
-      display:block!important;min-height:0!important;min-width:0!important;
-      width:100%!important;max-width:none!important;flex:1 1 auto!important;
-      padding:0!important;margin:0!important;border:0!important;
-      background:transparent!important;box-shadow:none!important;
-      visibility:visible!important}
+      [data-testid="stVerticalBlockBorderWrapper"],[data-testid="stElementContainer"],
+      [data-testid="stLayoutWrapper"]){
+      width:auto!important;min-width:0!important;max-width:none!important;
+      flex:none!important;display:block!important;background:transparent!important;
+      border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+      min-height:0!important;overflow:visible!important;visibility:visible!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploader"]{
-      display:block!important;visibility:visible!important;
-      width:100%!important;max-width:400px!important;min-width:0!important;
-      height:auto!important;overflow:visible!important}
+      display:block!important;visibility:visible!important;opacity:1!important;
+      flex:none!important;width:400px!important;min-width:400px!important;
+      max-width:100%!important;min-height:46px!important;overflow:visible!important}
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploaderDropzone"]{
       display:flex!important;visibility:visible!important;opacity:1!important;
-      min-width:0!important;width:100%!important;height:46px!important;
-      min-height:46px!important;max-height:46px!important;overflow:hidden!important}
-    /* Keep the selected-file mode only when real filename content exists. */
-    /* A selected file must be detected within EACH native uploader, never the card. */
+      flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+      justify-content:flex-start!important;direction:rtl!important;
+      width:400px!important;min-width:0!important;max-width:100%!important;
+      height:46px!important;min-height:46px!important;max-height:46px!important;
+      gap:10px!important;padding:0 10px!important;border:1px solid var(--border)!important;
+      border-radius:12px!important;background:rgba(127,127,127,.12)!important;
+      overflow:hidden!important;box-sizing:border-box!important}
+    /* A populated chip hides the empty field independently inside THAT uploader. */
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploader"]:has(
       :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
@@ -703,6 +697,30 @@ def render_snb_performance_page():
     ) :is([data-testid="stFileChipDeleteBtn"],[data-testid="stFileUploaderDeleteBtn"]) button::after{
       content:"تغيير"!important;color:var(--accent)!important;-webkit-text-fill-color:var(--accent)!important;
       font:800 13px Cairo,sans-serif!important}
+    /* FIX4: Streamlit's active underline may live on inner spans/divs.
+       Suppress tab-local red decoration, not the selected pill's green glow. */
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"]
+    :is([role="tablist"],[data-baseweb="tab-list"]){
+      position:relative!important;display:inline-flex!important;width:max-content!important;
+      max-width:100%!important;border:1px solid rgba(255,255,255,.14)!important;
+      border-bottom:1px solid rgba(255,255,255,.14)!important;
+      background:rgba(255,255,255,.05)!important;border-radius:999px!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"]
+    :is([role="tablist"],[data-baseweb="tab-list"]) :is([data-baseweb="tab-highlight"],[data-baseweb="tab-border"]){
+      display:none!important;visibility:hidden!important;height:0!important;
+      border:0!important;background:none!important;box-shadow:none!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"],
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] :is(div,span,p){
+      border-bottom:0!important;text-decoration:none!important;
+      text-decoration-line:none!important;outline:0!important;
+      background-image:none!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] :is(div,span,p)::before,
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] :is(div,span,p)::after{
+      display:none!important;content:none!important;background:none!important;
+      border:0!important;box-shadow:none!important}
+    html body .stApp .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"]{
+      background:linear-gradient(135deg,#2fb5a6,#5be39a)!important;
+      box-shadow:0 3px 10px rgba(47,181,166,.35)!important}
     </style>
     """,unsafe_allow_html=True)
     with st.container(key="snb_performance_page"):
