@@ -1,4 +1,5 @@
 """Synthetic regression tests for the single three-sheet SNB Performance export."""
+from copy import copy
 from datetime import datetime
 from io import BytesIO
 from zoneinfo import ZoneInfo
@@ -70,10 +71,10 @@ class ThreeSheetSNBPerformanceTests(unittest.TestCase):
                         copied = new.cell(cell.row, cell.column)
                         self.assertEqual(cell.value, copied.value)
                         self.assertEqual(cell.number_format, copied.number_format)
-                        self.assertEqual(cell.font, copied.font)
-                        self.assertEqual(cell.fill, copied.fill)
-                        self.assertEqual(cell.border, copied.border)
-                        self.assertEqual(cell.alignment, copied.alignment)
+                        self.assertEqual(copy(cell.font), copy(copied.font))
+                        self.assertEqual(copy(cell.fill), copy(copied.fill))
+                        self.assertEqual(copy(cell.border), copy(copied.border))
+                        self.assertEqual(copy(cell.alignment), copy(copied.alignment))
                 self.assertEqual(old.freeze_panes, new.freeze_panes)
                 self.assertEqual(old.auto_filter.ref, new.auto_filter.ref)
                 for key, col in old.column_dimensions.items():
