@@ -22,15 +22,14 @@ class TestPortfolioUploadGate(unittest.TestCase):
             and isinstance(node.test, ast.BoolOp)
             and isinstance(node.test.op, ast.Or)
             and any(isinstance(child, ast.Compare) for child in node.test.values)
-            and any(isinstance(stmt, ast.Call)
-                    and isinstance(stmt.func, ast.Attribute)
-                    and stmt.func.attr == "info"
-                    for stmt in node.body)
-            and any(isinstance(stmt, ast.Assign)
-                    and any(isinstance(target, ast.Name)
-                            and target.id == "processed_result"
-                            for target in stmt.targets)
-                    for stmt in node.orelse)
+            and "portfolio_file is None" in ast.unparse(node.test)
+            and "payments_file is None" in ast.unparse(node.test)
+            and any(
+                isinstance(child, ast.Call)
+                and isinstance(child.func, ast.Name)
+                and child.func.id == "_render_original_snb_processed_report"
+                for statement in node.orelse for child in ast.walk(statement)
+            )
         )
         compiled = compile(ast.Expression(body=guard.test), "<portfolio_upload_guard>", "eval")
         upload = object()
