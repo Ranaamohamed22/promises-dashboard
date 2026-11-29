@@ -435,8 +435,11 @@ def render_snb_performance_page():
       display:none!important}
     /* Retain the native file chip, its filename, and its working X on upload. */
     /* Hide the empty dropzone only for a populated native file chip. */
+    /* An uploader becomes 'selected' only when its OWN native chip has a filename.
+       The portfolio and payments cards do not share a state selector. */
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
       :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
     ) [data-testid="stFileUploaderDropzone"]{
       display:none!important}
@@ -576,8 +579,10 @@ def render_snb_performance_page():
       min-width:0!important;width:100%!important;height:46px!important;
       min-height:46px!important;max-height:46px!important;overflow:hidden!important}
     /* Keep the selected-file mode only when real filename content exists. */
+    /* A selected file must be detected within EACH native uploader, never the card. */
     html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
     [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
       :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
     ) [data-testid="stFileUploaderDropzone"]{
       display:none!important}
@@ -632,6 +637,72 @@ def render_snb_performance_page():
       html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{
         flex:1 1 100%!important;width:100%!important}
     }
+
+    /* FIX3: one-file/independent state. All selected-state CSS is scoped to the
+       particular native stFileUploader with a nonempty file name; never the row. */
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:not(:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    )) [data-testid="stFileUploaderDropzone"]{
+      display:flex!important;visibility:visible!important;opacity:1!important;
+      width:100%!important;height:46px!important;min-height:46px!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) [data-testid="stFileUploaderDropzone"]{
+      display:none!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChips"],[data-testid="stFileUploaderFileList"]){
+      display:flex!important;visibility:visible!important;min-width:0!important;
+      width:100%!important;flex-direction:row!important;align-items:center!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"]){
+      display:flex!important;visibility:visible!important;width:100%!important;min-width:0!important;
+      height:46px!important;min-height:46px!important;max-height:46px!important;
+      align-items:center!important;gap:10px!important;padding:0 10px!important;
+      background:rgba(127,127,127,.12)!important;border:1px solid var(--border)!important;
+      border-radius:12px!important;overflow:hidden!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])::before{
+      content:"✓"!important;display:grid!important;place-items:center!important;
+      flex:none!important;width:28px!important;height:28px!important;border-radius:50%!important;
+      background:var(--accent)!important;color:var(--accent-text)!important;
+      font:900 15px/1 Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]){
+      display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+      direction:ltr!important;text-align:right!important;overflow:hidden!important;
+      text-overflow:ellipsis!important;white-space:nowrap!important;font:700 14px Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChipDeleteBtn"],[data-testid="stFileUploaderDeleteBtn"]) button{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:none!important;width:auto!important;min-width:0!important;height:30px!important;
+      min-height:30px!important;padding:0 4px!important;background:transparent!important;
+      border:0!important;box-shadow:none!important;font-size:0!important}
+    html body .stApp .st-key-snb_performance_page .st-key-snb_perf_titlebar
+    [data-testid="stFileUploader"]:has(
+      :is([data-testid="stFileChip"],[data-testid="stFileUploaderFile"])
+      :is([data-testid="stFileChipName"],[data-testid="stFileUploaderFileName"]):not(:empty)
+    ) :is([data-testid="stFileChipDeleteBtn"],[data-testid="stFileUploaderDeleteBtn"]) button::after{
+      content:"تغيير"!important;color:var(--accent)!important;-webkit-text-fill-color:var(--accent)!important;
+      font:800 13px Cairo,sans-serif!important}
     </style>
     """,unsafe_allow_html=True)
     with st.container(key="snb_performance_page"):
