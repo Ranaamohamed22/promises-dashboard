@@ -76,7 +76,23 @@ def _treatment_category(sheet, row, history_columns, first_number, latest_number
         return "direct"
     highest_prior = None
     for col in history_columns:
-        number = _bucket_number(sheet.cell(row, col).value)
+        header = str(sheet.cell(1, col).value or "").strip()
+        period = re.fullmatch(r"BUCKET[ _]+(\d+)", header, re.I)
+        if period and int(period.group(1)) == 9:
+            continue
+        value = sheet.cell(row, col).value
+        number = _bucket_number(value)
+        # Bare numeric values in historical bucket fields are DPD, not codes.
+        if period and re.fullmatch(r"\d+(?:\.0+)?", str(value).strip()):
+            days = int(float(value))
+            if int(period.group(1)) == 25:
+                fallback = next((c for c in range(1, sheet.max_column + 1)
+                    if str(sheet.cell(1, c).value or "").strip().upper() == "DAYS_OUTSTANDING_24"), None)
+                if fallback is not None:
+                    prior = sheet.cell(row, fallback).value
+                    if re.fullmatch(r"\d+(?:\.0+)?", str(prior).strip()):
+                        days = int(float(prior))
+            number = 1 if days == 0 else 2 + days // 30
         if number is None:
             continue
         if highest_prior is not None and number < highest_prior:
@@ -332,7 +348,7 @@ def render_snb_comprehensive_page():
             "3. B-2: قيمة B-1 ناقص 1  \n"
             "4. B-3: قيمة B-2 ناقص 1  \n"
             "5. BN - B1: آخر BUCKET ناقص أول BUCKET؛ B1 غير ظاهر، وWr ينتج #VALUE!  \n"
-            "6. حالة المعالجة: معالج إذا الفرق سالب أو بوكت أحدث انخفض عن بوكت سابق"
+            "6. حالة المعالجة: معالج إذا الفرق سالب أو بوكت أحدث انخفض عن بوكت سابق؛ يستبعد BUCKET_9 من المقارنة التاريخية، وتحول قيم الأيام الرقمية إلى بوكت مع استخدام DAYS_OUTSTANDING_24 عند تصحيح BUCKET_25"
         )
     if output is None:
         return
