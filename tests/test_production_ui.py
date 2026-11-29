@@ -29,16 +29,13 @@ class TestProductionUi(unittest.TestCase):
         self.assertEqual(ui.session_state["theme"], "dark")
         self.assertEqual(ui.session_state["selected_bank"], "SNB")
 
-        # Keep native upload controls and tabs, without the custom reset button.
+        # Keep native upload controls, without tabs or a custom reset button.
         # Streamlit's AppTest does not expose file_uploader directly.
         self.assertNotIn(
             "snb_perf_reset_uploads",
             [widget.key for widget in ui.button],
         )
-        self.assertEqual(
-            [tab.label for tab in ui.tabs],
-            ["المعالج", "المحفظة"],
-        )
+        self.assertEqual([tab.label for tab in ui.tabs], [])
 
         # Change bank through the original home flow; STC remains independent.
         ui.button(key="ejada_change_bank_btn").click().run()

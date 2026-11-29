@@ -103,7 +103,9 @@ class ThreeSheetSNBPerformanceTests(unittest.TestCase):
         self.assertNotIn("st.button(", view)
         self.assertNotIn("st.button(", portfolio)
         self.assertIn('key="snb_perf_download_combined"', view)
-        self.assertIn('use_container_width=True', view)
+        self.assertIn('use_container_width=False', view)
+        self.assertNotIn('st.tabs(', view)
+        self.assertIn('📥 ملف تحميل الأداء', view)
 
 
 if __name__ == "__main__":

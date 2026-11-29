@@ -9,7 +9,7 @@ import streamlit as st
 from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
-from snb_portfolio_tab import render_portfolio_summary, write_portfolio_sheet
+from snb_portfolio_tab import build_portfolio_summary, write_portfolio_sheet
 
 
 PORTFOLIO_REQUIRED = ("Account Number", "مبلغ المعالجة")
@@ -410,6 +410,16 @@ def render_snb_performance_page():
       color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700!important}
     html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_download_"] button:disabled{
       opacity:.55!important}
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page [class*="st-key-snb_perf_download_"][class*="st-key-snb_perf_download_"] button,
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page [class*="st-key-snb_perf_download_"][class*="st-key-snb_perf_download_"] button:hover{
+      width:auto!important;min-height:0!important;padding:10px 30px!important;
+      background:linear-gradient(135deg,#2fb5a6,#5be39a)!important;border:0!important;
+      border-radius:999px!important;box-shadow:0 3px 10px rgba(47,181,166,.35)!important;
+      color:#0E2A47!important;-webkit-text-fill-color:#0E2A47!important}
+    html body .stApp .st-key-snb_performance_page.st-key-snb_performance_page [class*="st-key-snb_perf_download_"][class*="st-key-snb_perf_download_"] button *{
+      color:#0E2A47!important;-webkit-text-fill-color:#0E2A47!important;font:800 14px/1.2 Cairo,sans-serif!important}
+    html body .stApp .st-key-snb_performance_page [class*="st-key-snb_perf_download_"]{
+      direction:rtl!important;margin-bottom:14px!important}
     html body .stApp .st-key-snb_performance_page .snb-perf-date-line{
       color:#b9f5d8!important;font:700 15px Cairo,sans-serif!important;margin:0 0 8px}
     @media(max-width:850px){
@@ -828,39 +838,40 @@ def render_snb_performance_page():
                         label_visibility="collapsed",
                         key=f"snb_perf_payments_{generation}",
                     )
-        # One Performance page, two distinct tabs; both use the SAME uploads.
-        processed_tab, portfolio_tab = st.tabs(["المعالج", "المحفظة"])
+        # One Performance page: the download pill sits at the top (where the old
+        # tab toggle was), the KPI cards are below it. No tabs, no extra buttons.
+        download_slot = st.container()
         processed_result = None
         portfolio_table = None
-        with processed_tab:
-            if portfolio_file is None or payments_file is None:
-                st.info("ارفعي ملف المحفظة وملف السدادات معًا لتشغيل تقرير المعالج.")
-            else:
-                processed_result = _render_original_snb_processed_report(
-                    portfolio_file, payments_file
+        if portfolio_file is None or payments_file is None:
+            st.info("ارفعي ملف المحفظة وملف السدادات معًا لتشغيل تقرير المعالج.")
+        else:
+            processed_result = _render_original_snb_processed_report(
+                portfolio_file, payments_file
+            )
+            try:
+                # Same cached calculation the old المحفظة tab used; not displayed.
+                portfolio_table, _portfolio_diagnostics = build_portfolio_summary(
+                    portfolio_file.getvalue()
                 )
-        with portfolio_tab:
-            if portfolio_file is None or payments_file is None:
-                st.info("ارفعي ملف المحفظة وملف السدادات معًا لعرض جدول المحفظة.")
-            else:
-                portfolio_table = render_portfolio_summary(portfolio_file.getvalue())
+            except Exception as exc:
+                st.error(f"تعذر تجهيز جدول المحفظة: {exc}")
         # The only download on this page: one workbook, sheets in order
         # المعالج, سدادات اليوم, المحفظة. Built from the already computed outputs.
         if processed_result is not None and portfolio_table is not None:
-            today_text = processed_result["today"].strftime("%d/%m/%Y")
-            st.markdown(f'<div class="snb-perf-date-line">تاريخ سدادات اليوم بتوقيت مصر: {today_text}</div>', unsafe_allow_html=True)
-            st.download_button(
-                "📥 تحميل ملف الأداء (المعالج + سدادات اليوم + المحفظة)",
-                data=build_three_sheet_snb_performance_workbook(
-                    processed_result["processed_bytes"],
-                    processed_result["daily_bytes"], portfolio_table
-                ),
-                file_name=f"SNB_Performance_{processed_result['today'].isoformat()}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="snb_perf_download_combined",
-                use_container_width=True,
-                on_click="ignore",
-            )
+            with download_slot:
+                st.download_button(
+                    "📥 ملف تحميل الأداء",
+                    data=build_three_sheet_snb_performance_workbook(
+                        processed_result["processed_bytes"],
+                        processed_result["daily_bytes"], portfolio_table
+                    ),
+                    file_name=f"SNB_Performance_{processed_result['today'].isoformat()}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key="snb_perf_download_combined",
+                    use_container_width=False,
+                    on_click="ignore",
+                )
 
 
 @st.cache_data(show_spinner=False, max_entries=6)
