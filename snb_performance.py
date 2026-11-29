@@ -251,7 +251,17 @@ def render_snb_performance_page():
     st.markdown("""
     <style>
     .st-key-snb_performance_page{direction:rtl;color:var(--text)}
-    .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{direction:rtl;gap:12px}
+    .st-key-snb_perf_titlebar{margin:4px 0 24px;direction:rtl}
+    .st-key-snb_perf_titlebar [data-testid="stHorizontalBlock"]{direction:rtl;gap:12px;align-items:stretch}
+    .st-key-snb_perf_titlebar [data-testid="stColumn"]{min-width:0;flex:1 1 0}
+    .st-key-snb_perf_titlebar .st-key-upload_field_snb_perf_portfolio,
+    .st-key-snb_perf_titlebar .st-key-upload_field_snb_perf_payments{width:100%;box-sizing:border-box}
+    .st-key-snb_perf_titlebar .upload-field-label{flex:0 0 auto}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"]{height:40px;box-sizing:border-box}
+    .st-key-snb_perf_titlebar [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] button{min-height:30px!important;height:30px!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] [data-baseweb="tab-list"]{width:max-content;max-width:100%}
+    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"] p{font:700 14px/1.2 Cairo,sans-serif!important;margin:0!important;padding:0!important;white-space:nowrap!important}
+    .st-key-snb_performance_page [data-testid="stTabs"] [role="tab"][aria-selected="true"] p{color:#0E2A47!important;font-weight:800!important}
     .st-key-snb_perf_titlebar :is(.st-key-upload_field_snb_perf_portfolio,.st-key-upload_field_snb_perf_payments){
       display:flex;gap:12px;align-items:center;min-width:0;min-height:50px;padding:8px 12px;
       background:var(--card);border:1px solid #ffffff33;border-radius:14px;backdrop-filter:var(--blur)}
@@ -286,28 +296,28 @@ def render_snb_performance_page():
     with st.container(key="snb_performance_page"):
         with st.container(key="snb_perf_titlebar"):
             portfolio_col, payments_col = st.columns(2,gap="small",vertical_alignment="center")
-        with portfolio_col, st.container(key="upload_field_snb_perf_portfolio"):
-            st.markdown(
-                '<div class="upload-field-label">ارفعي ملف المحفظة</div>',
-                unsafe_allow_html=True,
-            )
-            with st.container(border=True, key="upload_box_snb_perf_portfolio"):
-                portfolio_file = st.file_uploader(
-                    "رفع ملف المحفظة", type=["xlsx"],
-                    label_visibility="collapsed",
-                    key=f"snb_perf_portfolio_{generation}",
+            with portfolio_col, st.container(key="upload_field_snb_perf_portfolio"):
+                st.markdown(
+                    '<div class="upload-field-label">ارفعي ملف المحفظة</div>',
+                    unsafe_allow_html=True,
                 )
-        with payments_col, st.container(key="upload_field_snb_perf_payments"):
-            st.markdown(
-                '<div class="upload-field-label">ارفعي ملف السدادات</div>',
-                unsafe_allow_html=True,
-            )
-            with st.container(border=True, key="upload_box_snb_perf_payments"):
-                payments_file = st.file_uploader(
-                    "رفع ملف السدادات", type=["xlsx"],
-                    label_visibility="collapsed",
-                    key=f"snb_perf_payments_{generation}",
+                with st.container(border=True, key="upload_box_snb_perf_portfolio"):
+                    portfolio_file = st.file_uploader(
+                        "رفع ملف المحفظة", type=["xlsx"],
+                        label_visibility="collapsed",
+                        key=f"snb_perf_portfolio_{generation}",
+                    )
+            with payments_col, st.container(key="upload_field_snb_perf_payments"):
+                st.markdown(
+                    '<div class="upload-field-label">ارفعي ملف السدادات</div>',
+                    unsafe_allow_html=True,
                 )
+                with st.container(border=True, key="upload_box_snb_perf_payments"):
+                    payments_file = st.file_uploader(
+                        "رفع ملف السدادات", type=["xlsx"],
+                        label_visibility="collapsed",
+                        key=f"snb_perf_payments_{generation}",
+                    )
         # One Performance page, two distinct tabs; both use the SAME uploads.
         processed_tab, portfolio_tab = st.tabs(["المعالج", "المحفظة"])
         processed_result = None
