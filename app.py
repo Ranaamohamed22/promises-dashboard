@@ -8661,6 +8661,18 @@ def _snb_activity_review_dialog(rows, scope, state, selected, notes_col,
     html body div[data-testid="stDialog"]{
       background:rgba(2,10,20,.6) !important;backdrop-filter:blur(6px);
     }
+    html body div[data-testid="stDialog"] section[role="dialog"] h2{
+      padding-bottom:0 !important;margin-bottom:0 !important;
+    }
+    html body div[data-testid="stDialog"] section[role="dialog"] > div{
+      padding-top:0 !important;
+    }
+    html body div[data-testid="stDialog"] div[data-testid="stElementContainer"]:has(> div[data-testid="stMarkdown"] style){
+      display:none !important;
+    }
+    html body div[data-testid="stDialog"] section[role="dialog"] div[data-testid="stVerticalBlock"]{
+      gap:0 !important;
+    }
     </style>""", unsafe_allow_html=True)
     output = show_review_table(
         rows, {"new": state["new"], "slash": state["slash"]},
