@@ -8516,6 +8516,190 @@ def _snb_manual_evaluations(model_upload):
     return storage["ratings"]
 
 
+def _snb_commit_new_note_reviews(answers, allowed_keys, manual):
+    """Shared approval path for the original editor and the review dialog."""
+    saved = 0
+    for key in allowed_keys:
+        answer = answers.get(key)
+        if answer in ("ناجحة", "غير ناجحة"):
+            manual[key] = 1 if answer == "ناجحة" else 0
+            saved += 1
+    return saved
+
+
+def _snb_commit_special_row_reviews(answers, original_indices, decisions,
+                                    frame, notes_col, marked, manual_mapping):
+    """The existing list-1 approval semantics, shared by both UIs."""
+    for original_index in original_indices:
+        choice = answers.get(str(original_index), "اختاري التقييم")
+        if choice in ("ناجحة", "غير ناجحة"):
+            decisions[str(original_index)] = 1 if choice == "ناجحة" else 0
+        else:
+            decisions.pop(str(original_index), None)
+    complete = all(str(i) in decisions for i in original_indices)
+    if complete and manual_mapping is not None:
+        approved_rows = frame.loc[marked, notes_col]
+        for key, group in approved_rows.groupby(approved_rows.map(_snb_normalize_note)):
+            ratings = {decisions.get(str(i)) for i in group.index}
+            if key and len(ratings) == 1 and None not in ratings:
+                manual_mapping[key] = ratings.pop()
+    return complete
+
+
+def _snb_activity_review_table_rows(selected, ordinary_notes, notes_col,
+                                    collector_col, model_mapping, manual,
+                                    row_decisions, approved_special_keys):
+    """Presentation-only rows, using the existing suggestion precedence."""
+    normalized = ordinary_notes.map(_snb_normalize_note)
+    pending = set(normalized.unique()) - set(model_mapping) - set(manual)
+    counts = normalized.value_counts(dropna=False)
+    labels = (
+        pd.DataFrame({"label": ordinary_notes.fillna("").astype(str),
+                      "key": normalized})
+        .drop_duplicates(subset=["key"], keep="first")
+        .set_index("key")["label"].to_dict()
+    )
+    matches = _cached_model_similarities(
+        tuple(normalized.unique()), tuple(model_mapping.keys())
+    )
+    ordered = sorted(pending, key=lambda key: (-counts.get(key, 0), key))
+    new_rows = []
+    for pos, key in enumerate(ordered):
+        score, closest = matches[key]
+        proposed = (model_mapping.get(closest)
+                    if key and closest and score > 0 else None)
+        new_rows.append({
+            "id": key, "original_order": pos,
+            "note": labels.get(key, "") or "(إفادة فارغة)",
+            "count": int(counts.get(key, 0)),
+            "closest": closest or "لا يوجد", "score": float(score),
+            "suggested": {1:"ناجحة", 0:"غير ناجحة"}.get(
+                proposed, "اختاري التقييم"
+            ),
+        })
+
+    marked = _snb_special_review_mask(
+        selected[notes_col], approved_special_keys
+    )
+    flagged = selected.loc[
+        marked & ~selected.index.map(str).isin(row_decisions)
+    ]
+    model_keys = list(model_mapping)
+    note_matches = {
+        key: _snb_model_similarity(key, model_keys)
+        for key in flagged[notes_col].map(_snb_normalize_note).unique()
+    }
+    slash_rows = []
+    for pos, (original_index, row) in enumerate(flagged.iterrows()):
+        note = row[notes_col]
+        key = _snb_normalize_note(note)
+        prior = row_decisions.get(str(original_index))
+        if prior in (0, 1):
+            proposed = prior
+        elif key in manual:
+            proposed = manual[key]
+        elif key in model_mapping:
+            proposed = model_mapping[key]
+        else:
+            score, closest = note_matches[key]
+            proposed = (model_mapping[closest]
+                        if score > 0 and closest in model_mapping else None)
+        score, closest = note_matches[key]
+        stamp = pd.to_datetime(row.get("__ejada_parsed_created"), errors="coerce")
+        slash_rows.append({
+            "id": str(original_index), "original_order": pos,
+            "file_row": int(original_index) + 2,
+            "collector": str(row.get(collector_col, "")),
+            "note": str(note or ""), "reason": "، ".join(
+                _snb_review_trigger_reasons(note)
+            ), "time": stamp.strftime("%Y-%m-%d %H:%M:%S")
+            if pd.notna(stamp) else "",
+            "score": float(score), "closest": closest,
+            "suggested": {1:"ناجحة", 0:"غير ناجحة"}.get(
+                proposed, "اختاري التقييم"
+            ),
+        })
+    return {"new": new_rows, "slash": slash_rows}
+
+
+def _snb_activity_review_draft_state(scope):
+    storage = st.session_state.get("snb_activity_review_modal_drafts")
+    if not isinstance(storage, dict) or storage.get("scope") != scope:
+        storage = {
+            "scope": scope, "revision": 0, "new": {}, "slash": {},
+            "last_change": None, "last_approval": None,
+        }
+        st.session_state["snb_activity_review_modal_drafts"] = storage
+    return storage
+
+
+@st.dialog("محتاجة مراجعة", width="large")
+def _snb_activity_review_dialog(rows, scope, state, selected, notes_col,
+                                model_mapping, manual, decisions,
+                                approved_special_keys):
+    from snb_activity_review_modal import show_review_table
+    output = show_review_table(
+        rows, {"new": state["new"], "slash": state["slash"]},
+        scope, state["revision"],
+    )
+    permitted = {
+        kind: {row["id"] for row in rows[kind]}
+        for kind in ("new", "slash")
+    }
+    event = getattr(output, "change", None)
+    if isinstance(event, dict):
+        stamp = (event.get("scope"), event.get("revision"),
+                 event.get("seq"), event.get("tab"),
+                 event.get("id"), event.get("choice"))
+        if stamp != state.get("last_change"):
+            state["last_change"] = stamp
+            tab, key, choice = event.get("tab"), event.get("id"), event.get("choice")
+            if (event.get("scope") == scope
+                    and event.get("revision") == state["revision"]
+                    and tab in permitted and key in permitted[tab]
+                    and choice in ("اختاري التقييم", "ناجحة", "غير ناجحة")):
+                state[tab][key] = choice
+
+    approval = getattr(output, "approve", None)
+    if not isinstance(approval, dict):
+        return
+    stamp = (approval.get("scope"), approval.get("revision"),
+             approval.get("seq"), approval.get("tab"))
+    if stamp == state.get("last_approval"):
+        return
+    state["last_approval"] = stamp
+    tab = approval.get("tab")
+    choices = approval.get("choices")
+    if (approval.get("scope") != scope
+            or approval.get("revision") != state["revision"]
+            or tab not in permitted or not isinstance(choices, dict)
+            or set(choices) != permitted[tab]
+            or any(v not in ("اختاري التقييم", "ناجحة", "غير ناجحة")
+                   for v in choices.values())):
+        st.warning("تم تغيير نطاق المراجعة أو الاختيارات؛ أعيدي فتح النافذة.")
+        return
+    if tab == "new":
+        saved = _snb_commit_new_note_reviews(choices, permitted["new"], manual)
+        if not saved:
+            st.error("اختاري ناجحة أو غير ناجحة لإفادة واحدة على الأقل.")
+            return
+    else:
+        marked = _snb_special_review_mask(
+            selected[notes_col], approved_special_keys
+        )
+        complete = _snb_commit_special_row_reviews(
+            choices, [i for i in selected.index
+                      if str(i) in permitted["slash"]],
+            decisions, selected, notes_col, marked, manual,
+        )
+        if not complete:
+            st.error("اختاري ناجحة أو غير ناجحة لكل صف قبل استخراج التقرير.")
+            state["revision"] += 1
+            return
+    state["revision"] += 1
+    st.rerun()
+
+
 def _snb_review_new_notes(notes, mapping, manual, conflicted=0):
     """Ask the user to classify each Note missing from the model before export.
 
@@ -8586,12 +8770,10 @@ def _snb_review_new_notes(notes, mapping, manual, conflicted=0):
             "اعتماد تقييم الإفادات المحددة"
         )
     if approved:
-        saved = 0
-        for i, row in edited.iterrows():
-            answer = row["التقييم المطلوب"]
-            if answer in ("ناجحة", "غير ناجحة"):
-                manual[pending[i]] = 1 if answer == "ناجحة" else 0
-                saved += 1
+        saved = _snb_commit_new_note_reviews(
+            {pending[i]: row["التقييم المطلوب"]
+             for i, row in edited.iterrows()}, pending, manual
+        )
         if saved:
             st.rerun()
         st.error("اختاري ناجحة أو غير ناجحة لإفادة واحدة على الأقل.")
@@ -8772,19 +8954,13 @@ def _snb_review_slash_rows(frame, notes_col, activity_upload, model_mapping,
             )
 
     if approved:
-        for position, original_index in enumerate(original_indices):
-            choice = edited.iloc[position]["احسب المكالمة"]
-            if choice in ("ناجحة", "غير ناجحة"):
-                decisions[str(original_index)] = 1 if choice == "ناجحة" else 0
-            else:
-                decisions.pop(str(original_index), None)
-        if all(str(i) in decisions for i in original_indices):
-            if manual_mapping is not None:
-                approved_rows = frame.loc[marked, notes_col]
-                for key, group in approved_rows.groupby(approved_rows.map(_snb_normalize_note)):
-                    ratings = {decisions.get(str(i)) for i in group.index}
-                    if key and len(ratings) == 1 and None not in ratings:
-                        manual_mapping[key] = ratings.pop()
+        complete = _snb_commit_special_row_reviews(
+            {str(i): edited.iloc[position]["احسب المكالمة"]
+             for position, i in enumerate(original_indices)},
+            original_indices, decisions, frame, notes_col, marked,
+            manual_mapping,
+        )
+        if complete:
             st.rerun()
         st.error("اختاري ناجحة أو غير ناجحة لكل صف قبل استخراج التقرير.")
     pending = sum(str(i) not in decisions for i in original_indices)
