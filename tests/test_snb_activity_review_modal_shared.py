@@ -180,6 +180,33 @@ class TestSharedActivityReview(unittest.TestCase):
         rows = self.rows(selected=large)
         self.assertEqual(len(rows["new"]), 220)
 
+    def test_first_and_second_shift_do_not_move_borderline_calls(self):
+        fn = self.fn["_filter_snb_activity_period"]
+        stamps = pd.to_datetime([
+            "2026-11-30 11:59:59", "2026-11-30 12:00:00",
+            "2026-11-30 12:00:01", "2026-11-30 16:00:00",
+            "2026-11-30 16:00:01",
+        ])
+        frame = pd.DataFrame({"__ejada_parsed_created": stamps})
+        first, _ = fn(frame, "يومي", "first")
+        second, _ = fn(frame, "يومي", "second")
+        whole, _ = fn(frame, "يومي", "full")
+        self.assertEqual(first.index.tolist(), [0, 1])
+        self.assertEqual(second.index.tolist(), [2, 3])
+        self.assertEqual(whole.index.tolist(), [0, 1, 2, 3, 4])
+
+    def test_shared_reviews_for_every_existing_activity_mode(self):
+        for name in ("أسبوعي", "شهري", "يومي كامل",
+                     "الفترة الأولى", "الفترة الثانية", "تلقائي"):
+            with self.subTest(mode=name):
+                rows = self.rows()
+                self.assertEqual(
+                    {row["id"] for row in rows["slash"]}, {"36", "71"}
+                )
+                self.assertEqual(len(rows["new"]), 1)
+                self.assertEqual(self.selected.index.tolist(),
+                                 [36, 71, 109, 203])
+
     def test_all_existing_period_windows_remain_separate(self):
         fn = self.fn["_filter_snb_activity_period"]
         stamps = pd.to_datetime([
