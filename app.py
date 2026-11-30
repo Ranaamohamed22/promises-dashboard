@@ -8843,13 +8843,18 @@ def _snb_slash_row_decisions(activity_upload):
 
 
 def _snb_review_slash_rows(frame, notes_col, activity_upload, model_mapping,
-                           manual_mapping=None, approved_special_keys=None):
+                           manual_mapping=None, approved_special_keys=None,
+                           render_ui=True):
     """Review each special row unless its exact text was explicitly approved."""
     decisions = _snb_slash_row_decisions(activity_upload)
     marked = _snb_special_review_mask(frame[notes_col], approved_special_keys)
     flagged = frame.loc[marked & ~frame.index.map(str).isin(decisions)].copy()
     if flagged.empty:
         return decisions, True
+    # The modal is the only visible special-row editor. Keep the original
+    # approved-decision lookup and completion gate without rendering list 1.
+    if not render_ui:
+        return decisions, False
 
     original_indices = flagged.index.tolist()
     # Full original customer data, plus a very visible first-column decision.
@@ -12363,12 +12368,14 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                 selected, stats["notes"], activity_upload,
                 model_mapping, manual_decisions,
                 approved_special_keys=approved_special_keys,
+                render_ui=False,
             )
         else:
             slash_row_decisions, slash_reviewed = _snb_review_slash_rows(
                 selected, stats["notes"], activity_upload,
                 model_mapping, manual_decisions,
                 approved_special_keys=approved_special_keys,
+                render_ui=False,
             )
             similarity, fully_reviewed = _snb_review_new_notes(
                 ordinary_notes, model_mapping, manual_decisions,
