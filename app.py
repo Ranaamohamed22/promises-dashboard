@@ -9133,7 +9133,7 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
         blank_before_upload = covered is None
         shown = "" if blank_before_upload else ("—" if number is None else f"{int(number):,}")
         action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
-                  if not blank_before_upload else '')
+                  if not blank_before_upload and label != "محتاجة مراجعة" else '')
         body = (f'<span>{_esc(label)}</span><strong>{shown}</strong><i></i>' + action)
         if label == "محتاجة مراجعة" and not blank_before_upload:
             blocks.append(f'<a href="#snb-activity-review" class="snb-act-kpi">{body}</a>')
