@@ -9155,7 +9155,7 @@ def _snb_activity_short_name(name):
 
 def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, period="",
                              detail_frame=None, collector_col=None, notes_col=None,
-                             review_armed=False):
+                             review_armed=False, pending_preview=False):
     """SNB activity KPI presentation only; calculations remain in existing helpers."""
     from html import escape as _esc
     period = period.replace("الفترة الأولى", "الفترة الأولى (02:00 – 12:00)").replace(
@@ -9174,13 +9174,13 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
         _armed = bool(review_armed)
         if label == "محتاجة مراجعة":
             action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
-                      if (_armed and not blank_before_upload) else '')
+                      if not blank_before_upload else '')
         else:
             action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
                       if not blank_before_upload else '')
         body = (f'<span>{_esc(label)}</span><strong>{shown}</strong><i></i>' + action)
         if label == "محتاجة مراجعة" and not blank_before_upload:
-            blocks.append(f'<a href="#snb-activity-review" class="snb-act-kpi{" armed" if _armed else ""}">{body}</a>')
+            blocks.append(f'<a href="#snb-activity-review" class="snb-act-kpi">{body}</a>')
         elif detail_frame is not None and collector_col and notes_col:
             key, rating = {
                 "إجمالي المكالمات": ("91", None),
@@ -9188,10 +9188,13 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
                 "غير ناجحة": ("93", "غير ناجحة"),
             }[label]
             # Status tabs share all collector-filtered calls; each shows its own first 50.
-            display_rows = pd.concat([
-                detail_frame.loc[detail_frame["تقييم المكالمات"].astype(str).str.strip().eq("ناجحة")].head(50),
-                detail_frame.loc[detail_frame["تقييم المكالمات"].astype(str).str.strip().eq("غير ناجحة")].head(50),
-            ]).sort_index(kind="mergesort")
+            _rated_ok = detail_frame["تقييم المكالمات"].astype(str).str.strip().eq("ناجحة")
+            _rated_bad = detail_frame["تقييم المكالمات"].astype(str).str.strip().eq("غير ناجحة")
+            _parts = [detail_frame.loc[_rated_ok].head(50), detail_frame.loc[_rated_bad].head(50)]
+            if pending_preview:
+                # Before approval: calls still awaiting review are listed too (read only).
+                _parts.append(detail_frame.loc[~(_rated_ok | _rated_bad)].head(50))
+            display_rows = pd.concat(_parts).sort_index(kind="mergesort")
             rows = (detail_frame if rating is None else
                     detail_frame.loc[detail_frame["تقييم المكالمات"].astype(str).str.strip().eq(rating)])
             header = '<tr><th>#</th><th>المحصل</th><th>الإفادة</th><th>وقت المكالمة</th><th>الحالة</th></tr>'
@@ -9199,6 +9202,8 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
             for i, (_, record) in enumerate(display_rows.iterrows(), 1):
                 state = str(record.get("تقييم المكالمات", "")).strip()
                 row_class = "st-ok" if state == "ناجحة" else ("st-bad" if state == "غير ناجحة" else "")
+                if pending_preview and not row_class:
+                    row_class, state = "st-pend", "قيد المراجعة"
                 chip = ("ok" if row_class == "st-ok" else "bad")
                 stamp = record.get("__ejada_parsed_created")
                 when = pd.to_datetime(stamp, errors="coerce")
@@ -9230,7 +9235,7 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
                 + f'<h4>{_esc(label)}</h4>'
                 + '<span>تفاصيل الصفوف من الملف المحمّل · قراءة فقط</span></div>'
                 + f'<span class="snb-m-count">{len(rows):,} مكالمة</span>'
-                + f'<a class="snb-m-dl" href="#" role="button" data-snb-activity-download="{key}">⬇ تحميل Excel</a>'
+                + ('' if pending_preview else f'<a class="snb-m-dl" href="#" role="button" data-snb-activity-download="{key}">⬇ تحميل Excel</a>')
                 + '</div>' + seg + '<div class="snb-m-tblwrap">'
                 + '<table class="snb-m-tbl"><thead>' + header + '</thead><tbody>'
                 + "".join(lines) + '</tbody></table>' + note
@@ -9247,9 +9252,10 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
     return (
         '<style>'
         '.snb-act-kpi-panel{direction:rtl;border:0;padding:0;background:transparent;font-family:Cairo,sans-serif}'
+        '.snb-m-box>input.f-ok:checked~.snb-m-tblwrap tr.st-pend,.snb-m-box>input.f-bad:checked~.snb-m-tblwrap tr.st-pend{display:none}'
         '.snb-act-kpi-grid>details{min-width:0}.snb-act-kpi-grid>details>summary{height:100%}'
-        '.snb-act-kpi-grid .snb-act-kpi{height:130px;min-height:130px;box-sizing:border-box;position:relative}'
-        '.snb-act-kpi-grid .snb-pr-detail-btn{margin:0;position:absolute;bottom:9px;left:50%;transform:translateX(-50%)}'
+        '.snb-act-kpi-grid .snb-act-kpi{height:160px;min-height:160px;box-sizing:border-box;position:relative}'
+        '.snb-act-kpi-grid .snb-pr-detail-btn{position:static!important;margin:9px auto 0!important;transform:none!important;bottom:auto!important}'
         '.snb-act-kpi-grid .snb-act-kpi:hover .snb-pr-btn-open,.snb-act-kpi-grid .snb-pr-details:focus-within .snb-pr-btn-open{opacity:1;visibility:visible}'
         '.snb-act-kpi-grid .snb-act-kpi .snb-pr-btn-open{opacity:0;visibility:hidden}'
         '.snb-act-kpi-grid .snb-act-kpi:hover .snb-pr-btn-open,.snb-act-kpi-grid .snb-pr-details:focus-within .snb-pr-btn-open{opacity:1;visibility:visible}'
@@ -9258,20 +9264,19 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
         '.snb-act-kpi-title{font-weight:800;text-align:right;color:var(--text,#fff);'
         'font-size:16px;margin:0 0 16px}'
         '.snb-act-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}'
-        '.snb-act-kpi{height:130px;min-height:130px;display:flex;flex-direction:column;align-items:center;'
-        'justify-content:flex-start;gap:4px;padding:14px 16px;text-decoration:none!important;border:1px solid '
-        'var(--border);border-radius:18px;background:var(--card);'
-        'box-shadow:var(--shadow);color:var(--text)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
-        'transition:transform .18s,box-shadow .18s,border-color .18s}'
-        '.snb-act-kpi:hover,.snb-act-kpi:focus-visible{transform:translateY(-7px) scale(1.02);'
-        'border-color:#5be39a;box-shadow:0 0 24px rgba(91,227,154,.45)}'
-        '.snb-act-kpi>span:first-child{font-size:13px;font-weight:700;color:var(--text);line-height:1.5;text-align:center}'
-        '.snb-act-kpi strong{font-size:34px;font-weight:800;color:var(--text);line-height:1}'
-        '.snb-act-kpi i{display:none}'
-        '.snb-act-kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:#5be39a}'
-        '.snb-act-kpi-grid>details:nth-child(2) .snb-act-kpi::before{background:#7fd6e0}'
-        '.snb-act-kpi-grid>details:nth-child(3) .snb-act-kpi::before{background:#b9f2d8}'
-        '.snb-act-kpi-grid>*:nth-child(4)::before,.snb-act-kpi-grid>*:nth-child(4) .snb-act-kpi::before{background:#ffffff}'
+        '.snb-act-kpi{height:160px;min-height:160px;display:flex;flex-direction:column;align-items:center;'
+        'justify-content:flex-start;gap:4px;padding:14px 8px;text-decoration:none!important;border:1px solid '
+        'rgba(255,255,255,.2);border-radius:18px;background:rgba(255,255,255,.08);'
+        'color:var(--text)!important;'
+        'transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}'
+        '.snb-act-kpi-grid .snb-act-kpi:hover,.snb-act-kpi-grid .snb-pr-details:hover>summary>.snb-act-kpi,.snb-act-kpi-grid .snb-act-kpi:active,.snb-act-kpi-grid .snb-act-kpi:focus-visible{position:relative;z-index:5;transform:translateY(-7px) scale(1.02)!important;'
+        'background:rgba(255,255,255,.08)!important;border-color:rgb(91,227,154)!important;box-shadow:0 0 0 2px rgba(91,227,154,.55),0 0 24px rgba(91,227,154,.5),0 16px 26px rgba(4,27,51,.5)!important}'
+        '.snb-act-kpi>span:first-child{font-size:16px;font-weight:400;color:var(--text);line-height:1.6;text-align:center}'
+        '.snb-act-kpi strong{font-size:44px;font-weight:800;color:var(--text);line-height:1.2}'
+        '.snb-act-kpi i{display:block;flex:none;width:28px;height:3px;border-radius:3px;background:#5be39a}.snb-act-kpi strong,.snb-act-kpi>span{flex:none}'
+        '.snb-act-kpi-grid>*:nth-child(2) .snb-act-kpi i,.snb-act-kpi-grid>*:nth-child(2).snb-act-kpi i{background:#7fd6e0}'
+        '.snb-act-kpi-grid>*:nth-child(3) .snb-act-kpi i{background:#b9f2d8}'
+        '.snb-act-kpi-grid>*:nth-child(4) i,.snb-act-kpi-grid>*:nth-child(4) .snb-act-kpi i{background:#ffffff}'
         '@media(max-width:650px){.snb-act-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
         '</style><section class="snb-act-kpi-panel"><div class="snb-act-kpi-grid">'+''.join(blocks)+'</div></section>'
     )
@@ -9319,8 +9324,136 @@ def _snb_cached_details_xlsx(detail):
     return _snb_cached_details_xlsx_(detail, _snb_frame_digest(detail))
 
 
-def _snb_activity_visual_dashboard(result, collector_col, notes_col, kind, period_label,
-                                   product_col=None, upload_digest="", preview=False):
+_SNB_CHARTS_CSS = """<style>
+html body .stApp .st-key-snb_charts_toggle_btn [data-testid^="stBaseButton"]{background:rgba(14,42,71,.92)!important;border:1px solid rgba(94,234,212,.55)!important;border-radius:12px!important;color:#fff!important;font-weight:700!important;min-height:46px}
+html body .stApp .st-key-snb_charts_toggle_btn [data-testid^="stBaseButton"] p{color:#fff!important}
+html body .stApp .st-key-snb_charts_toggle_btn [data-testid^="stBaseButton"]:hover{border-color:#5EEAD4!important;box-shadow:0 0 0 2px rgba(94,234,212,.25)}
+html body .stApp .st-key-snb_charts_toggle_btn [data-testid^="stBaseButton"][kind="primary"]{background:linear-gradient(90deg,#14B8A6,#5EEAD4)!important;border-color:transparent!important}
+html body .stApp .st-key-snb_charts_toggle_btn [data-testid^="stBaseButton"][kind="primary"] p{color:#07263F!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] label,html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] label *{color:#fff!important;font-weight:700!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] .react-aria-ComboBox>[role="group"]{background:rgba(14,42,71,.92)!important;border:1px solid rgba(94,234,212,.55)!important;border-radius:12px!important;min-height:46px}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] input{color:#fff!important;background:transparent!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] input::placeholder{color:rgba(255,255,255,.65)!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] [data-tag]{background:linear-gradient(90deg,#14B8A6,#5EEAD4)!important;border-radius:8px!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] [data-tag],html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] [data-tag] *{color:#07263F!important;font-weight:700!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] .react-aria-ComboBox svg{color:#5EEAD4;fill:#5EEAD4}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] [data-tag] svg{color:#07263F;fill:none}
+
+html body [data-testid="stMultiSelectDropdown"],html body [data-testid="stMultiSelectDropdown"] [role="listbox"]{background:#0E2A47!important;color:#fff!important;border-radius:12px!important}
+html body [data-testid="stMultiSelectDropdown"] [role="option"]{background:transparent!important;color:#fff!important;font-weight:600}
+html body [data-testid="stMultiSelectDropdown"] [role="option"]:hover,html body [data-testid="stMultiSelectDropdown"] [role="option"][data-focused],html body [data-testid="stMultiSelectDropdown"] [role="option"][aria-selected="true"]{background:linear-gradient(90deg,#14B8A6,#5EEAD4)!important;color:#07263F!important}
+
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"]{width:230px!important;max-width:230px!important}
+html body .stApp .st-key-snb_review_filter [data-testid="stMultiSelect"] [data-tag]{font-size:12px!important;padding:1px 8px!important;max-width:100%}
+html body [data-testid="stMultiSelectDropdown"]{min-width:230px}
+</style>"""
+_SNB_CHARTS_HIDE = """<style>.st-key-snb_visual_board>*:has(.snb-charts-marker)~*:has([data-testid="stHorizontalBlock"]),.st-key-snb_visual_board>*:has(.snb-charts-marker)~[data-testid="stHorizontalBlock"],.st-key-snb_visual_board>*:has(.snb-charts-marker)~*:has(.snb-v-summary){display:none!important}</style>"""
+
+
+def _snb_charts_button():
+    """Charts start collapsed; this button opens/closes them (display only, nothing is recomputed)."""
+    is_open = bool(st.session_state.get("snb_charts_open", False))
+    st.markdown(_SNB_CHARTS_CSS, unsafe_allow_html=True)
+    st.button("📊 إخفاء الـ Charts" if is_open else "📊 عرض الـ Charts",
+              key="snb_charts_toggle_btn", width="content",
+              type="primary" if is_open else "secondary",
+              on_click=lambda: st.session_state.update(snb_charts_open=not bool(st.session_state.get("snb_charts_open", False))))
+
+
+import threading as _snb_threading
+_SNB_CAPTURE = _snb_threading.local()
+
+
+def _snb_activity_visual_dashboard(*args, **kwargs):
+    """Render the live board while recording its CSS and card HTML for the HTML export."""
+    cap = {"css": [], "cards": [], "kpi": "", "summary": ""}
+    _SNB_CAPTURE.cap = cap
+    real_markdown = st.markdown
+
+    def recording_markdown(body, *a, **k):
+        cur = getattr(_SNB_CAPTURE, "cap", None)
+        if cur is not None and isinstance(body, str):
+            if "<style" in body:
+                cur["css"] += re.findall(r"<style[^>]*>.*?</style>", body, flags=re.S)
+            if "snb-act-kpi-panel" in body:
+                cur["kpi"] = body
+            if "snb-v-summary" in body and "<details" in body:
+                cur["summary"] = body
+        return real_markdown(body, *a, **k)
+
+    st.markdown = recording_markdown
+    try:
+        return _snb_activity_visual_dashboard_impl(*args, **kwargs)
+    finally:
+        st.markdown = real_markdown
+        _SNB_CAPTURE.cap = None
+
+
+def _snb_build_live_export(cap, period_label):
+    """Standalone copy of the live board: same card HTML and CSS, charts interactive and offline."""
+    from html import escape as _esc
+    css = "\n".join(cap["css"])
+    rows = ""
+    cards = sorted(cap["cards"], key=lambda c: c["number"])
+    first_plot = True
+    for start in range(0, len(cards), 3):
+        row = ""
+        for c in cards[start:start + 3]:
+            body = ""
+            if c.get("figure") is not None:
+                body = ('<div data-testid="stPlotlyChart">' + c["figure"].to_html(
+                    full_html=False, include_plotlyjs=True if first_plot else False,
+                    config={"displayModeBar": False}, default_width="100%") + "</div>")
+                first_plot = False
+            elif c.get("custom") is not None:
+                body = ('<div class="stMarkdown" data-testid="stMarkdown"><div data-testid="stMarkdownContainer">'
+                        + c["custom"] + "</div></div>")
+            _el = lambda inner: ('<div class="stElementContainer element-container" '
+                                 'data-testid="stElementContainer">' + inner + "</div>")
+            row += (
+                '<div class="stColumn snb-x-col" data-testid="stColumn">'
+                f'<div class="stVerticalBlock st-key-snb_activity_card_{c["key"]}" '
+                'data-testid="stVerticalBlock">'
+                + _el('<div class="stMarkdown" data-testid="stMarkdown"><div data-testid="stMarkdownContainer">'
+                      f'<p><strong>{c["number"]}. {_esc(c["title"])}</strong></p></div></div>')
+                + (_el(body) if body else "") + (_el(c["details"]) if c.get("details") else "") +
+                "</div></div>"
+            )
+        rows += f'<div data-testid="stHorizontalBlock" class="snb-x-row">{row}</div>'
+    base = (
+        "html,body{margin:0;min-height:100vh;color:#fff;font-family:Cairo,'Segoe UI',Tahoma,sans-serif;"
+        "background:linear-gradient(135deg,#0E2A47 0%,#0b5a55 70%,#0a6b4a 100%) no-repeat;background-size:100% 100%;--text:#fff;--card:rgba(255,255,255,.08)}"
+        ".snb-x-wrap{max-width:1366px;margin:0 auto;padding:24px}.snb-x-wrap h2{margin:0 0 4px}"
+        ".snb-x-wrap>p{margin:0 0 26px;color:#cfe}"
+        ".st-key-snb_visual_board{display:flex;flex-direction:column;gap:1rem}.snb-x-row{display:flex;gap:1rem;margin:0;direction:rtl;align-items:stretch}"
+        ".snb-x-col{flex:1 1 0;min-width:0}"
+        ".snb-x-wrap [class*=st-key-snb_activity_card_]{display:flex;flex-direction:column;gap:1rem;box-sizing:border-box;"
+        "border:1px solid rgba(250,250,250,.2);border-radius:.5rem;padding:calc(1rem - 1px)}"
+        ".snb-x-wrap .stColumn{display:flex;flex-direction:column}.snb-x-wrap .stColumn>[class*=st-key-snb_activity_card_]{flex:1}"
+        ".snb-x-wrap p{margin:0}.snb-m-dl{display:none!important}"
+        "html body .stApp.snb-x-wrap details[open]>summary{transform:none!important;animation:none!important;transition:none!important;will-change:auto!important}"
+        ".snb-x-wrap details[open] .snb-m-backdrop{display:block;position:fixed;inset:0;z-index:999995;"
+        "background:rgba(2,10,20,.6);backdrop-filter:blur(6px) saturate(1.1);cursor:pointer}"
+        ".snb-x-wrap details[open] .snb-m-close{display:grid;place-items:center;position:fixed;z-index:999998;cursor:pointer;"
+        "top:calc(50vh - min(565px,88vh)/2 - 12px);left:calc(50vw - min(730px,94vw)/2 - 12px);"
+        "width:32px;height:32px;border-radius:50%;background:rgba(14,42,63,.95);"
+        "border:1.5px solid rgba(127,214,224,.5);color:#fff;font-size:13px}"
+        "details>summary{cursor:pointer}"
+    )
+    return (
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        "<title>SNB Activity Dashboard</title><style>" + base + "</style>" + css +
+        '</head><body><div class="stApp snb-x-wrap"><h2>لوحة مؤشرات النشاط | SNB</h2>'
+        f'<p style="margin:0 0 28px;color:#cfe">{_esc(period_label)}</p>'
+        '<div class="st-key-snb_visual_board">' + '<div style="margin-bottom:16px">' + cap.get("kpi", "") + "</div>" + rows + cap.get("summary", "") +
+        "</div></div><script>(function(){function shut(e){var d=e.closest&&e.closest('details[open]');if(d){d.open=false;}}"
+        "document.addEventListener('click',function(ev){var t=ev.target;if(t.closest&&(t.closest('.snb-m-close')||t.closest('.snb-m-backdrop'))){ev.preventDefault();shut(t);}},true);"
+        "document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){document.querySelectorAll('.snb-x-wrap details[open] .snb-m-box').forEach(function(b){shut(b)});}});})();</script></body></html>"
+    )
+
+
+def _snb_activity_visual_dashboard_impl(result, collector_col, notes_col, kind, period_label,
+                                        product_col=None, upload_digest="", preview=False):
     """SNB-only visualizations over the already approved, deduplicated period rows."""
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
@@ -9675,18 +9808,25 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             ]
         else:
             kpi_slot = st.container()
-            st.markdown("**فلتر المحصل (اختيار أكثر من محصل)**")
-            selected_names = st.multiselect(
-                "🔍 ابحثي عن محصل…", options,
-                placeholder="اختاري محصل أو أكثر · بدون اختيار = الكل",
-                label_visibility="collapsed", key=filter_key,
-                format_func=_snb_activity_short_name
-            )
-            if selected_names:
-                def _clear_snb_visual_filter():
-                    st.session_state[filter_key] = []
-                st.button("✕ مسح الاختيار", key="snb_visual_clear_filter",
-                          on_click=_clear_snb_visual_filter)
+            _fc, _bc = st.columns([2, 8], vertical_alignment="bottom")
+            with _fc, st.container(key="snb_review_filter"):
+                st.markdown("**فلتر المحصل (اختيار أكثر من محصل)**")
+                selected_names = st.multiselect(
+                    "🔍 ابحثي عن محصل…", options,
+                    placeholder="اختاري محصل أو أكثر · بدون اختيار = الكل",
+                    label_visibility="collapsed", key=filter_key,
+                    format_func=_snb_activity_short_name
+                )
+            with _bc:
+                _snb_charts_button()
+                if selected_names:
+                    def _clear_snb_visual_filter():
+                        st.session_state[filter_key] = []
+                    st.button("✕ مسح الاختيار", key="snb_visual_clear_filter",
+                              on_click=_clear_snb_visual_filter)
+        st.markdown('<span class="snb-charts-marker"></span>', unsafe_allow_html=True)
+        if not bool(st.session_state.get("snb_charts_open", False)):
+            st.markdown(_SNB_CHARTS_HIDE, unsafe_allow_html=True)
         frame = result.loc[all_collectors.isin(selected_names)].copy() if selected_names else result.copy()
         names = (frame[collector_col].fillna("(بدون اسم)").astype(str)
                  .str.strip().replace("", "(بدون اسم)"))
@@ -9909,6 +10049,13 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
         def open_fc_card(number, title, custom, mid, records, raw_rows, columns,
                          filter_status=False, count_label="مكالمة", overlay=False):
             _activity_lazy_downloads[mid] = raw_rows
+            _cap = getattr(_SNB_CAPTURE, "cap", None)
+            if _cap is not None:
+                _cap["cards"].append({
+                    "number": number, "title": title, "figure": None, "custom": custom,
+                    "key": '12' if mid == 'fc1' else '3' if mid == 'fc2' else '5',
+                    "details": "" if preview else _fc_modal(title, mid, records, columns,
+                                filter_status=filter_status, count_label=count_label)})
             with st.container(border=True, key=f"snb_activity_card_{'12' if mid == 'fc1' else '3' if mid == 'fc2' else '5'}"):
                 st.markdown(f"**{number}. {title}**")
                 st.markdown(custom, unsafe_allow_html=True)
@@ -9918,6 +10065,12 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
                                 unsafe_allow_html=True)
 
         def open_card(number, title, figure, detail, key, custom=None):
+            _cap = getattr(_SNB_CAPTURE, "cap", None)
+            if _cap is not None:
+                _cap["cards"].append({
+                    "number": number, "title": title, "figure": figure, "custom": custom,
+                    "key": key,
+                    "details": "" if preview else _activity_details_html(title, detail, key)})
             with st.container(border=True, key=f"snb_activity_card_{key}"):
                 st.markdown(f"**{number}. {title}**")
                 if figure is not None:
@@ -10571,7 +10724,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
             +(_activity_details_html("ملخص لكل محصل",summary,"collectors") if not preview else "")
             +'</details>'
         )
-        st.markdown(summary_html, unsafe_allow_html=True)
+        # card 13 (per-collector summary) removed by request: not rendered.
         # Same hidden-native-button transport and click delegation as promises tab.
         if _activity_downloads:
             with st.container(key="snb_activity_hidden_downloads"):
@@ -10620,32 +10773,26 @@ overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 """,unsafe_allow_javascript=True)
 
         # The original processed Excel always uses the unfiltered result.
-        fragment = ('<html lang="ar" dir="rtl"><meta charset="utf-8">'
-                    '<body style="background:#0e2a47;color:white;">' + activity_export_style)
-        fragment += f'<h2>لوحة مؤشرات النشاط | SNB</h2><p>{html_escape(period_label)}</p>'
-        for i,(title,figure,detail,custom) in enumerate(cards,1):
-            fragment += f'<section style="padding:16px;margin:12px;border:1px solid #5be39a;border-radius:14px;">'
-            fragment += f'<h3>{i}. {html_escape(title)}</h3>'
-            fragment += (figure.to_html(full_html=False,include_plotlyjs="cdn")
-                         if figure is not None else (custom or "—")) + '</section>'
-        fragment += "</body></html>"
-        if not preview:
+        _cap_now = getattr(_SNB_CAPTURE, "cap", None)
+        if not preview and _cap_now is not None:
             st.download_button(
-                "تحميل داشبورد النشاط HTML",fragment.encode("utf-8"),
+                "تحميل داشبورد النشاط HTML",
+                data=lambda cap=_cap_now, label=period_label: _snb_build_live_export(cap, label).encode("utf-8"),
                 file_name="SNB_Activity_Dashboard.html",mime="text/html",
                 key="activity_html_SNB_visual"
             )
 
 
 def _ejada_activity_kpis(bank, covered, successful=None, unsuccessful=None, unresolved=0,
-                         period=""):
+                         period="", detail_frame=None, collector_col=None, notes_col=None):
     if not _ejada_activity_dashboard_is_open(bank):
         return
     if bank == "SNB":
         with st.container(key="ejada_activity_dashboard_SNB"):
             st.markdown(_snb_activity_glass_kpis(
                 covered, successful, unsuccessful, unresolved, period,
-                review_armed=bool(st.session_state.get("snb_rv_armed", False))
+                detail_frame=detail_frame, collector_col=collector_col, notes_col=notes_col,
+                pending_preview=detail_frame is not None
             ), unsafe_allow_html=True)
         return
     fragment, document = _activity_dashboard_html(bank, covered, successful, unsuccessful,
@@ -10656,6 +10803,19 @@ def _ejada_activity_kpis(bank, covered, successful=None, unsuccessful=None, unre
             st.download_button("تحميل داشبورد النشاط HTML", data=document.encode("utf-8"),
                                file_name=f"{bank}_Activity_Dashboard.html", mime="text/html",
                                key=f"activity_html_{bank}")
+
+
+def _snb_preview_rated_frame(selected, notes_col, mapping, manual, row_decisions):
+    """Read-only copy of the selected calls with the current rating (same rule as the KPI counts)."""
+    keys = selected[notes_col].map(_snb_normalize_note)
+    values = keys.map(mapping).combine_first(keys.map(manual))
+    if row_decisions:
+        overrides = pd.Series([row_decisions.get(str(index)) for index in selected.index],
+                              index=selected.index, dtype=object)
+        values = overrides.combine_first(values)
+    frame = selected.copy()
+    frame["تقييم المكالمات"] = values.map({1: "ناجحة", 0: "غير ناجحة"})
+    return frame
 
 
 def _snb_kpi_counts(selected, notes_col, mapping, manual, row_decisions):
@@ -12361,11 +12521,15 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                     if st.session_state.get("snb_activity_visual_upload_digest") != review_token:
                         st.session_state["snb_activity_visual_upload_digest"] = review_token
                         st.session_state["snb_activity_visual_collectors"] = []
-                    review_choices = st.multiselect(
-                        "فلتر المحصل (اختيار أكثر من محصل)",
-                        options=review_options, key="snb_activity_visual_collectors",
-                        placeholder="ابحث عن محصل...", format_func=_snb_activity_short_name
-                    )
+                    _rfc, _rbc = st.columns([2, 8], vertical_alignment="bottom")
+                    with _rfc:
+                        review_choices = st.multiselect(
+                            "فلتر المحصل (اختيار أكثر من محصل)",
+                            options=review_options, key="snb_activity_visual_collectors",
+                            placeholder="ابحث عن محصل...", format_func=_snb_activity_short_name
+                        )
+                    with _rbc:
+                        _snb_charts_button()
                     review_selected = (
                         selected.loc[review_names.isin(review_choices)]
                         if review_choices else selected
@@ -12375,7 +12539,12 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                         manual_decisions, slash_row_decisions
                     )
                     with review_kpi_slot:
-                        _ejada_activity_kpis("SNB", *review_counts, period=scope)
+                        _ejada_activity_kpis(
+                            "SNB", *review_counts, period=scope,
+                            detail_frame=_snb_preview_rated_frame(
+                                review_selected, stats["notes"], model_mapping,
+                                manual_decisions, slash_row_decisions),
+                            collector_col=stats["collector"], notes_col=stats["notes"])
         approved_special_keys = set(model_mapping) | set(manual_decisions)
         with st.container(key="snb_rv_bridge"):
             st.markdown('<div id="snb-activity-review"></div><style>.st-key-snb_rv_bridge{display:none!important}</style>', unsafe_allow_html=True)
@@ -12423,9 +12592,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             st.markdown("<style>.st-key-snb_rv_bridge_btn{display:none!important}</style>", unsafe_allow_html=True)
             _rv_clicked = st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open")
         if _rv_clicked:
-            if not st.session_state.get("snb_rv_armed", False):
-                st.session_state["snb_rv_armed"] = True
-                st.rerun()
             _snb_activity_review_dialog(
                 modal_rows, modal_scope, modal_state, selected,
                 stats["notes"], model_mapping, manual_decisions,
@@ -12520,17 +12686,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                 "قبل إتاحة تحميل التقارير."
             )
             return
-
-        st.markdown(
-            f'<p style="color:{label_color};font-weight:800;direction:rtl;'
-            'text-align:right;font-size:15px;line-height:1.9;">'
-            f'صفوف الملف: {stats["original"]:,} | '
-            f'التكرارات المحذوفة: {stats["duplicates"]:,} | '
-            f'بعد الفترة: {len(result):,} | '
-            f'ناجحة: {successful:,} | غير ناجحة: {unsuccessful:,}'
-            '</p>',
-            unsafe_allow_html=True
-        )
 
         if stats["bad_created"]:
             st.warning(
@@ -12664,7 +12819,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             selected[stats["notes"]].copy(), model_mapping,
             manual_decisions.copy(), slash_row_decisions.copy(),
         )
-        st.caption("✅ التقرير جاهز للتحميل بالتقييمات المعتمدة.")
         # Automatically prepare the approved Excel once per input/rating/period.
         # Weekly retains its existing cache signature and key. Other modes also
         # include the selected daily period/shift so switching it invalidates bytes.
@@ -12795,8 +12949,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
         # The download remains visible in both existing locations on every rerun.
         ready_excel = st.session_state.get(export_cache_key)
         if ready_excel and ready_excel.get("signature") == export_signature:
-            if activity_kind == "أسبوعي":
-                st.success("✅ ملف النشاط الأسبوعي جاهز — اضغطي «تحميل نشاط SNB» لتنزيل Excel.")
             with _snb_activity_download_slot.container():
                 st.download_button(
                     "تحميل نشاط SNB",
