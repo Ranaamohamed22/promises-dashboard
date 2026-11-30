@@ -31,6 +31,9 @@ def activity_functions(original_monthly_logic=False):
     selected = [n for n in tree.body if isinstance(n, ast.FunctionDef)
                 and n.name in FUNCTIONS]
     assert {n.name for n in selected} == set(FUNCTIONS)
+    # The in-app cache decorator isn't needed in this isolated logic test.
+    for function in selected:
+        function.decorator_list = []
     namespace = {"pd": pd, "io": io, "re": re, "time": time}
     exec(compile(ast.Module(body=selected, type_ignores=[]),
                  "<SNB Activity source>", "exec"), namespace)
