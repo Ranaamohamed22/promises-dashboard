@@ -7,31 +7,33 @@ import streamlit as st
 
 
 _REVIEW_CSS = """
-.ejada-review{direction:rtl;font-family:Cairo,Tahoma,sans-serif;color:#f0fafc;background:#0e2a47;padding:14px;border-radius:14px}
+.ejada-review{direction:rtl;font-family:Cairo,Tahoma,sans-serif;color:#fff;background:transparent;padding:6px 4px 4px;border-radius:0}
 .ejada-review *{box-sizing:border-box}
 .ejada-review .header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}
-.ejada-review h3{font-size:18px;font-weight:800;margin:0}
-.ejada-review .count{border-radius:14px;background:#173d5c;color:#b9f2d8;padding:5px 12px}
+.ejada-review h3{font-size:16.5px;font-weight:800;margin:0;color:#fff}
+.ejada-review .count{font-size:11px;font-weight:800;border-radius:999px;padding:3.5px 12px;background:rgba(91,227,154,.13);border:1px solid rgba(91,227,154,.4);color:#5be39a}
 .ejada-review .tabs{display:flex;gap:8px;margin-bottom:12px}
-.ejada-review button,.ejada-review select{font:700 13px Cairo,Tahoma,sans-serif;cursor:pointer}
-.ejada-review .tabs button{border-radius:999px;border:1px solid #557083;background:#123852;color:#d4e5ed;padding:9px 18px}
-.ejada-review .tabs button.active{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0e2a47;border:0}
+.ejada-review button,.ejada-review select{font:700 12px Cairo,Tahoma,sans-serif;cursor:pointer}
+.ejada-review .tabs button{border-radius:999px;padding:8px 18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6)}
+.ejada-review .tabs button.active{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0E2A47;border:0;font-weight:800;box-shadow:0 3px 10px rgba(47,181,166,.35)}
 .ejada-review .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
-.ejada-review .toolbar select,.ejada-review .row-select{background:#1d4765;border:1px solid #5b7285;border-radius:8px;padding:8px;color:#fff;max-width:100%}
-.ejada-review .tablewrap{overflow:auto;max-height:min(60vh,650px);border:1px solid #35516a;border-radius:12px}
-.ejada-review table{border-collapse:collapse;width:100%;min-width:790px;text-align:right}
-.ejada-review th{position:sticky;top:0;z-index:2;background:#123b59;padding:10px;color:#ccf8e1;white-space:nowrap;font-size:12px}
-.ejada-review td{padding:10px 12px;border-bottom:1px solid #31516b;font-size:12px;vertical-align:top}
-.ejada-review tr:nth-child(even){background:#163652}
-.ejada-review tr:nth-child(odd){background:#102c47}
+.ejada-review .toolbar select,.ejada-review .row-select{background:rgba(255,255,255,.07);border:1px solid rgba(127,214,224,.35);border-radius:10px;padding:7px 8px;color:#fff;max-width:100%}
+.ejada-review .row-select option,.ejada-review .toolbar select option{background:#0E2A47;color:#fff}
+.ejada-review .tablewrap{overflow:auto;max-height:min(60vh,650px);border:1px solid rgba(255,255,255,.08);border-radius:14px}
+.ejada-review table{border-collapse:separate;border-spacing:0;width:100%;min-width:790px;text-align:right}
+.ejada-review th{position:sticky;top:0;z-index:2;background:rgba(9,27,42,.97);color:rgba(255,255,255,.55);padding:10px 12px;white-space:nowrap;font-size:10.5px;font-weight:700;border-bottom:1px solid rgba(127,214,224,.28)}
+.ejada-review td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;vertical-align:top;color:rgba(255,255,255,.88)}
+.ejada-review tr:nth-child(even){background:rgba(255,255,255,.03)}
+.ejada-review tr:nth-child(odd){background:transparent}
+.ejada-review tbody tr:hover{background:rgba(91,227,154,.06)}
 .ejada-review .note{min-width:230px;max-width:400px;overflow-wrap:anywhere;white-space:normal;line-height:1.7}
 .ejada-review .time{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .ejada-review .similarity{color:#5be39a;font-weight:800}
-.ejada-review .low{background:#6d5b15;color:#ffdc70;padding:3px 7px;border-radius:6px}
-.ejada-review .empty{border:1px dashed #55778b;padding:30px;text-align:center;border-radius:12px}
+.ejada-review .low{background:rgba(127,214,224,.1);color:#7fd6e0;border:1px solid rgba(127,214,224,.32);padding:3px 8px;border-radius:999px}
+.ejada-review .empty{border:1px dashed rgba(255,255,255,.25);padding:30px;text-align:center;border-radius:14px;color:rgba(255,255,255,.7)}
 .ejada-review .footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-.ejada-review .approve{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0e2a47;border:0;border-radius:9px;padding:11px 20px}
-.ejada-review .muted{color:#bfd0d9;font-size:12px}
+.ejada-review .approve{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0E2A47;border:0;border-radius:999px;padding:10px 22px;font-weight:800;box-shadow:0 6px 16px rgba(47,181,166,.4)}
+.ejada-review .muted{color:rgba(255,255,255,.65);font-size:11px}
 """
 
 _REVIEW_JS = r"""
@@ -57,8 +59,7 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
   function render(){
     root.replaceChildren();
     const head=el("div","header");
-    head.append(el("h3","", "محتاجة مراجعة"),
-      el("span","count", ((data.rows?.new||[]).length+(data.rows?.slash||[]).length)+" صف / إفادة"));
+    head.append(el("span","count", ((data.rows?.new||[]).length+(data.rows?.slash||[]).length)+" صف / إفادة"));
     root.append(head);
     const tabbar=el("div","tabs");
     tabs.forEach(tab=>{
@@ -120,6 +121,7 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
       });
       table.append(tbody);wrap.append(table);root.append(wrap);
     }
+    if(rows.length){
     const foot=el("div","footer");
     foot.append(el("span","muted","الاقتراحات والتعديلات غير معتمدة حتى الضغط على اعتماد"));
     const approve=el("button","approve",state.tab==="new"
@@ -134,6 +136,7 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
         seq:state.seq,tab:state.tab,choices});
     };
     foot.append(approve);root.append(foot);
+    }
   }
   render();
 }
