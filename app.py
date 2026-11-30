@@ -8550,6 +8550,8 @@ def _snb_activity_review_table_rows(selected, ordinary_notes, notes_col,
                                     collector_col, model_mapping, manual,
                                     row_decisions, approved_special_keys):
     """Presentation-only rows, using the existing suggestion precedence."""
+    if selected.empty:
+        return {"new": [], "slash": []}
     normalized = ordinary_notes.map(_snb_normalize_note)
     pending = set(normalized.unique()) - set(model_mapping) - set(manual)
     counts = normalized.value_counts(dropna=False)
