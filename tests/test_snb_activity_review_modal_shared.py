@@ -10,7 +10,8 @@ from datetime import time
 from difflib import SequenceMatcher, get_close_matches
 from pathlib import Path
 import re
-from types import SimpleNamespace
+import sys
+from types import ModuleType, SimpleNamespace
 import unittest
 
 import pandas as pd
@@ -22,6 +23,7 @@ NAMES = {
     "_snb_commit_new_note_reviews", "_snb_commit_special_row_reviews",
     "_snb_activity_review_table_rows", "_snb_activity_review_draft_state",
     "_filter_snb_activity_period", "_activity_period",
+    "_snb_activity_review_dialog",
 }
 
 
@@ -198,6 +200,122 @@ class TestSharedActivityReview(unittest.TestCase):
         self.assertEqual(len(monthly), 6)
         detected, _ = self.fn["_activity_period"](pd.Series(stamps))
         self.assertEqual(detected, "شهري")
+
+
+    def call_dialog(self, event, typ="change"):
+        rows = self.rows()
+        state = {
+            "new": {}, "slash": {}, "scope": "test:scope", "revision": 7,
+            "last_change": None, "last_approval": None,
+        }
+        manual, decisions = {}, {}
+        output = SimpleNamespace(change=None, approve=None)
+        setattr(output, typ, event)
+        module = ModuleType("snb_activity_review_modal")
+        module.show_review_table = lambda *args, **kwargs: output
+        original = sys.modules.get("snb_activity_review_modal")
+        sys.modules["snb_activity_review_modal"] = module
+        warnings, errors = [], []
+        scope = self.fn
+        old_st = scope["st"]
+        scope["st"] = SimpleNamespace(
+            warning=warnings.append, error=errors.append,
+            rerun=lambda: (_ for _ in ()).throw(RuntimeError("rerun")),
+        )
+        try:
+            try:
+                scope["_snb_activity_review_dialog"](
+                    rows, "test:scope", state, self.selected, "Notes",
+                    {}, manual, decisions, set(),
+                )
+            except RuntimeError as ex:
+                self.assertEqual(str(ex), "rerun")
+        finally:
+            scope["st"] = old_st
+            if original is None:
+                del sys.modules["snb_activity_review_modal"]
+            else:
+                sys.modules["snb_activity_review_modal"] = original
+        return rows, state, manual, decisions, warnings, errors
+
+    def test_modal_change_saves_draft_not_approved_decision(self):
+        rows = self.rows()
+        key = rows["new"][0]["id"]
+        _rows, state, manual, decisions, warnings, errors = self.call_dialog({
+            "scope": "test:scope", "revision": 7, "seq": 1,
+            "tab": "new", "id": key, "choice": "ناجحة",
+        })
+        self.assertEqual(state["new"][key], "ناجحة")
+        self.assertEqual(manual, {})
+        self.assertEqual(decisions, {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(errors, [])
+
+    def test_stale_and_invalid_modal_payloads_cannot_save(self):
+        for event in (
+            {"scope":"wrong","revision":7,"seq":1,"tab":"new",
+             "id":self.normalize("إفادة جديدة"),"choice":"ناجحة"},
+            {"scope":"test:scope","revision":6,"seq":2,"tab":"slash",
+             "id":"36","choice":"غير ناجحة"},
+            {"scope":"test:scope","revision":7,"seq":3,"tab":"slash",
+             "id":"999999","choice":"ناجحة"},
+        ):
+            _rows, state, manual, decisions, _, _ = self.call_dialog(event)
+            self.assertEqual(state["new"], {})
+            self.assertEqual(state["slash"], {})
+            self.assertEqual(manual, {})
+            self.assertEqual(decisions, {})
+
+    def test_modal_approve_only_active_new_notes(self):
+        rows = self.rows()
+        key = rows["new"][0]["id"]
+        _rows, state, manual, decisions, warnings, errors = self.call_dialog({
+            "scope": "test:scope", "revision": 7, "seq": 4,
+            "tab": "new", "choices": {key: "غير ناجحة"},
+        }, typ="approve")
+        self.assertEqual(manual, {key: 0})
+        self.assertEqual(decisions, {})
+        self.assertEqual(state["revision"], 8)
+        self.assertEqual(warnings, [])
+        self.assertEqual(errors, [])
+
+    def test_modal_approve_special_rows_keeps_individual_indices(self):
+        _rows, state, manual, decisions, warnings, errors = self.call_dialog({
+            "scope": "test:scope", "revision": 7, "seq": 5,
+            "tab": "slash", "choices": {
+                "71":"غير ناجحة","36":"ناجحة",
+            },
+        }, typ="approve")
+        self.assertEqual(decisions, {"36":1,"71":0})
+        self.assertEqual(manual, {})
+        self.assertEqual(state["revision"], 8)
+        self.assertEqual(warnings, [])
+        self.assertEqual(errors, [])
+
+    def test_modal_partial_special_approval_remains_pending(self):
+        _rows, state, manual, decisions, warnings, errors = self.call_dialog({
+            "scope": "test:scope", "revision": 7, "seq": 6,
+            "tab": "slash", "choices": {
+                "36":"ناجحة","71":"اختاري التقييم",
+            },
+        }, typ="approve")
+        self.assertEqual(decisions, {"36":1})
+        self.assertEqual(manual, {})
+        self.assertEqual(state["revision"], 8)
+        self.assertTrue(errors)
+
+    def test_modal_cannot_submit_unlisted_note_or_row(self):
+        for kind, choices in (
+            ("new", {"wrong": "ناجحة"}),
+            ("slash", {"36": "ناجحة", "71": "غير ناجحة", "999":"ناجحة"}),
+        ):
+            _, state, manual, decisions, warnings, _ = self.call_dialog({
+                "scope":"test:scope", "revision":7, "seq":7,
+                "tab":kind, "choices":choices,
+            }, typ="approve")
+            self.assertTrue(warnings)
+            self.assertEqual(manual, {})
+            self.assertEqual(decisions, {})
 
 
 if __name__ == "__main__":
