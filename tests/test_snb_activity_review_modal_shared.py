@@ -191,7 +191,7 @@ class TestSharedActivityReview(unittest.TestCase):
         whole, _ = fn(frame, "يومي", "full")
         weekly, _ = fn(frame, "أسبوعي", "full")
         monthly, _ = fn(frame, "شهري", "full")
-        self.assertEqual(len(first), 0)  # Latest day is Nov 10
+        self.assertEqual(len(first), 1)  # Latest day is Nov 10, 10:00
         self.assertEqual(len(second), 0)
         self.assertEqual(len(whole), 1)
         self.assertEqual(len(weekly), 1)
