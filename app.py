@@ -8189,7 +8189,7 @@ def _snb_model_evaluations(uploaded_model):
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
-def _prepare_snb_activity_bytes(file_bytes, file_name, activity_kind):
+def _prepare_snb_activity_bytes(file_bytes, file_name, activity_kind, excluded_days=()):
     """Prepare SNB activity for the selected report mode."""
     if file_name.lower().endswith(".csv"):
         try:
@@ -8309,6 +8309,11 @@ def _prepare_snb_activity_bytes(file_bytes, file_name, activity_kind):
         except (ValueError, TypeError):
             pass
 
+    if excluded_days:
+        keep_days = ~parsed.dt.date.isin(set(excluded_days))
+        frame = frame.loc[keep_days].copy()
+        parsed = parsed.loc[keep_days]
+        initial_rows = len(frame)
     detected_kind, period_message = _activity_period(parsed)
     report_kind = detected_kind if activity_kind == "تلقائي" else activity_kind
     if report_kind == "أسبوعي":
@@ -8340,12 +8345,14 @@ def _prepare_snb_activity_bytes(file_bytes, file_name, activity_kind):
         "combined_products": combined_products,
         "bad_created": int(parsed.isna().sum()),
         "detected_kind": detected_kind, "period_message": period_message,
+        "span_days": ((parsed.max().date() - parsed.min().date()).days + 1) if parsed.notna().any() else 0,
     }
 
 
-def _prepare_snb_activity_file(uploaded_file, activity_kind):
+def _prepare_snb_activity_file(uploaded_file, activity_kind, excluded_days=()):
     return _prepare_snb_activity_bytes(
-        uploaded_file.getvalue(), uploaded_file.name, activity_kind
+        uploaded_file.getvalue(), uploaded_file.name, activity_kind,
+        tuple(excluded_days)
     )
 
 
@@ -8389,10 +8396,6 @@ def _filter_snb_activity_period(frame, activity_kind, daily_period,
     elif activity_kind == "أسبوعي":
         valid = valid.loc[
             timestamps >= day_start - pd.Timedelta(days=6)
-        ].copy()
-    elif activity_kind == "شهري":
-        valid = valid.loc[
-            timestamps >= day_start - pd.Timedelta(days=29)
         ].copy()
     return valid, overtime_excluded
 
@@ -11582,6 +11585,39 @@ def _expander_table(frame, key, show_index=False):
     )
 
 
+_DROP_DAYS_CSS = """<style>
+html body .stApp .st-key-activity_drop_days .react-aria-ComboBox>[role="group"]{background:rgba(14,42,71,.92)!important;border:1px solid rgba(94,234,212,.55)!important;border-radius:10px!important;color:#fff!important}
+html body .stApp .st-key-activity_drop_days .react-aria-ComboBox input{color:#fff!important;background:transparent!important}
+html body .stApp .st-key-activity_drop_days .react-aria-ComboBox input::placeholder{color:rgba(255,255,255,.65)!important}
+html body .stApp .st-key-activity_drop_days [data-tag]{background:linear-gradient(90deg,#14B8A6,#5EEAD4)!important;color:#07263F!important;font-weight:700!important;border-radius:8px!important}
+html body .stApp .st-key-activity_drop_days [data-tag] *{color:#07263F!important}
+html body .stApp .st-key-activity_drop_days .react-aria-ComboBox svg{fill:#5EEAD4;color:#5EEAD4}
+html body .stApp .st-key-activity_drop_days [data-tag] svg{color:#07263F;fill:none}
+html body [data-testid="stMultiSelectDropdown"],html body [data-testid="stMultiSelectDropdown"] [role="listbox"]{background:#0E2A47!important;color:#fff!important}
+html body [data-testid="stMultiSelectDropdown"] [role="option"]{background:#0E2A47!important;color:#fff!important}
+html body [data-testid="stMultiSelectDropdown"] [role="option"]:hover,html body [data-testid="stMultiSelectDropdown"] [role="option"][data-focused],html body [data-testid="stMultiSelectDropdown"] [role="option"][aria-selected="true"]{background:linear-gradient(90deg,#14B8A6,#5EEAD4)!important;color:#07263F!important}
+</style>"""
+
+
+def _activity_drop_days(stamps, key):
+    """Files longer than 7 days: Rana picks the days to remove until what is left fits 7 calendar days.
+    Returns the days to exclude, or None while the choice is incomplete."""
+    days = sorted(stamps.dropna().dt.date.unique())
+    if not days or (days[-1] - days[0]).days + 1 <= 7:
+        return []
+    st.markdown(_DROP_DAYS_CSS, unsafe_allow_html=True)
+    st.warning(f"رنا، الملف فيه {len(days)} يوم موزعين على أكتر من أسبوع. اختاري الأيام اللي تتشال لحد ما اللي يفضل يبقى جوه 7 أيام ورا بعض.")
+    with st.container(key="activity_drop_days"):
+        gone = st.multiselect("الأيام اللي هتتشال", days, format_func=str,
+                              key="drop_days_" + key, placeholder="اختاري يوم أو أكتر")
+    left = [d for d in days if d not in gone]
+    if not left or (left[-1] - left[0]).days + 1 > 7:
+        span = (left[-1] - left[0]).days + 1 if left else 0
+        st.info(f"لسه اللي فاضل ممتد على {span} يوم. شيلي أيام لحد ما يبقى جوه 7 أيام ورا بعض.")
+        return None
+    return list(gone)
+
+
 def _activity_period(stamps):
     valid = stamps.dropna()
     if valid.empty:
@@ -11589,7 +11625,7 @@ def _activity_period(stamps):
     first, last = valid.min(), valid.max()
     days = (last.date() - first.date()).days + 1
     if days > 7:
-        return "شهري", "رنا إحنا في النشاط الشهري"
+        return "أسبوعي", "رنا إحنا في النشاط الأسبوعي"
     if days > 1:
         return "أسبوعي", "رنا إحنا في النشاط الأسبوعي"
     if last.time() <= time(12):
@@ -11666,7 +11702,7 @@ def _activity_week_start(stamps, short):
     return stamps.dt.normalize() - pd.to_timedelta((stamps.dt.weekday - start) % 7, unit="D")
 
 
-def _activity_week_choice(stamps, key, monthly=False):
+def _activity_week_choice(stamps, key):
     choice = st.selectbox("أيام الأسبوع", ["من السبت للجمعة", "من الأحد للخميس"],
                           index=None, placeholder="اختاري أيام الأسبوع", key="week_" + key)
     if choice is None:
@@ -11676,7 +11712,7 @@ def _activity_week_choice(stamps, key, monthly=False):
     valid = stamps.notna()
     if short:
         valid &= ~stamps.dt.weekday.isin([4, 5])
-    if not monthly and valid.any():
+    if valid.any():
         weeks = sorted(starts[valid].unique(), reverse=True)
         week = st.selectbox("الأسبوع", weeks, format_func=lambda d: str(pd.Timestamp(d).date()),
                             key="week_start_" + key) if len(weeks) > 1 else weeks[0]
@@ -11999,6 +12035,14 @@ def render_stc_activity_report(activity_upload, activity_kind="تلقائي",
     digest = hashlib.sha256(activity_upload.getvalue()).hexdigest()[:20]
     version = st.session_state.activity_upload_versions["STC"]["activity"]
     key = f"stc_{digest}_{version}"
+    if activity_kind != "يومي":
+        dropped_days = _activity_drop_days(stamps, key)
+        if dropped_days is None:
+            return
+        if dropped_days:
+            keep_days = ~stamps.dt.date.isin(set(dropped_days))
+            source, stamps = source.loc[keep_days], stamps.loc[keep_days]
+            key += "_drop" + "_".join(str(d) for d in dropped_days)
     kind = _activity_period(stamps)[0] if activity_kind == "تلقائي" else activity_kind
     # Daily duplicate key: debtor ID + Notes + collector + calendar date.
     # Never use Debitor Name for duplicate matching.
@@ -12066,20 +12110,11 @@ def render_stc_activity_report(activity_upload, activity_kind="تلقائي",
             if last:
                 within &= offset.lt(pd.Timedelta(hours=13))
             eligible &= within | (extra & include_extra)
-    elif kind == "أسبوعي":
+    else:
         eligible, starts = _activity_week_choice(stamps, key)
         if eligible is None:
             return
         scope = f"أسبوعي · {day[eligible].min():%Y-%m-%d} – {day[eligible].max():%Y-%m-%d}" if eligible.any() else "أسبوعي"
-    else:
-        months = stamps.dt.to_period("M")
-        options = sorted(months.unique(), reverse=True)
-        month = st.selectbox("الشهر", options,format_func=str,key="month_"+key) if len(options)>1 else options[0]
-        eligible = months.eq(month)
-        weekly_mask, starts = _activity_week_choice(stamps, key+"_month", monthly=True)
-        if weekly_mask is None:
-            return
-        scope = f"شهري · {month}"
     if not eligible.any():
         st.info("مفيش مكالمات في النطاق المختار.")
         return
@@ -12209,22 +12244,6 @@ def render_stc_activity_report(activity_upload, activity_kind="تلقائي",
                 "تحميل تفاصيل النشاط · أسبوعي",
                 "STC_Weekly_Details.xlsx",
             )
-    else:
-        _stc_download(
-            {"ملخص المحصلين": summary.rename(columns={collector: "اسم المحصل"})},
-            "تحميل ملخص النشاط · شهري",
-            "STC_Monthly_Summary.xlsx",
-        )
-        details = {"تفاصيل كل يوم": daily}
-        part = result.loc[weekly_mask.reindex(result.index)].copy()
-        part["بداية الأسبوع"] = starts.loc[part.index].dt.date
-        details["تفاصيل كل أسبوع"] = _stc_summary(
-            part, ["بداية الأسبوع", collector], stamps
-        )
-        _stc_download(
-            details, "تحميل تفاصيل النشاط · شهري",
-            "STC_Monthly_Details.xlsx",
-        )
 
 
 def render_snb_activity_report(model_upload, activity_upload, activity_kind, error_slot, shift_selector):
@@ -12268,6 +12287,17 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                 f"التفاصيل: {exc}"
             )
 
+        if stats["span_days"] > 7 and activity_kind != "يومي":
+            _drop_token = hashlib.sha256(activity_upload.getvalue()).hexdigest()[:16]
+            dropped_days = _activity_drop_days(prepared["__ejada_parsed_created"], "snb_" + _drop_token)
+            if dropped_days is None:
+                return
+            if dropped_days:
+                try:
+                    prepared, stats = _prepare_snb_activity_file(activity_upload, activity_kind, tuple(dropped_days))
+                except Exception as exc:
+                    st.error(f"تعذر تجهيز التقرير: {exc}")
+                    return
         detected_kind, message = stats["detected_kind"], stats["period_message"]
         automatic = activity_kind == "تلقائي"
         if automatic:
@@ -12565,9 +12595,6 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
         if activity_kind == "أسبوعي":
             duty_summary = _weekly_duty_table(time_notes, "المحصل")
             duty_sheet_name = "مدة الدوام لكل يوم"
-        elif activity_kind == "شهري":
-            duty_summary = _snb_duty_totals(time_notes)
-            duty_sheet_name = "إجمالي مدة الدوام"
         duty_col, waste_col = st.columns(2, gap="small")
         with duty_col:
             title = "أول وآخر إفادة وحالتهما"
@@ -15049,7 +15076,7 @@ elif page_uploaded is None:
             with kind_col:
                 with st.container(key="snb_activity_kind_compact"):
                     activity_kind = st.selectbox(
-                        "نوع النشاط", options=["تلقائي", "يومي", "أسبوعي", "شهري"],
+                        "نوع النشاط", options=["تلقائي", "يومي", "أسبوعي"],
                         key="snb_activity_kind_auto"
                     )
             period_col = fourth_col if is_stc else third_col
