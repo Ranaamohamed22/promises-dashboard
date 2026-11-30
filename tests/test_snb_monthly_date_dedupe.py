@@ -58,16 +58,13 @@ class TestSNBMonthlyDedupeByDate(unittest.TestCase):
         current, info = self.current(self.data, "synthetic.csv", mode)
         self.assertEqual(len(current), expected_rows)
         self.assertEqual(info["duplicates"], expected_duplicates)
-        self.assertEqual(
-            current["Created on"].tolist(),
-            pd.DataFrame({
-                "Created on": [
-                    "2026-11-01 08:00:00", "2026-11-01 09:00:00",
-                    "2026-11-02 10:00:00", "2026-11-10 11:00:00",
-                ],
-            }).loc[[0, 2, 3] if mode in ("شهري", "تلقائي") else [0, 2, 3] if mode == "أسبوعي" else [0],
-                   "Created on"].tolist(),
+        expected_times = (
+            ["2026-11-01 08:00:00", "2026-11-02 10:00:00",
+             "2026-11-10 11:00:00"]
+            if mode in ("شهري", "تلقائي", "أسبوعي")
+            else ["2026-11-01 08:00:00"]
         )
+        self.assertEqual(current["Created on"].tolist(), expected_times)
         return current, info
 
     def test_monthly_keeps_one_row_per_calendar_day(self):
