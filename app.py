@@ -12252,6 +12252,7 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
         dates = selected["__ejada_parsed_created"].dropna()
         if not dates.empty:
             scope += f" | {dates.min():%Y-%m-%d} – {dates.max():%Y-%m-%d}"
+        review_selected = selected
         if counts[3]:
             with dashboard_slot:
                 with st.container(key="snb_review_filter"):
@@ -12289,6 +12290,34 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             ),
             stats["notes"]
         ]
+        # Optional editable UI only; the two existing review forms and report
+        # completion gates below remain authoritative and unchanged.
+        modal_ordinary_notes = review_selected.loc[
+            ~_snb_special_review_mask(
+                review_selected[stats["notes"]], approved_special_keys
+            ),
+            stats["notes"]
+        ]
+        modal_rows = _snb_activity_review_table_rows(
+            review_selected, modal_ordinary_notes, stats["notes"],
+            stats["collector"], model_mapping, manual_decisions,
+            slash_row_decisions, approved_special_keys,
+        )
+        modal_scope = hashlib.sha256(repr((
+            hashlib.sha256(activity_upload.getvalue()).hexdigest(),
+            st.session_state.get("snb_activity_manual_evaluations", {}).get(
+                "model_digest", ""),
+            activity_kind, period, tuple(map(str, review_selected.index)),
+            tuple(review_choices) if counts[3] else (),
+        )).encode("utf-8")).hexdigest()
+        modal_state = _snb_activity_review_draft_state(modal_scope)
+        if modal_rows["new"] or modal_rows["slash"]:
+            if st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open"):
+                _snb_activity_review_dialog(
+                    modal_rows, modal_scope, modal_state, selected,
+                    stats["notes"], model_mapping, manual_decisions,
+                    slash_row_decisions, approved_special_keys,
+                )
         if activity_kind == "أسبوعي":
             unknown_keys = (
                 set(ordinary_notes.map(_snb_normalize_note).unique())
