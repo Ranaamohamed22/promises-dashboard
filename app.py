@@ -12236,7 +12236,8 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             selected, excluded_after_shift = _filter_snb_activity_period(
                 prepared, activity_kind, period, remove_extra)
         else:
-            st.info(message)
+            if message != "رنا إحنا في النشاط الأسبوعي":
+                st.info(message)
             if activity_kind is None:
                 return
             if activity_kind == "أسبوعي":
@@ -12322,13 +12323,12 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             tuple(review_choices) if counts[3] else (),
         )).encode("utf-8")).hexdigest()
         modal_state = _snb_activity_review_draft_state(modal_scope)
-        if modal_rows["new"] or modal_rows["slash"]:
-            if st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open"):
-                _snb_activity_review_dialog(
-                    modal_rows, modal_scope, modal_state, selected,
-                    stats["notes"], model_mapping, manual_decisions,
-                    slash_row_decisions, approved_special_keys,
-                )
+        if st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open"):
+            _snb_activity_review_dialog(
+                modal_rows, modal_scope, modal_state, selected,
+                stats["notes"], model_mapping, manual_decisions,
+                slash_row_decisions, approved_special_keys,
+            )
         if activity_kind == "أسبوعي":
             unknown_keys = (
                 set(ordinary_notes.map(_snb_normalize_note).unique())
