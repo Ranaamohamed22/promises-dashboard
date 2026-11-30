@@ -253,6 +253,7 @@ class TestSharedActivityReview(unittest.TestCase):
         scope = self.fn
         old_st = scope["st"]
         scope["st"] = SimpleNamespace(
+            markdown=lambda *args, **kwargs: None,
             warning=warnings.append, error=errors.append,
             rerun=lambda: (_ for _ in ()).throw(RuntimeError("rerun")),
         )
