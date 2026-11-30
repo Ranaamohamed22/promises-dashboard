@@ -8640,6 +8640,28 @@ def _snb_activity_review_dialog(rows, scope, state, selected, notes_col,
                                 model_mapping, manual, decisions,
                                 approved_special_keys):
     from snb_activity_review_modal import show_review_table
+    # Dialog-specific override: preserve existing report and approval logic.
+    st.markdown("""<style>
+    html body div[data-testid="stDialog"] div:has(>section[role="dialog"]){
+      background:linear-gradient(rgba(14,42,63,.97),rgba(9,27,43,.98)) padding-box,
+        linear-gradient(140deg,rgba(127,214,224,.65),rgba(91,227,154,.55) 45%,rgba(127,214,224,.25)) border-box !important;
+      border:1.5px solid transparent !important;
+      border-radius:24px !important;
+      box-shadow:0 40px 100px rgba(0,0,0,.6) !important;
+    }
+    html body div[data-testid="stDialog"] section[role="dialog"]{background:transparent !important}
+    html body div[data-testid="stDialog"] section[role="dialog"] h2,
+    html body div[data-testid="stDialog"] section[role="dialog"] h2 *{
+      color:#fff !important;-webkit-text-fill-color:#fff !important;
+      font-family:Cairo,sans-serif !important;
+    }
+    html body div[data-testid="stDialog"] section[role="dialog"] button svg{
+      color:#fff !important;fill:#fff !important;
+    }
+    html body div[data-testid="stDialog"]{
+      background:rgba(2,10,20,.6) !important;backdrop-filter:blur(6px);
+    }
+    </style>""", unsafe_allow_html=True)
     output = show_review_table(
         rows, {"new": state["new"], "slash": state["slash"]},
         scope, state["revision"],
