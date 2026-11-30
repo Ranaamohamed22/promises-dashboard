@@ -8784,6 +8784,9 @@ def _snb_review_new_notes(notes, mapping, manual, conflicted=0):
              for i, row in edited.iterrows()}, pending, manual
         )
         if saved:
+            _draft = st.session_state.get("snb_activity_review_modal_drafts")
+            if isinstance(_draft, dict):
+                _draft["revision"] += 1
             st.rerun()
         st.error("اختاري ناجحة أو غير ناجحة لإفادة واحدة على الأقل.")
     return similarity, False
@@ -8973,6 +8976,9 @@ def _snb_review_slash_rows(frame, notes_col, activity_upload, model_mapping,
             original_indices, decisions, frame, notes_col, marked,
             manual_mapping,
         )
+        _draft = st.session_state.get("snb_activity_review_modal_drafts")
+        if isinstance(_draft, dict):
+            _draft["revision"] += 1
         if complete:
             st.rerun()
         st.error("اختاري ناجحة أو غير ناجحة لكل صف قبل استخراج التقرير.")
