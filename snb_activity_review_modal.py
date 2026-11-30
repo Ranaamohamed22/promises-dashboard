@@ -31,6 +31,20 @@ _REVIEW_CSS = """
 .ejada-review .row-select{height:30px;min-height:0;padding:2px 8px;font-size:12px;line-height:1.2}
 .ejada-review th{text-align:center}
 .ejada-review th:not(:last-child),.ejada-review td:not(:last-child){border-left:1px solid rgba(127,214,224,.16)}
+@supports (appearance:base-select){
+.ejada-review select,.ejada-review select::picker(select){appearance:base-select}
+.ejada-review select::picker(select){background:#0E2A47;border:1px solid rgba(127,214,224,.35);border-radius:12px;padding:4px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.ejada-review select option{padding:7px 12px;border-radius:8px;color:#fff;background:transparent;font:700 12px Cairo,Tahoma,sans-serif}
+.ejada-review select option:hover{background:rgba(91,227,154,.16)}
+.ejada-review select option:checked{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0E2A47}
+.ejada-review select option::checkmark{display:none}
+.ejada-review select{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ejada-review .row-select{width:115px}
+.ejada-review .tabs select{width:149px}
+.ejada-review select::picker-icon{color:#fff;font-size:10px}
+}
+.ejada-review select option{background:#0E2A47;color:#fff}
+.ejada-review .row-select option[value="اختاري التقييم"]{display:none}
 .ejada-review .note{min-width:230px;max-width:400px;overflow-wrap:anywhere;white-space:normal;line-height:1.7}
 .ejada-review .time{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .ejada-review .similarity{color:#5be39a;font-weight:800}
