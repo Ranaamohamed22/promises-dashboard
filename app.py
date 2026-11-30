@@ -8726,12 +8726,19 @@ def _snb_review_new_notes(notes, mapping, manual, conflicted=0):
     review = []
     for key in pending:
         score, closest = similarity[key]
+        draft_store = st.session_state.get("snb_activity_review_modal_drafts")
+        draft_choice = (
+            draft_store.get("new", {}).get(key)
+            if isinstance(draft_store, dict) else None
+        )
         review.append({
             "الإفادة": labels.get(key, "") or "(إفادة فارغة)",
             "عدد المكالمات": int(counts.get(key, 0)),
             "أقرب إفادة في الموديل": closest or "لا يوجد",
             "نسبة التشابه": f"{score}%",
-            "التقييم المطلوب": {1: "ناجحة", 0: "غير ناجحة"}.get(
+            "التقييم المطلوب": draft_choice if draft_choice in (
+                "اختاري التقييم", "ناجحة", "غير ناجحة"
+            ) else {1: "ناجحة", 0: "غير ناجحة"}.get(
                 mapping.get(closest) if key and closest and score > 0 else None, "اختاري التقييم"
             )
         })
@@ -8876,9 +8883,13 @@ def _snb_review_slash_rows(frame, notes_col, activity_upload, model_mapping,
         for note, original_index in zip(flagged[notes_col], original_indices)
     ]
     review = pd.DataFrame(index=full_rows.index)
+    draft_store = st.session_state.get("snb_activity_review_modal_drafts")
+    row_drafts = draft_store.get("slash", {}) if isinstance(draft_store, dict) else {}
     review["احسب المكالمة"] = [
-        {1: "ناجحة", 0: "غير ناجحة"}.get(suggested, "اختاري التقييم")
-        for suggested, source in suggestions
+        row_drafts.get(str(i))
+        if row_drafts.get(str(i)) in ("اختاري التقييم", "ناجحة", "غير ناجحة")
+        else {1: "ناجحة", 0: "غير ناجحة"}.get(suggested, "اختاري التقييم")
+        for i, (suggested, source) in zip(original_indices, suggestions)
     ]
     review["مصدر التقييم"] = [source for suggested, source in suggestions]
     review["رقم الصف في الملف"] = [int(i) + 2 for i in original_indices]
