@@ -8767,6 +8767,7 @@ def _snb_review_new_notes(notes, mapping, manual, conflicted=0):
             )
         })
 
+    return similarity, False  # القائمة 2 inline UI removed; the review dialog is the only editor
     st.markdown("### القائمة 2: إفادات جديدة أو غير محسومة في الموديل")
     st.warning(
         f"يوجد {len(pending):,} إفادة جديدة أو غير محسومة في موديل النشاط. "
@@ -9138,7 +9139,8 @@ def _snb_activity_short_name(name):
 
 
 def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, period="",
-                             detail_frame=None, collector_col=None, notes_col=None):
+                             detail_frame=None, collector_col=None, notes_col=None,
+                             review_armed=False):
     """SNB activity KPI presentation only; calculations remain in existing helpers."""
     from html import escape as _esc
     period = period.replace("الفترة الأولى", "الفترة الأولى (02:00 – 12:00)").replace(
@@ -9154,11 +9156,16 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
     for label, number in values:
         blank_before_upload = covered is None
         shown = "" if blank_before_upload else ("—" if number is None else f"{int(number):,}")
-        action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
-                  if not blank_before_upload and label != "محتاجة مراجعة" else '')
+        _armed = bool(review_armed)
+        if label == "محتاجة مراجعة":
+            action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+                      if (_armed and not blank_before_upload) else '')
+        else:
+            action = ('<span class="snb-pr-detail-btn snb-pr-btn-open">👁 عرض التفاصيل</span>'
+                      if not blank_before_upload else '')
         body = (f'<span>{_esc(label)}</span><strong>{shown}</strong><i></i>' + action)
         if label == "محتاجة مراجعة" and not blank_before_upload:
-            blocks.append(f'<a href="#snb-activity-review" class="snb-act-kpi">{body}</a>')
+            blocks.append(f'<a href="#snb-activity-review" class="snb-act-kpi{" armed" if _armed else ""}">{body}</a>')
         elif detail_frame is not None and collector_col and notes_col:
             key, rating = {
                 "إجمالي المكالمات": ("91", None),
@@ -9232,6 +9239,7 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
         '.snb-act-kpi-grid .snb-act-kpi .snb-pr-btn-open{opacity:0;visibility:hidden}'
         '.snb-act-kpi-grid .snb-act-kpi:hover .snb-pr-btn-open,.snb-act-kpi-grid .snb-pr-details:focus-within .snb-pr-btn-open{opacity:1;visibility:visible}'
         '.snb-act-kpi-grid .snb-pr-details[open] .snb-pr-btn-open{display:none}'
+        '.snb-act-kpi.armed .snb-pr-btn-open,.snb-act-kpi-grid .snb-act-kpi.armed .snb-pr-btn-open{opacity:1!important;visibility:visible!important}'
         '.snb-act-kpi-title{font-weight:800;text-align:right;color:var(--text,#fff);'
         'font-size:16px;margin:0 0 16px}'
         '.snb-act-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}'
@@ -10621,7 +10629,8 @@ def _ejada_activity_kpis(bank, covered, successful=None, unsuccessful=None, unre
     if bank == "SNB":
         with st.container(key="ejada_activity_dashboard_SNB"):
             st.markdown(_snb_activity_glass_kpis(
-                covered, successful, unsuccessful, unresolved, period
+                covered, successful, unsuccessful, unresolved, period,
+                review_armed=bool(st.session_state.get("snb_rv_armed", False))
             ), unsafe_allow_html=True)
         return
     fragment, document = _activity_dashboard_html(bank, covered, successful, unsuccessful,
@@ -12326,7 +12335,8 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
                     with review_kpi_slot:
                         _ejada_activity_kpis("SNB", *review_counts, period=scope)
         approved_special_keys = set(model_mapping) | set(manual_decisions)
-        st.markdown('<div id="snb-activity-review"></div>', unsafe_allow_html=True)
+        with st.container(key="snb_rv_bridge"):
+            st.markdown('<div id="snb-activity-review"></div><style>.st-key-snb_rv_bridge{display:none!important}</style>', unsafe_allow_html=True)
         # Weekly files can contain many individually reviewable special rows.
         # Show the distinct new Notes editor FIRST, like the daily review,
         # so it is visible without scrolling past a large row-level table.
@@ -12358,7 +12368,22 @@ def render_snb_activity_report(model_upload, activity_upload, activity_kind, err
             tuple(review_choices) if counts[3] else (),
         )).encode("utf-8")).hexdigest()
         modal_state = _snb_activity_review_draft_state(modal_scope)
-        if st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open"):
+        with st.container(key="snb_rv_bridge_btn"):
+            import streamlit.components.v1 as _stc
+            _stc.html("""<script>
+            (function(){const d=window.parent.document;
+            function wire(){d.querySelectorAll('a.snb-act-kpi').forEach(a=>{
+              if(a.dataset.wired||!a.innerText.includes('محتاجة مراجعة'))return;a.dataset.wired='1';a.style.cursor='pointer';
+              a.addEventListener('click',function(e){e.preventDefault();
+                const b=d.querySelector('.st-key-snb_activity_review_modal_open button');if(b)b.click();});});}
+            wire();new MutationObserver(wire).observe(d.body,{childList:true,subtree:true});})();
+            </script>""", height=0)
+            st.markdown("<style>.st-key-snb_rv_bridge_btn{display:none!important}</style>", unsafe_allow_html=True)
+            _rv_clicked = st.button("محتاجة مراجعة · فتح النافذة", key="snb_activity_review_modal_open")
+        if _rv_clicked:
+            if not st.session_state.get("snb_rv_armed", False):
+                st.session_state["snb_rv_armed"] = True
+                st.rerun()
             _snb_activity_review_dialog(
                 modal_rows, modal_scope, modal_state, selected,
                 stats["notes"], model_mapping, manual_decisions,
