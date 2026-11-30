@@ -86,6 +86,13 @@ class TestSharedActivityReview(unittest.TestCase):
             manual, decisions, set(),
         )
 
+    def test_streamlit_v2_component_is_available(self):
+        import snb_activity_review_modal
+        self.assertTrue(callable(snb_activity_review_modal.review_component))
+        self.assertIn("textContent", snb_activity_review_modal._REVIEW_JS)
+        self.assertIn("original_order", snb_activity_review_modal._REVIEW_JS)
+        self.assertIn("overflow-wrap:anywhere", snb_activity_review_modal._REVIEW_CSS)
+
     def test_drafts_and_suggestions_are_not_approvals(self):
         manual, decisions = {}, {}
         rows = self.rows(manual=manual, decisions=decisions)
