@@ -8311,7 +8311,7 @@ def _prepare_snb_activity_bytes(file_bytes, file_name, activity_kind):
 
     detected_kind, period_message = _activity_period(parsed)
     report_kind = detected_kind if activity_kind == "تلقائي" else activity_kind
-    if report_kind == "أسبوعي":
+    if report_kind in ("أسبوعي", "شهري"):
         date_key = "__ejada_key_activity_date"
         frame[date_key] = parsed.dt.date
         key_columns.append(date_key)
