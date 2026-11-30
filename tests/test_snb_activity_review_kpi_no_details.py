@@ -42,7 +42,7 @@ class TestSNBReviewKpiNoDetails(unittest.TestCase):
         self.assertIn('href="#snb-activity-review"', review.group(0))
         # The three other cards retain the original hover-only affordance.
         self.assertEqual(markup.count("👁 عرض التفاصيل"), 3)
-        self.assertEqual(markup.count("snb-pr-btn-open"), 3)
+        self.assertEqual(markup.count('<span class="snb-pr-detail-btn snb-pr-btn-open">'), 3)
 
     def test_pending_and_empty_review_counts_preserve_other_buttons(self):
         for unresolved in (0, 1, 200):
