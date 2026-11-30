@@ -135,16 +135,16 @@ class TestLegacySpecialReviewHidden(unittest.TestCase):
         self.assertTrue(self.gate()[1])
         self.assertEqual(manual, {"إفادة عادية جديدة": 1})
 
-    def test_all_six_activity_modes_call_hidden_gate(self):
+    def test_all_activity_modes_call_hidden_gate(self):
         source = (Path(__file__).resolve().parents[1] /
                   "app.py").read_text(encoding="utf-8")
-        # Both weekly-first and daily/monthly/auto-first paths use the same
+        # Both weekly-first and daily/auto-first paths use the same
         # non-rendering completion gate; no period-specific bypass.
         self.assertEqual(source.count(
             "slash_row_decisions, slash_reviewed = _snb_review_slash_rows("
         ), 2)
         self.assertEqual(source.count("render_ui=False,"), 2)
-        for mode in ("أسبوعي", "شهري", "يومي", "تلقائي"):
+        for mode in ("أسبوعي", "يومي", "تلقائي"):
             self.assertIn(mode, source)
         self.assertIn("if activity_kind == \"أسبوعي\":", source)
         self.assertIn('if activity_kind == "يومي":', source)

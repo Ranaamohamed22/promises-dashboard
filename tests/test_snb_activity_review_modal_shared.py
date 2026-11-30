@@ -203,7 +203,7 @@ class TestSharedActivityReview(unittest.TestCase):
         self.assertEqual(whole.index.tolist(), [0, 1, 2, 3, 4])
 
     def test_shared_reviews_for_every_existing_activity_mode(self):
-        for name in ("أسبوعي", "شهري", "يومي كامل",
+        for name in ("أسبوعي", "يومي كامل",
                      "الفترة الأولى", "الفترة الثانية", "تلقائي"):
             with self.subTest(mode=name):
                 rows = self.rows()
@@ -226,14 +226,12 @@ class TestSharedActivityReview(unittest.TestCase):
         second, _ = fn(frame, "يومي", "second")
         whole, _ = fn(frame, "يومي", "full")
         weekly, _ = fn(frame, "أسبوعي", "full")
-        monthly, _ = fn(frame, "شهري", "full")
         self.assertEqual(len(first), 1)  # Latest day is Nov 10, 10:00
         self.assertEqual(len(second), 0)
         self.assertEqual(len(whole), 1)
         self.assertEqual(len(weekly), 1)
-        self.assertEqual(len(monthly), 6)
         detected, _ = self.fn["_activity_period"](pd.Series(stamps))
-        self.assertEqual(detected, "شهري")
+        self.assertEqual(detected, "أسبوعي")  # no monthly mode any more
 
 
     def call_dialog(self, event, typ="change"):
