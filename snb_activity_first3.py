@@ -34,8 +34,11 @@ def first_call_hours(names, timestamps):
               .min().sort_values(kind="stable"))
     if firsts.empty:
         return firsts, {}, None
-    hours = {hour: [] for hour in range(int(firsts.iloc[0].hour),
-                                       int(firsts.iloc[-1].hour) + 1)}
+    # Sorting full timestamps can put different calendar days out of hour order.
+    # Bound the hour buckets by the actual minimum and maximum clock hours.
+    clock_hours = firsts.dt.hour
+    hours = {hour: [] for hour in range(int(clock_hours.min()),
+                                       int(clock_hours.max()) + 1)}
     for name, moment in firsts.items():
         hours[moment.hour].append((name, moment))
     default = min(hours, key=lambda hour: (-len(hours[hour]), hour))
