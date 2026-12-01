@@ -1939,7 +1939,7 @@ st.markdown(f"""
     .snb-pr-brand {{display:flex;align-items:center;gap:16px;color:var(--text);}}
     .snb-pr-brand i {{height:56px;width:1px;background:#ffffff40;}}
     html body .stApp .st-key-snb_pr_header [data-testid="stButton"] button {{box-shadow:none !important;}}
-    html body .stApp .st-key-snb_neglect_bank_switch button {{
+    html body .stApp :is(.st-key-snb_report_bank_switch,.st-key-snb_ov_bank_switch,.st-key-bank_report_bank_switch) button {{
         width:42px !important;min-width:42px !important;
         height:42px !important;min-height:42px !important;
         padding:0 !important;border-radius:13px !important;
@@ -1947,7 +1947,7 @@ st.markdown(f"""
         border:1px solid rgba(255,255,255,.28) !important;
         color:var(--text) !important;
     }}
-    html body .stApp .st-key-snb_neglect_bank_switch button p {{
+    html body .stApp :is(.st-key-snb_report_bank_switch,.st-key-snb_ov_bank_switch,.st-key-bank_report_bank_switch) button p {{
         font-size:18px !important;font-weight:900 !important;line-height:1 !important;
     }}
     .snb-pr-update {{
@@ -2858,12 +2858,11 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neg
     <div style="font-family:'Cairo',sans-serif;font-size:46px;font-weight:800;line-height:1.05;color:var(--text);padding-bottom:12px;margin-top:-6px">إجادة</div>
     <div dir="ltr" style="font-family:'Cairo',sans-serif;font-size:14px;letter-spacing:9px;font-weight:600;color:var(--text);line-height:1;margin-right:-9px;margin-top:-4px">EJADA</div>
   </div>"""
-        if _snb_neglect_page:
-            st.button("⇄", key="snb_neglect_bank_switch", width="content",
-                      help="تغيير البنك", on_click=set_page, args=("Home",))
+        st.button("⇄", key="snb_report_bank_switch", width="content",
+                  help="تغيير البنك", on_click=set_page, args=("Home",))
         st.markdown(
             f'<div class="snb-pr-brand">{badge}<i aria-hidden="true"></i>{logo}</div>',
-            unsafe_allow_html=True, width=("content" if _snb_neglect_page else "stretch"),
+            unsafe_allow_html=True, width="content",
         )
         if _snb_activity_page:
             files = st.session_state.get("activity_page_uploads", {}).get("SNB", {}).get("activity")
@@ -2877,22 +2876,19 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neg
         if _snb_activity_page:
             st.button("إدارة موديل النشاط", key="snb_act_manage_model", width="content",
                       on_click=set_page, args=("ModelManagement",))
-        if not _snb_neglect_page:
-            st.button("تغيير البنك ⌄", key=("ejada_change_bank_btn" if _snb_performance_page else "snb_pr_change_bank"), width="content",
-                      on_click=set_page, args=("Home",))
 elif _snb_overview_page:
     with st.container(key="snb_ov_header", horizontal=True, vertical_alignment="center"):
         st.markdown(
             '<div class="snb-ov-brand"><span><b>إجادة</b><small dir="ltr">EJADA</small></span>'
-            '<strong>SNB</strong></div>', unsafe_allow_html=True, width="stretch",
+            '<strong>SNB</strong></div>', unsafe_allow_html=True, width="content",
         )
+        st.button("⇄", key="snb_ov_bank_switch", width="content",
+                  help="تغيير البنك", on_click=set_page, args=("Home",))
         current_uploads = st.session_state.get("overview_uploads", {}).get("SNB", {})
         upload_times = st.session_state.get("snb_overview_upload_times", {})
         latest = max((value for key, value in upload_times.items() if current_uploads.get(key)), default=None)
         st.button("إدارة موديل النشاط", key="snb_ov_manage", width="content",
                   on_click=set_page, args=("ModelManagement",))
-        st.button("تغيير البنك", key="snb_ov_change_bank", width="content",
-                  on_click=set_page, args=("Home",))
 elif st.session_state.current_page == "Home":
     with st.container(key="ejada_home_header", horizontal=True, vertical_alignment="center"):
         st.markdown(
@@ -2958,8 +2954,8 @@ elif st.session_state.current_page != 'Home':
             bank = st.session_state.selected_bank
             st.markdown(f'<span class="selected-bank {bank}" aria-label="البنك المختار {bank}">{bank}</span>',
                         unsafe_allow_html=True, width="content")
-            st.button("تغيير البنك", key="ejada_change_bank_btn", width="content",
-                      on_click=set_page, args=("Home",))
+            st.button("⇄", key="bank_report_bank_switch", width="content",
+                      help="تغيير البنك", on_click=set_page, args=("Home",))
             # Management entry points belong only to SNB Overview and Activity.
             # The standalone management route is unchanged.
         with nav_col:
@@ -3009,7 +3005,7 @@ _BLANK_CLICK_SCRIPT = r"""
     const listener = e => {
       if (e.button !== 0 || !e.target || e.target.nodeType !== 1) return;
       if (e.target.closest(excluded) || !e.target.matches(empty)) return;
-      const home = doc.querySelector('div.st-key-ejada_change_bank_btn button');
+      const home = doc.querySelector('div.st-key-snb_report_bank_switch button, div.st-key-snb_ov_bank_switch button, div.st-key-bank_report_bank_switch button');
       if (home) home.click();
     };
     root.__ejadaBlankCloseHandler = listener;
@@ -13089,7 +13085,8 @@ def uploaded_chip(files, key, clear, args):
     names = "، ".join(f.name for f in files) if isinstance(files, list) else files.name
     with st.container(key=f"uploaded_chip_{key}", horizontal=True, wrap=False, vertical_alignment="center"):
         st.markdown(f'<span class="uploaded-filename">{_xml_escape(names)}</span>', unsafe_allow_html=True)
-        st.button("×", key=key, help="مسح الملف المرفوع", on_click=clear, args=args, width="content")
+        _chip_label = "تغيير" if str(key) == "small_clear_report_SNB_Neglect" else "×"
+        st.button(_chip_label, key=key, help="مسح الملف المرفوع", on_click=clear, args=args, width="content")
 
 
 def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None):
@@ -13135,6 +13132,36 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                     content:"تغيير";
                     color:var(--accent) !important;-webkit-text-fill-color:var(--accent) !important;
                     font:800 13px Cairo,sans-serif;
+                }}
+                html body .stApp :is(
+                    .st-key-snb_pr_titlebar .st-key-snb_ov_upload_promises_page div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect,
+                    .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect
+                ) [data-testid="stButton"] button {{
+                    width:auto !important;min-width:0 !important;
+                    height:30px !important;min-height:30px !important;
+                    padding:0 6px !important;
+                    background:transparent !important;border:0 !important;box-shadow:none !important;
+                    font-size:13px !important;
+                }}
+                html body .stApp :is(
+                    .st-key-snb_pr_titlebar .st-key-snb_ov_upload_promises_page div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect,
+                    .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect
+                ) [data-testid="stButton"] button * {{
+                    display:revert !important;
+                }}
+                html body .stApp :is(
+                    .st-key-snb_pr_titlebar .st-key-snb_ov_upload_promises_page div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect,
+                    .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect
+                ) [data-testid="stButton"] button p {{
+                    display:block !important;
+                    font-size:13px !important;font-weight:800 !important;
+                    color:var(--accent) !important;-webkit-text-fill-color:var(--accent) !important;
+                }}
+                html body .stApp :is(
+                    .st-key-snb_pr_titlebar .st-key-snb_ov_upload_promises_page div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect,
+                    .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] .st-key-small_clear_report_SNB_Neglect
+                ) [data-testid="stButton"] button::after {{
+                    content:none !important;
                 }}
                 .st-key-neglect_mode_controls [data-testid="stHorizontalBlock"] {{
                     gap:10px !important;
@@ -14935,7 +14962,7 @@ elif curr_page == 'Overview':
 .overview-title{direction:rtl;text-align:right;color:inherit;font-size:32px;font-weight:750;margin:10px 0 14px}
 </style><div class="overview-title" style="color:{label_color}">نظرة عامة على التحصيل</div>""".replace("{label_color}", label_color), unsafe_allow_html=True)
     st.caption(
-        f"تقارير {BANKS[selected_bank]} — استخدمي «تغيير البنك» للعودة إلى الرئيسية."
+        f"تقارير {BANKS[selected_bank]} — استخدمي أيقونة ⇄ للعودة إلى الرئيسية."
     )
 
     # Widgets live here only once. Their screen position is the earlier header.
