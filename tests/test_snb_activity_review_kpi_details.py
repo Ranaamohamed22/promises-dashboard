@@ -1,4 +1,4 @@
-"""The SNB Activity review KPI shows a details pill only after its first click.
+"""The SNB Activity review KPI opens its dialog in one click; its pill shows on hover only.
 
 Synthetic presentation-only checks. Production KPI builder extracted from app.py;
 no dashboard data, report calculations, approval stores or exports are changed.
@@ -36,29 +36,37 @@ class TestSNBReviewKpiDetails(unittest.TestCase):
         self.assertIsNotNone(match)
         return match
 
-    def test_review_card_has_no_pill_before_first_click(self):
+    def test_review_card_always_carries_its_pill(self):
         markup = self.render(81, 59, 17, 5, period="اليوم كله")
         review = self._review(markup)
         self.assertIn("محتاجة مراجعة", review.group(1))
         self.assertIn("<strong>5</strong>", review.group(1))
-        self.assertNotIn("عرض التفاصيل", review.group(1))
-        self.assertNotIn('class="snb-act-kpi armed"', markup)
-        self.assertEqual(markup.count("👁 عرض التفاصيل"), 3)
-
-    def test_review_card_shows_pill_after_first_click(self):
-        markup = self.render(81, 59, 17, 5, period="اليوم كله", review_armed=True)
-        review = self._review(markup)
         self.assertIn("👁 عرض التفاصيل", review.group(1))
         self.assertIn("snb-pr-btn-open", review.group(1))
-        self.assertIn('class="snb-act-kpi armed"', markup)
+        self.assertNotIn('class="snb-act-kpi armed"', markup)
         self.assertEqual(markup.count("👁 عرض التفاصيل"), 4)
-        self.assertIn("<strong>5</strong>", review.group(1))
+
+    def test_review_card_opens_dialog_in_one_click(self):
+        # One click on the card follows the anchor to the bridge that opens the
+        # two-tab review dialog; there is no first-click "armed" step any more.
+        markup = self.render(81, 59, 17, 5, period="اليوم كله", review_armed=True)
+        review = self._review(markup)
+        self.assertIn('href="#snb-activity-review"', review.group(0))
+        self.assertNotIn('class="snb-act-kpi armed"', markup)
+        source = (Path(__file__).resolve().parents[1] / "app.py").read_text(
+            encoding="utf-8")
+        self.assertIn('key="snb_activity_review_modal_open"', source)
+        self.assertNotIn("snb_rv_armed", source)
+        # The pill is hidden at rest (so it is hidden again once the dialog closes
+        # and the page redraws) and appears on hover or focus.
+        self.assertIn(".snb-act-kpi-grid .snb-act-kpi .snb-pr-btn-open{opacity:0;visibility:hidden}", markup)
+        self.assertIn(":hover .snb-pr-btn-open", markup)
 
     def test_other_cards_keep_their_hover_pill(self):
         for unresolved in (0, 1, 200):
             with self.subTest(unresolved=unresolved):
                 markup = self.render(300, 100, 200 - unresolved, unresolved)
-                self.assertEqual(markup.count("👁 عرض التفاصيل"), 3)
+                self.assertEqual(markup.count("👁 عرض التفاصيل"), 4)
                 self.assertIn("محتاجة مراجعة", markup)
 
     def test_no_upload_does_not_create_pill_even_when_armed(self):
