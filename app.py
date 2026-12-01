@@ -1938,6 +1938,18 @@ st.markdown(f"""
     .stApp .st-key-snb_pr_header {{min-height:130px;gap:12px !important;}}
     .snb-pr-brand {{display:flex;align-items:center;gap:16px;color:var(--text);}}
     .snb-pr-brand i {{height:56px;width:1px;background:#ffffff40;}}
+    html body .stApp .st-key-snb_pr_header [data-testid="stButton"] button {{box-shadow:none !important;}}
+    html body .stApp .st-key-snb_neglect_bank_switch button {{
+        width:42px !important;min-width:42px !important;
+        height:42px !important;min-height:42px !important;
+        padding:0 !important;border-radius:13px !important;
+        background:rgba(255,255,255,.10) !important;
+        border:1px solid rgba(255,255,255,.28) !important;
+        color:var(--text) !important;
+    }}
+    html body .stApp .st-key-snb_neglect_bank_switch button p {{
+        font-size:18px !important;font-weight:900 !important;line-height:1 !important;
+    }}
     .snb-pr-update {{
         display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;
         border:1px solid #ffffff33;border-radius:14px;background:var(--card);
@@ -2834,7 +2846,9 @@ _snb_activity_page = (st.session_state.current_page == "Activity"
                       and st.session_state.selected_bank == "SNB")
 _snb_performance_page = (st.session_state.current_page == "Performance"
                          and st.session_state.selected_bank == "SNB")
-if _snb_promises_page or _snb_activity_page or _snb_performance_page:
+_snb_neglect_page = (st.session_state.current_page == "Neglect"
+                     and st.session_state.selected_bank == "SNB")
+if _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neglect_page:
     with st.container(key="snb_pr_header", horizontal=True, vertical_alignment="center"):
         badge = """<div dir="ltr" style="position:relative;padding:4px 6px;line-height:1">
     <div style="font-family:'Cairo',sans-serif;font-size:40px;font-weight:800;letter-spacing:2px;background:linear-gradient(180deg,var(--snb-start),var(--snb-end));-webkit-background-clip:text;background-clip:text;color:transparent">SNB</div>
@@ -2844,9 +2858,12 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page:
     <div style="font-family:'Cairo',sans-serif;font-size:46px;font-weight:800;line-height:1.05;color:var(--text);padding-bottom:12px;margin-top:-6px">إجادة</div>
     <div dir="ltr" style="font-family:'Cairo',sans-serif;font-size:14px;letter-spacing:9px;font-weight:600;color:var(--text);line-height:1;margin-right:-9px;margin-top:-4px">EJADA</div>
   </div>"""
+        if _snb_neglect_page:
+            st.button("⇄", key="snb_neglect_bank_switch", width="content",
+                      help="تغيير البنك", on_click=set_page, args=("Home",))
         st.markdown(
             f'<div class="snb-pr-brand">{badge}<i aria-hidden="true"></i>{logo}</div>',
-            unsafe_allow_html=True, width="stretch",
+            unsafe_allow_html=True, width=("content" if _snb_neglect_page else "stretch"),
         )
         if _snb_activity_page:
             files = st.session_state.get("activity_page_uploads", {}).get("SNB", {}).get("activity")
@@ -2857,16 +2874,12 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page:
         else:
             files = st.session_state.get("page_files", {}).get("SNB", {}).get("Promises")
             latest = st.session_state.get("snb_promises_upload_time") if files else None
-        date_text = latest.strftime("%Y-%m-%d %H:%M") if latest else "—"
-        st.markdown(
-            f'<span class="snb-pr-update"><span aria-hidden="true">▦</span> آخر تحديث للملفات'
-            f' <b dir="ltr">{date_text}</b></span>', unsafe_allow_html=True, width="content",
-        )
         if _snb_activity_page:
             st.button("إدارة موديل النشاط", key="snb_act_manage_model", width="content",
                       on_click=set_page, args=("ModelManagement",))
-        st.button("تغيير البنك ⌄", key=("ejada_change_bank_btn" if _snb_performance_page else "snb_pr_change_bank"), width="content",
-                  on_click=set_page, args=("Home",))
+        if not _snb_neglect_page:
+            st.button("تغيير البنك ⌄", key=("ejada_change_bank_btn" if _snb_performance_page else "snb_pr_change_bank"), width="content",
+                      on_click=set_page, args=("Home",))
 elif _snb_overview_page:
     with st.container(key="snb_ov_header", horizontal=True, vertical_alignment="center"):
         st.markdown(
@@ -2876,11 +2889,6 @@ elif _snb_overview_page:
         current_uploads = st.session_state.get("overview_uploads", {}).get("SNB", {})
         upload_times = st.session_state.get("snb_overview_upload_times", {})
         latest = max((value for key, value in upload_times.items() if current_uploads.get(key)), default=None)
-        date_text = latest.strftime("%Y-%m-%d %H:%M") if latest else "—"
-        st.markdown(
-            f'<span class="snb-ov-update">آخر تحديث للملفات <b dir="ltr">{date_text}</b></span>',
-            unsafe_allow_html=True, width="content",
-        )
         st.button("إدارة موديل النشاط", key="snb_ov_manage", width="content",
                   on_click=set_page, args=("ModelManagement",))
         st.button("تغيير البنك", key="snb_ov_change_bank", width="content",
@@ -2938,8 +2946,8 @@ def _render_ejada_main_navigation():
                     type="primary" if st.session_state.current_page == page else "secondary"
                 )
 
-if _snb_overview_page or _snb_promises_page or _snb_activity_page or _snb_performance_page:
-    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page or _snb_performance_page) else "snb_ov_navigation"):
+if _snb_overview_page or _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neglect_page:
+    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neglect_page) else "snb_ov_navigation"):
         _render_ejada_main_navigation()
 elif st.session_state.current_page != 'Home':
     # A bank is selected on Home; its reports stay grouped behind that choice.
@@ -13113,6 +13121,21 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 .st-key-neglect_mode_controls {{
                     width:100% !important;
                 }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button{{
+                    width:auto !important;min-width:0 !important;
+                    height:30px !important;min-height:30px !important;
+                    padding:0 4px !important;
+                    background:transparent !important;border:0 !important;box-shadow:none !important;
+                    font-size:0 !important;
+                }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button *{{
+                    display:none !important;
+                }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button::after{{
+                    content:"تغيير";
+                    color:var(--accent) !important;-webkit-text-fill-color:var(--accent) !important;
+                    font:800 13px Cairo,sans-serif;
+                }}
                 .st-key-neglect_mode_controls [data-testid="stHorizontalBlock"] {{
                     gap:10px !important;
                     flex-wrap:nowrap !important;
@@ -13151,6 +13174,28 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 .stApp [class*="st-key-neglect_choice_followup_"] button:hover {{
                     background:var(--card) !important;
                     background-color:var(--card) !important;
+                }}
+                html body .stApp [class*="st-key-neglect_choice_regular_"] [data-testid="stButton"] button,
+                html body .stApp [class*="st-key-neglect_choice_followup_"] [data-testid="stButton"] button{{
+                    background:rgba(255,255,255,.08) !important;
+                    background-color:rgba(255,255,255,.08) !important;
+                    border:1px solid rgba(255,255,255,.28) !important;
+                    border-radius:999px !important;
+                    box-shadow:none !important;
+                    min-height:38px !important;height:38px !important;
+                    padding:0 18px !important;
+                }}
+                html body .stApp [class*="st-key-neglect_choice_regular_"] [data-testid="stButton"] button p,
+                html body .stApp [class*="st-key-neglect_choice_followup_"] [data-testid="stButton"] button p{{
+                    color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
+                    font-size:14px !important;font-weight:900 !important;
+                }}
+                /* المحدد يتحدد بإطار أخضر، زي الرندر المعتمد */
+                html body .stApp .st-key-neglect_choice_regular_{selected_bank} [data-testid="stButton"] button{{
+                    border-color:{"#16C34A" if _mode_value == "regular" else "rgba(255,255,255,.28)"} !important;
+                }}
+                html body .stApp .st-key-neglect_choice_followup_{selected_bank} [data-testid="stButton"] button{{
+                    border-color:{"#16C34A" if _mode_value == "followup" else "rgba(255,255,255,.28)"} !important;
                 }}
                 .st-key-neglect_choice_regular_{selected_bank} button p::after,
                 .st-key-neglect_choice_followup_{selected_bank} button p::after {{
@@ -13195,7 +13240,7 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 unsafe_allow_html=True
             )
             upload_col, mode_col, spacer_col, download_col = st.columns(
-                [1.7, 2.05, 4.5, 1.75], gap="small",
+                [4.2, 2.05, 2.0, 1.75], gap="small",
                 vertical_alignment="center"
             )
             if current_files:
@@ -13233,22 +13278,25 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                             on_click=choose_neglect_mode, args=("followup",)
                         )
             with upload_col:
-                with st.container(key="neglect_upload_header"):
-                    with upload_field("رفع ملف المحفظة", f"report_{selected_bank}_{page}"):
-                        widget_key = f"report_uploader_{selected_bank}_{page}_{uploader_version}"
-                        if current_files:
-                            uploaded_chip(
-                                current_files,
-                                f"small_clear_report_{selected_bank}_{page}",
-                                clear_report_page_file, (selected_bank, page)
-                            )
-                        else:
-                            st.file_uploader(
-                                f"رفع ملف {titles[page]}", type=['xlsx', 'csv'],
-                                accept_multiple_files=True, label_visibility='collapsed',
-                                key=widget_key, on_change=save_uploaded_files,
-                                args=('page_files', selected_bank, page, widget_key)
-                            )
+                with st.container(key="snb_glass_promises"):
+                    with st.container(key="snb_pr_titlebar", horizontal=True, vertical_alignment="center"):
+                        with st.container(key="snb_ov_upload_promises_page", horizontal=True,
+                                          vertical_alignment="center", width="content"):
+                            st.markdown("ارفعي المحفظة", width="content")
+                            widget_key = f"report_uploader_{selected_bank}_{page}_{uploader_version}"
+                            if current_files:
+                                uploaded_chip(
+                                    current_files,
+                                    f"small_clear_report_{selected_bank}_{page}",
+                                    clear_report_page_file, (selected_bank, page)
+                                )
+                            else:
+                                st.file_uploader(
+                                    f"رفع ملف {titles[page]}", type=['xlsx', 'csv'],
+                                    accept_multiple_files=True, label_visibility='collapsed',
+                                    key=widget_key, on_change=save_uploaded_files,
+                                    args=('page_files', selected_bank, page, widget_key)
+                                )
         return
 
     with st.container(key=f"report_upload_bar_{selected_bank}_{page}"):
@@ -15638,467 +15686,242 @@ else:
             last_key = _filter["last_key"]
             final_neglect_df = _filter["final_df"]
 
-            with st.container(key=f"neglect_diagnostic_row_{selected_bank}"):
-                data_col, diag_col = st.columns(
-                    [1.8, 1.0], gap="small", vertical_alignment="top"
+            # The existing filter result is the sole source of report numbers.
+            _ng_panel_state_key = f"neglect_panel_open_{selected_bank}"
+            if _ng_panel_state_key not in st.session_state:
+                st.session_state[_ng_panel_state_key] = False
+
+            def _toggle_neglect_panel():
+                st.session_state[_ng_panel_state_key] = not st.session_state[_ng_panel_state_key]
+
+            st.markdown(
+                """                <style>
+                html body .stApp .st-key-neglect_panel_head [data-testid="stButton"] button{
+                    width:100% !important;min-height:54px !important;height:54px !important;
+                    border-radius:16px !important;
+                    justify-content:flex-start !important;text-align:right !important;
+                    padding:12px 18px !important;
+                    background:var(--card) !important;
+                    border:1px solid rgba(255,255,255,.20) !important;
+                    box-shadow:none !important;
+                }
+                html body .stApp .st-key-neglect_panel_head [data-testid="stButton"] button p{
+                    width:100% !important;display:block !important;text-align:right !important;
+                    color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
+                    font-size:17px !important;font-weight:800 !important;
+                }
+                .stApp .st-key-neglect_panel_head button::after{
+                    content:"⌄";margin-inline-start:auto;font-size:23px;line-height:1;
+                    color:#5be39a;
+                }
+                .stApp:has(.st-key-neglect_filter_panel) .st-key-neglect_panel_head button::after{content:"⌃";}
+                .stApp .ng-kpi-grid{
+                    direction:rtl;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+                    gap:10px;margin:12px 0 18px;width:100%;
+                }
+                .stApp .ng-kpi-card{
+                    background:var(--card);border:1px solid var(--border);border-radius:18px;
+                    box-shadow:0 12px 30px rgba(0,0,0,.18);padding:14px 8px;
+                    text-align:center;min-width:0;display:flex;flex-direction:column;gap:7px;
+                    align-items:center;justify-content:center;
+                }
+                .stApp .ng-kpi-card .ng-kpi-title{font:700 12px Cairo,sans-serif;color:var(--text);}
+                .stApp .ng-kpi-card strong{font:900 28px Cairo,sans-serif;color:var(--text);}
+                .stApp .ng-kpi-card small{width:34px;height:3px;border-radius:3px;display:block;}
+                @media(max-width:750px){.stApp .ng-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+                html body .stApp .snb-ng-scrim{
+                    position:fixed !important;inset:0 !important;
+                    width:100vw !important;height:100vh !important;
+                    background:rgba(2,10,20,.60) !important;
+                    -webkit-backdrop-filter:blur(6px) saturate(1.1) !important;
+                    backdrop-filter:blur(6px) saturate(1.1) !important;
+                    z-index:999998 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel{
+                    position:fixed !important;
+                    top:50%;left:50%;transform:translate(-50%,-50%);
+                    width:min(730px,94vw);min-height:520px;max-height:min(565px,88vh);
+                    overflow:visible;display:flex;flex-direction:column;gap:13px;
+                    background:linear-gradient(rgba(14,42,63,.97),rgba(9,27,43,.98)) padding-box,
+                               linear-gradient(140deg,rgba(127,214,224,.65),rgba(91,227,154,.55) 45%,rgba(127,214,224,.25)) border-box !important;
+                    border:1.5px solid transparent !important;
+                    border-radius:24px !important;
+                    box-shadow:0 40px 100px rgba(0,0,0,.6) !important;
+                    padding:20px 22px !important;
+                    z-index:999999 !important;
+                }
+                .stApp .st-key-neglect_panel_close{position:absolute !important;top:-14px !important;left:-14px !important;width:34px !important;z-index:6;}
+                html body .stApp .st-key-neglect_panel_close button{
+                    display:grid !important;place-items:center !important;
+                    width:34px !important;min-width:34px !important;height:34px !important;min-height:34px !important;
+                    border-radius:50% !important;padding:0 !important;
+                    background:rgba(14,42,63,.95) !important;
+                    border:1.5px solid rgba(127,214,224,.5) !important;
+                    color:#fff !important;box-shadow:0 6px 18px rgba(0,0,0,.45) !important;
+                }
+                html body .stApp .st-key-neglect_panel_close button p{font-size:13px !important;font-weight:900 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}
+                html body .stApp .ng-step-line{direction:rtl;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:16px 0 12px;width:100%;}
+                html body .stApp .ng-step-line .neglect-step-number{margin:0 0 0 10px !important;flex:0 0 25px;}
+                html body .stApp .ng-step-line .neglect-step-label{flex:0 0 auto;}
+                html body .stApp .ng-modal-count{
+                    direction:rtl;font-size:12px;font-weight:800;color:#5be39a;
+                    background:rgba(91,227,154,.10);border:1px solid rgba(91,227,154,.35);
+                    border-radius:999px;padding:4px 14px;width:max-content;margin:2px 0 6px;
+                }
+                html body .stApp .st-key-neglect_panel_done [data-testid="stButton"] button{
+                    background:linear-gradient(135deg,#2fb5a6,#5be39a) !important;border:none !important;
+                    color:#0E2A47 !important;border-radius:999px !important;font-weight:900 !important;
+                    width:max-content !important;min-height:34px !important;height:34px !important;
+                    padding:5px 18px !important;margin-top:6px !important;
+                    box-shadow:0 6px 16px rgba(47,181,166,.4) !important;
+                }
+                html body .stApp .st-key-neglect_panel_done [data-testid="stButton"] button p{
+                    color:#0E2A47 !important;-webkit-text-fill-color:#0E2A47 !important;font-weight:900 !important;font-size:12px !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"]{
+                    border:1px solid rgba(255,255,255,.14) !important;
+                    border-radius:12px !important;
+                    background:rgba(255,255,255,.02) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stHorizontalBlock"]{
+                    gap:0 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]{
+                    border-left:1px solid rgba(255,255,255,.10) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]:last-child{
+                    border-left:none !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"]{
+                    gap:0 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stElementContainer"]{
+                    margin:0 !important;width:100% !important;min-width:100% !important;
+                }
+                /* Each state is a table-like cell, separated by hairlines. */
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]{
+                    background:transparent !important;
+                    border:0 !important;border-radius:0 !important;
+                    border-bottom:1px solid rgba(255,255,255,.10) !important;
+                    padding:8px 12px !important;margin:0 !important;
+                    min-height:38px !important;align-items:center !important;
+                    width:100% !important;display:flex !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label{
+                    width:100% !important;display:flex !important;
+                    flex-direction:row-reverse !important;
+                    justify-content:space-between !important;gap:8px !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label p{
+                    color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
+                    font-size:12px !important;font-weight:700 !important;
+                    white-space:normal !important;line-height:1.3 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]:has(input:checked){
+                    background:rgba(91,227,154,.08) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]:hover{
+                    background:rgba(255,255,255,.05) !important;
+                }
+                /* Native checkbox visual: 16px green square with white check. */
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label > div:first-of-type{
+                    background:rgba(255,255,255,.05) !important;
+                    border:1.8px solid rgba(255,255,255,.40) !important;
+                    border-radius:6px !important;
+                    width:16px !important;height:16px !important;min-width:16px !important;
+                    box-sizing:border-box !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"][data-selected="true"] label > div:first-of-type{
+                    background:#0AA32F !important;
+                    border-color:#0AA32F !important;
+                    box-shadow:0 0 0 3px rgba(10,163,47,.15) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label > div:first-of-type svg polyline{
+                    stroke:#FFFFFF !important;stroke-width:1.9 !important;
+                }
+                .stApp .ng-modal-head{display:flex;direction:rtl;align-items:center;gap:12px;}
+                .stApp .ng-modal-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+                    background:linear-gradient(135deg,rgba(47,181,166,.3),rgba(91,227,154,.18));
+                    border:1px solid rgba(91,227,154,.4);font-size:17px;}
+                .stApp .ng-modal-title{font:800 16.5px Cairo,sans-serif;color:#fff;}
+                .stApp .ng-modal-subtitle{font:400 11px Cairo,sans-serif;color:rgba(255,255,255,.45);}
+                .stApp .ng-modal-badge{margin-inline-start:auto;font:800 11px Cairo,sans-serif;
+                    background:rgba(91,227,154,.13);border:1px solid rgba(91,227,154,.4);
+                    color:#5be39a;border-radius:999px;padding:4px 12px;}
+                .stApp .ng-step-line .neglect-step-number{
+                    width:25px;height:25px;border-radius:50%;background:#20A63D;color:#fff;
+                    display:grid;place-items:center;font-weight:900;
+                }
+                .stApp .ng-step-line .neglect-step-label{
+                    border-radius:999px;background:rgba(255,255,255,.1);
+                    color:#fff;padding:6px 12px;font-size:12px;font-weight:900;
+                }
+                </style>""", unsafe_allow_html=True
+            )
+            with st.container(key="neglect_panel_head"):
+                st.button(
+                    "تصنيف الإهمال", key=f"neglect_panel_toggle_{selected_bank}",
+                    use_container_width=True, on_click=_toggle_neglect_panel
                 )
 
-                # Right-hand filter panel: match the supplied approved mockup.
-                with data_col:
+            # Step labels and counts are displayed from calculate_neglect_filters as-is.
+            _ng_cards = list(_filter["steps"])[:4]
+            _ng_colors = ("#5be39a", "#2fb5a6", "#7fd6e0", "#b9f5d8")
+            _ng_kpi_parts = []
+            for _ng_step, _ng_color in zip(_ng_cards, _ng_colors):
+                _ng_kpi_parts.append(
+                    '<div class="ng-kpi-card"><span class="ng-kpi-title">'
+                    + _xml_escape(str(_ng_step["الخطوة"])) + '</span><strong>'
+                    + f'{int(_ng_step["العدد"]):,}' + '</strong><small style="background:'
+                    + _ng_color + '"></small></div>'
+                )
+            _ng_kpi_parts.append(
+                '<div class="ng-kpi-card"><span class="ng-kpi-title">إجمالي حسابات الإهمال</span><strong>'
+                + f'{len(final_neglect_df):,}' + '</strong><small style="background:#5be39a"></small></div>'
+            )
+            st.markdown(
+                '<div class="ng-kpi-grid">' + ''.join(_ng_kpi_parts) + '</div>',
+                unsafe_allow_html=True,
+            )
+
+            if st.session_state[_ng_panel_state_key]:
+                st.markdown('<div class="snb-ng-scrim" aria-hidden="true"></div>',
+                            unsafe_allow_html=True)
+                with st.container(border=False, key="neglect_filter_panel"):
+                    with st.container(key="neglect_panel_close"):
+                        st.button("✕", key=f"neglect_close_{selected_bank}",
+                                  on_click=_toggle_neglect_panel, help="إغلاق")
                     st.markdown(
-                        """
-                        <style>
-                        .stApp .block-container {
-                            padding-left:4px !important;
-                            padding-right:4px !important;
-                            padding-top:0 !important;
-                        }
-                        [class*="st-key-neglect_diagnostic_row_"] {
-                            width:100% !important;
-                            max-width:100% !important;
-                            margin:0 !important;
-                        }
-                        [class*="st-key-neglect_diagnostic_row_"] > [data-testid="stHorizontalBlock"] {
-                            direction:rtl !important;
-                            flex-wrap:nowrap !important;
-                            align-items:stretch !important;
-                            gap:5px !important;
-                        }
-                        [class*="st-key-neglect_diagnostic_row_"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) {
-                            flex:1.8 1 0 !important;
-                            width:64% !important;
-                            min-width:0 !important;
-                        }
-                        [class*="st-key-neglect_diagnostic_row_"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) {
-                            flex:1 1 0 !important;
-                            width:36% !important;
-                            min-width:0 !important;
-                        }
-                        div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-neglect_filter_panel) {
-                            height:430px !important;
-                            min-height:430px !important;
-                            max-height:430px !important;
-                            overflow:hidden !important;
-                            border-radius:12px !important;
-                        }
-                        .st-key-neglect_filter_panel {
-                            height:430px !important;
-                            min-height:430px !important;
-                            max-height:430px !important;
-                            overflow:hidden !important;
-                            box-sizing:border-box !important;
-                            background:var(--card) !important;
-                            border:1px solid #D4DFEA !important;
-                            border-radius:12px !important;
-                            padding:7px 9px !important;
-                            gap:2px !important;
-                        }
-                        .st-key-neglect_filter_panel > [data-testid="stVerticalBlock"] {
-                            gap:3px !important;
-                        }
-                        .st-key-neglect_filter_panel .neglect-filter-title {
-                            position:relative;
-                            direction:rtl;
-                            background:var(--card);
-                            color:var(--text);
-                            border-radius:7px;
-                            padding:3px 13px 3px 28px;
-                            min-height:28px;
-                            box-sizing:border-box;
-                            line-height:21px;
-                            font-size:13px;
-                            font-weight:900;
-                            text-align:right;
-                            margin:0 0 4px;
-                        }
-                        .st-key-neglect_filter_panel .neglect-filter-title:after {
-                            content:"";
-                            position:absolute;
-                            right:10px;top:8px;
-                            width:11px;height:11px;
-                            background:var(--card);
-                            clip-path:polygon(0 0,100% 0,62% 52%,62% 100%,38% 100%,38% 52%);
-                        }
-                        .st-key-neglect_filter_panel .neglect-step-number {
-                            width:25px;height:25px;border-radius:50%;
-                            display:flex;align-items:center;justify-content:center;
-                            background:#20A63D;color:var(--text);font-weight:900;
-                            font-size:14px;margin:auto;
-                        }
-                        .st-key-neglect_filter_panel .neglect-step-label {
-                            direction:rtl;text-align:right;background:#E9F7E9;
-                            color:var(--text);border-radius:7px;padding:6px 8px;
-                            min-height:30px;box-sizing:border-box;
-                            display:flex;align-items:center;
-                            font-size:12px;font-weight:900;white-space:normal;
-                            line-height:1.25;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stHorizontalBlock"] {
-                            gap:6px !important;
-                            align-items:center !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] {
-                            margin:0 !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] > div,
-                        .st-key-neglect_filter_panel [role="radiogroup"] {
-                            display:flex !important;
-                            flex-direction:row !important;
-                            gap:7px !important;
-                            flex-wrap:nowrap !important;
-                            align-items:center !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] label {
-                            border:1px solid #D7E0EA !important;
-                            border-radius:8px !important;
-                            background:var(--card) !important;
-                            padding:4px 9px !important;
-                            margin:0 !important;
-                            min-height:30px !important;
-                            display:flex !important;
-                            align-items:center !important;
-                            flex-direction:row-reverse !important;
-                            gap:6px !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] label:has(input:checked) {
-                            background:var(--card) !important;
-                            border-color:#8BCF9B !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] label p {
-                            color:var(--text) !important;
-                            font-weight:900 !important;
-                            font-size:11px !important;
-                            white-space:nowrap !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] input {
-                            appearance:none !important;
-                            -webkit-appearance:none !important;
-                            width:17px !important;height:17px !important;
-                            min-width:17px !important;
-                            border:1px solid #AEBCCC !important;
-                            border-radius:4px !important;
-                            background:var(--card) !important;
-                            margin:0 0 0 5px !important;
-                            position:relative !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] input:checked {
-                            background:#0AA32F !important;
-                            border-color:#0AA32F !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stRadio"] input:checked:after {
-                            content:"✓";
-                            display:block;
-                            color:var(--text);
-                            font-size:12px;
-                            font-weight:900;
-                            line-height:15px;
-                            text-align:center;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stCheckbox"] {
-                            border:1px solid #DCE4ED !important;
-                            border-radius:7px !important;
-                            padding:7px 10px !important;
-                            margin:3px 0 !important;
-                            background:var(--card) !important;
-                            min-height:36px !important;
-                            box-sizing:border-box !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stCheckbox"]:has(input:checked) {
-                            background:var(--card) !important;
-                            border-color:#8BCF9B !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stCheckbox"] label {
-                            display:flex !important;
-                            flex-direction:row-reverse !important;
-                            align-items:center !important;
-                            justify-content:space-between !important;
-                            gap:5px !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stCheckbox"] label p {
-                            color:var(--text) !important;
-                            font-weight:800 !important;
-                            font-size:13px !important;
-                            line-height:1.25 !important;
-                            white-space:normal !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stCheckbox"] input {
-                            accent-color:#0AA32F !important;
-                            width:18px !important;height:18px !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stTextInput"] {
-                            margin:0 !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stTextInput"] input {
-                            height:30px !important;
-                            min-height:30px !important;
-                            text-align:right !important;
-                            border-radius:7px !important;
-                            font-size:11px !important;
-                            padding:3px 8px !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stButton"] button {
-                            min-height:30px !important;
-                            height:30px !important;
-                            border-radius:7px !important;
-                            padding:3px 7px !important;
-                            font-size:11px !important;
-                            font-weight:900 !important;
-                            white-space:nowrap !important;
-                        }
-                        .st-key-neglect_filter_panel [data-testid="stButton"] button p {
-                            font-size:11px !important;
-                            font-weight:900 !important;
-                        }
-                        .st-key-neglect_filter_panel hr {
-                            margin:3px 0 !important;
-                            border-color:#DCE4ED !important;
-                        }
-                        /* Approved wide popover: keep all options in three neat columns. */
-                        div[data-testid="stPopoverContent"]:has([class*="st-key-neglect_substate_popup_"]),
-                        div[data-testid="stPopoverBody"]:has([class*="st-key-neglect_substate_popup_"]) {
-                            width:min(1010px, calc(100vw - 32px)) !important;
-                            max-width:calc(100vw - 32px) !important;
-                            border-radius:15px !important;
-                            box-shadow:0 10px 30px rgba(12,39,75,.15) !important;
-                        }
-                        [class*="st-key-neglect_substate_popup_"] {
-                            direction:rtl !important;
-                            padding:7px 9px 3px !important;
-                        }
-                        [class*="st-key-neglect_substate_popup_"] [data-testid="stHorizontalBlock"] {
-                            gap:10px !important;
-                        }
-                        [class*="st-key-neglect_substate_popup_"] [data-testid="stTextInput"] input {
-                            text-align:right !important;
-                            border:1px solid #B7C9DD !important;
-                            border-radius:9px !important;
-                            height:40px !important;
-                        }
-                        [class*="st-key-neglect_substate_popup_"] [data-testid="stButton"] button {
-                            height:40px !important;
-                            border-radius:9px !important;
-                            font-weight:800 !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] {
-                            direction:rtl !important;
-                            border-color:#D4DFEA !important;
-                            border-radius:11px !important;
-                            background:var(--card) !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] > div [data-testid="stHorizontalBlock"] {
-                            direction:rtl !important;
-                            align-items:flex-start !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] [data-testid="stCheckbox"] {
-                            padding:8px 10px !important;
-                            border:1px solid #D7E0EA !important;
-                            border-radius:10px !important;
-                            background:var(--card) !important;
-                            min-height:42px !important;
-                            box-sizing:border-box !important;
-                            margin:4px 0 !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] [data-testid="stCheckbox"]:has(input:checked) {
-                            background:var(--card) !important;
-                            border-color:#9ED9AE !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] [data-testid="stCheckbox"] label {
-                            display:flex !important;
-                            flex-direction:row-reverse !important;
-                            justify-content:space-between !important;
-                            gap:8px !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] [data-testid="stCheckbox"] label p {
-                            text-align:right !important;
-                            color:#153A6B !important;
-                            font-weight:800 !important;
-                            font-size:12px !important;
-                            white-space:normal !important;
-                            line-height:1.3 !important;
-                        }
-                        [class*="st-key-neglect_substate_grid_"] [data-testid="stCheckbox"] input {
-                            accent-color:#24A446 !important;
-                        }
-                        @media(max-width:720px) {
-                            div[data-testid="stPopoverContent"]:has([class*="st-key-neglect_substate_popup_"]),
-                            div[data-testid="stPopoverBody"]:has([class*="st-key-neglect_substate_popup_"]) {
-                                width:calc(100vw - 20px) !important;
-                                max-width:calc(100vw - 20px) !important;
-                            }
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] {
-                            width:100% !important;
-                            max-width:100% !important;
-                            height:430px !important;
-                            min-height:430px !important;
-                            margin:0 !important;
-                            box-sizing:border-box !important;
-                        }
-                        div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="st-key-promise_diagnostic_"][class*="_neglect"]) {
-                            height:430px !important;
-                            min-height:430px !important;
-                            max-height:430px !important;
-                            overflow:hidden !important;
-                            border-radius:12px !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] [data-testid="stExpander"] {
-                            width:100% !important;
-                            height:430px !important;
-                            margin:0 !important;
-                            border:1px solid #D4DFEA !important;
-                            border-radius:12px !important;
-                            overflow:hidden !important;
-                            background:var(--card) !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] [data-testid="stExpander"] summary {
-                            min-height:43px !important;
-                            background:var(--card) !important;
-                            border-bottom:1px solid #DCE4ED !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] [data-testid="stExpanderDetails"] {
-                            padding:5px 8px !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] table.ejada-diagnostic-table {
-                            width:100% !important;
-                            max-width:100% !important;
-                            table-layout:fixed !important;
-                            margin:0 !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] table.ejada-diagnostic-table th,
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] table.ejada-diagnostic-table td {
-                            padding:6px 7px !important;
-                            height:32px !important;
-                            line-height:1.15 !important;
-                            font-size:12px !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] table.ejada-diagnostic-table th:last-child,
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] table.ejada-diagnostic-table td:last-child {
-                            width:80px !important;
-                            min-width:80px !important;
-                            max-width:80px !important;
-                            text-align:center !important;
-                        }
-                        [class*="st-key-promise_diagnostic_"][class*="_neglect"] .stMarkdown p {
-                            font-size:10px !important;
-                            line-height:1.2 !important;
-                        }
-                        </style>
-                        """,
-                        unsafe_allow_html=True
+                        '<div class="ng-modal-head" dir="rtl">'
+                        '<span class="ng-modal-icon">📋</span>'
+                        '<div><div class="ng-modal-title">تصنيف الإهمال</div>'
+                        '<div class="ng-modal-subtitle">معايير الإهمال من الملف المحمّل · قراءة فقط</div></div>'
+                        f'<span class="ng-modal-badge">{len(final_neglect_df):,} حساب</span>'
+                        '</div>', unsafe_allow_html=True,
                     )
-                    with st.container(border=True, key="neglect_filter_panel"):
-                        st.markdown(
-                            "<div class='neglect-filter-title'>معايير فترة الإهمال</div>",
-                            unsafe_allow_html=True
-                        )
-
-                        # Three-column, searchable Sub State checklist like the
-                        # approved design. All file values are listed, while only
-                        # the original 13 choices are selected by default.
-                        number_col, label_col, content_col = st.columns(
-                            [0.34, 1.25, 4.4], gap="small",
-                            vertical_alignment="center"
-                        )
-                        with number_col:
-                            st.markdown("<div class='neglect-step-number'>1</div>", unsafe_allow_html=True)
-                        with label_col:
-                            st.markdown("<div class='neglect-step-label'>اختيار حالات (Sub State):</div>", unsafe_allow_html=True)
-                        with content_col:
-                            with st.popover(
-                                f"الحالات المحددة: {len(_filter['selected_states'])} من {len(states)}",
-                                use_container_width=True,
-                                key=f"neglect_substate_selector_{selected_bank}",
-                            ):
-                                with st.container(key=f"neglect_substate_popup_{selected_bank}"):
-                                    st.caption("اختاري الحالات من القائمة أو استخدمي البحث.")
-                                    select_col, clear_col, search_col = st.columns(
-                                        [1, 1, 2.35], gap="small", vertical_alignment="center"
-                                    )
-                                    with select_col:
-                                        st.button(
-                                            "✔ تحديد الكل",
-                                            key=f"neglect_select_all_{selected_bank}_{digest}",
-                                            type="primary", use_container_width=True,
-                                            on_click=_set_neglect_state_checkboxes,
-                                            args=(checkbox_prefix, states, True),
-                                        )
-                                    with clear_col:
-                                        st.button(
-                                            "✕ إلغاء التحديد",
-                                            key=f"neglect_clear_all_{selected_bank}_{digest}",
-                                            use_container_width=True,
-                                            on_click=_set_neglect_state_checkboxes,
-                                            args=(checkbox_prefix, states, False),
-                                        )
-                                    with search_col:
-                                        state_search = st.text_input(
-                                            "بحث الحالات",
-                                            placeholder="ابحثي باسم الحالة...",
-                                            key=f"neglect_state_search_{selected_bank}_fixed",
-                                            label_visibility="collapsed",
-                                        )
-
-                                    visible_states = [
-                                        state for state in states
-                                        if not state_search.strip()
-                                        or state_search.strip().casefold() in state.casefold()
-                                    ]
-                                    with st.container(
-                                        height=310, border=True,
-                                        key=f"neglect_substate_grid_{selected_bank}"
-                                    ):
-                                        if not visible_states:
-                                            st.info("لا توجد حالات مطابقة للبحث.")
-                                        else:
-                                            # Round-robin placement puts the first
-                                            # three choices in the first visual row.
-                                            state_columns = st.columns(3, gap="medium")
-                                            for column_index, state_column in enumerate(state_columns):
-                                                with state_column:
-                                                    for state in visible_states[column_index::3]:
-                                                        st.checkbox(
-                                                            state,
-                                                            key=_neglect_state_checkbox_key(
-                                                                checkbox_prefix, state
-                                                            ),
-                                                        )
-                                    st.caption(
-                                        "كل الحالات الموجودة في ملف Sub State ظاهرة هنا؛ "
-                                        "الحالات غير المحددة يمكن إضافتها للنتيجة بعلامة صح."
-                                    )
-                                    st.divider()
-                                    st.caption("إضافة حالة جديدة من اختيارك (إذا لم تكن في الملف)")
-                                    add_input_col, add_button_col = st.columns(
-                                        [3, 1], gap="small", vertical_alignment="bottom"
-                                    )
-                                    with add_input_col:
-                                        st.text_input(
-                                            "اسم الحالة الجديدة",
-                                            placeholder="اكتبي اسم الحالة كما يظهر في الملف",
-                                            max_chars=120,
-                                            key=f"neglect_new_substate_{selected_bank}",
-                                            label_visibility="collapsed",
-                                        )
-                                    with add_button_col:
-                                        st.button(
-                                            "إضافة +",
-                                            key=f"neglect_add_substate_{selected_bank}",
-                                            use_container_width=True,
-                                            on_click=_add_neglect_custom_state,
-                                            args=(selected_bank, checkbox_prefix),
-                                        )
-                                    st.caption(
-                                        "الحالات المضافة يدويًا متاحة في جلسة الاستخدام الحالية "
-                                        "فقط، ومستقلة لكل بنك."
-                                    )
-
-                # Left-hand diagnostics and final KPI.
-                with diag_col:
-                    render_promise_filter_diagnostics(
-                        selected_bank, "neglect",
-                        extra_steps=_filter["steps"]
+                    st.markdown(
+                        '<div class="ng-step-line"><span class="neglect-step-number">1</span>'
+                        '<span class="neglect-step-label">اختيار حالات (Sub State):</span></div>'
+                        f'<div class="ng-modal-count">الحالات المحددة: {len(_filter["selected_states"])} من {len(states)}</div>',
+                        unsafe_allow_html=True,
                     )
-
+                    with st.container(
+                        height=330, border=False,
+                        key=f"neglect_substate_grid_{selected_bank}"
+                    ):
+                        state_columns = st.columns(3, gap="medium")
+                        for column_index, state_column in enumerate(state_columns):
+                            with state_column:
+                                for state in states[column_index::3]:
+                                    st.checkbox(
+                                        state, key=_neglect_state_checkbox_key(
+                                            checkbox_prefix, state
+                                        ),
+                                    )
+                    with st.container(key="neglect_panel_done"):
+                        st.button("تم", key=f"neglect_done_{selected_bank}",
+                                  on_click=_toggle_neglect_panel)
+            
             if not final_neglect_df.empty:
                 st.session_state["neglect_export_df"] = final_neglect_df.copy()
             else:
