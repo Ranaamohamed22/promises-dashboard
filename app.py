@@ -15727,17 +15727,38 @@ else:
                 html body .stApp .st-key-neglect_panel_done [data-testid="stButton"] button p{
                     color:#0E2A47 !important;-webkit-text-fill-color:#0E2A47 !important;font-weight:900 !important;font-size:12px !important;
                 }
-                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]{
-                    background:rgba(255,255,255,.06) !important;
-                    border:1px solid rgba(255,255,255,.16) !important;
-                    border-radius:10px !important;padding:6px 10px !important;
-                    margin:3px 0 !important;min-height:34px !important;box-sizing:border-box !important;
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"]{
+                    border:1px solid rgba(255,255,255,.14) !important;
+                    border-radius:12px !important;
+                    background:rgba(255,255,255,.02) !important;
                 }
-                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]:has(input:checked){
-                    background:rgba(91,227,154,.12) !important;border-color:rgba(91,227,154,.45) !important;
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stHorizontalBlock"]{
+                    gap:0 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]{
+                    border-left:1px solid rgba(255,255,255,.10) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]:last-child{
+                    border-left:none !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"]{
+                    gap:0 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stElementContainer"]{
+                    margin:0 !important;width:100% !important;min-width:100% !important;
+                }
+                /* Each state is a table-like cell, separated by hairlines. */
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]{
+                    background:transparent !important;
+                    border:0 !important;border-radius:0 !important;
+                    border-bottom:1px solid rgba(255,255,255,.10) !important;
+                    padding:8px 12px !important;margin:0 !important;
+                    min-height:38px !important;align-items:center !important;
+                    width:100% !important;display:flex !important;
                 }
                 html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label{
-                    display:flex !important;flex-direction:row-reverse !important;
+                    width:100% !important;display:flex !important;
+                    flex-direction:row-reverse !important;
                     justify-content:space-between !important;gap:8px !important;
                 }
                 html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label p{
@@ -15745,6 +15766,13 @@ else:
                     font-size:12px !important;font-weight:700 !important;
                     white-space:normal !important;line-height:1.3 !important;
                 }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]:has(input:checked){
+                    background:rgba(91,227,154,.08) !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]:hover{
+                    background:rgba(255,255,255,.05) !important;
+                }
+                /* Native checkbox visual: 16px green square with white check. */
                 html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"] label > div:first-of-type{
                     background:rgba(255,255,255,.05) !important;
                     border:1.8px solid rgba(255,255,255,.40) !important;
