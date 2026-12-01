@@ -31,18 +31,6 @@ _REVIEW_CSS = """
 .ejada-review .row-select{height:30px;min-height:0;padding:2px 8px;font-size:12px;line-height:1.2}
 .ejada-review th{text-align:center}
 .ejada-review th:not(:last-child),.ejada-review td:not(:last-child){border-left:1px solid rgba(127,214,224,.16)}
-@supports (appearance:base-select){
-.ejada-review select,.ejada-review select::picker(select){appearance:base-select}
-.ejada-review select::picker(select){background:#0E2A47;border:1px solid rgba(127,214,224,.35);border-radius:12px;padding:4px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-.ejada-review select option{padding:7px 12px;border-radius:8px;color:#fff;background:transparent;font:700 12px Cairo,Tahoma,sans-serif}
-.ejada-review select option:hover{background:rgba(91,227,154,.16)}
-.ejada-review select option:checked{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0E2A47}
-.ejada-review select option::checkmark{display:none}
-.ejada-review select{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ejada-review .row-select{width:115px}
-.ejada-review .tabs select{width:149px}
-.ejada-review select::picker-icon{color:#fff;font-size:10px}
-}
 .ejada-review select option{background:#0E2A47;color:#fff}
 .ejada-review .row-select option[value="اختاري التقييم"]{display:none}
 .ejada-review .note{min-width:230px;max-width:400px;overflow-wrap:anywhere;white-space:normal;line-height:1.7}
@@ -53,6 +41,7 @@ _REVIEW_CSS = """
 .ejada-review .footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
 .ejada-review .approve{background:linear-gradient(135deg,#2fb5a6,#5be39a);color:#0E2A47;border:0;border-radius:999px;padding:10px 22px;font-weight:800;box-shadow:0 6px 16px rgba(47,181,166,.4)}
 .ejada-review .muted{color:rgba(255,255,255,.65);font-size:11px}
+.ejada-review tr.cur{background:rgba(91,227,154,.09);outline:1.5px solid rgba(91,227,154,.4);outline-offset:-1.5px}
 """
 
 _REVIEW_JS = r"""
@@ -62,11 +51,11 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
   const tabs=["new","slash"];
   const labels={new:"الإفادات الجديدة",slash:"محتاجة تتراجع"};
   const state=parentElement.__ejadaReviewUI||(parentElement.__ejadaReviewUI={
-    tab:"new",sort:"default",edits:{new:{},slash:{}},seq:0,scope:""
+    tab:"new",sort:"default",edits:{new:{},slash:{}},seq:0,scope:"",cursor:null,restoreFocus:null
   });
   if(state.scope!==data.scope){
     state.tab="new";state.sort="default";state.edits={new:{},slash:{}};
-    state.scope=data.scope;
+    state.scope=data.scope;state.cursor=null;state.restoreFocus=null;
   }
   for(const tab of tabs) state.edits[tab]={...(data.drafts?.[tab]||{}),...state.edits[tab]};
   function el(tag,klass,text){
@@ -83,7 +72,7 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
     const tabbar=el("div","tabs");
     tabs.forEach(tab=>{
       const b=el("button",state.tab===tab?"active":"",labels[tab]+" ("+(data.rows?.[tab]||[]).length+")");
-      b.type="button";b.onclick=()=>{state.tab=tab;state.sort="default";render();};
+      b.type="button";b.onclick=()=>{state.tab=tab;state.sort="default";state.cursor=null;render();};
       tabbar.append(b);
     });
     const sort=el("select","");
@@ -112,6 +101,8 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
       const tbody=el("tbody","");
       rows.forEach(row=>{
         const tr=el("tr","");
+        tr.dataset.rowId=String(row.id);
+        let rowSel=null;
         columns.forEach(([field])=>{
           const td=el("td",field==="note"?"note":field==="time"?"time":"");
           if(field==="choice"){
@@ -120,12 +111,25 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
               const option=el("option","",name);option.value=name;sel.append(option);
             }
             sel.value=state.edits[state.tab][row.id]||row.suggested||"اختاري التقييم";
+            sel.dataset.rowId=String(row.id);
+            sel.onfocus=()=>{state.cursor=String(row.id);paint();};
+            sel.addEventListener("keydown",(e)=>{
+              if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
+              e.preventDefault();
+              const all=[...table.querySelectorAll(".row-select")];
+              const i=all.indexOf(sel);
+              const t=all[i+(e.key==="ArrowDown"?1:-1)];
+              if(t){t.focus({preventScroll:true});t.scrollIntoView({block:"nearest"});}
+            });
             sel.onchange=()=>{
+              state.cursor=String(row.id);
               state.edits[state.tab][row.id]=sel.value;
               state.seq+=1;
+              state.restoreFocus=String(row.id);
               setStateValue("change",{scope:data.scope,revision:data.revision,seq:state.seq,
                 tab:state.tab,id:row.id,choice:sel.value});
             };
+            rowSel=sel;
             td.append(sel);
           } else if(field==="score"){
             const score=Number(row.score)||0;
@@ -135,8 +139,16 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
           tr.append(td);
         });
         tbody.append(tr);
+        tr.onclick=(e)=>{if(rowSel&&e.target!==rowSel){rowSel.focus({preventScroll:true});}};
       });
       table.append(tbody);wrap.append(table);root.append(wrap);
+      function paint(){tbody.querySelectorAll("tr").forEach(t2=>t2.classList.toggle("cur",t2.dataset.rowId===state.cursor));}
+      paint();
+      wrap.tabIndex=0;
+      wrap.addEventListener("focusin",(e)=>{
+        if(e.target&&e.target.classList&&e.target.classList.contains("row-select"))return;
+        if(state.cursor==null){const f=wrap.querySelector(".row-select");if(f){state.cursor=f.dataset.rowId;paint();}}
+      });
     }
     if(rows.length){
     const foot=el("div","footer");
@@ -152,6 +164,11 @@ export default function({parentElement,data,setStateValue,setTriggerValue}) {
         seq:state.seq,tab:state.tab,choices});
     };
     foot.append(approve);root.append(foot);
+    }
+    if(state.restoreFocus){
+      const target=[...root.querySelectorAll(".row-select")].find(s2=>s2.dataset.rowId===state.restoreFocus);
+      state.restoreFocus=null;
+      if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"nearest"});}
     }
   }
   render();
