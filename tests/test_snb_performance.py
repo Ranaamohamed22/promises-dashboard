@@ -13,7 +13,9 @@ def to_excel_bytes(frame):
 
 class TestSnbPerformance(unittest.TestCase):
     def setUp(self):
-        today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+        # Day-first text (dd/mm/yyyy), the format the report parser reads. ISO text
+        # such as 2026-12-01 would be read as 12 January on days 1 to 12.
+        today = datetime.now(ZoneInfo("Africa/Cairo")).date().strftime("%d/%m/%Y")
         self.portfolio = pd.DataFrame({
             "Account Number": ["0001", "0002", "0003", "0004", "0005"],
             "حالة المعالجة - التمويل": [
@@ -25,7 +27,7 @@ class TestSnbPerformance(unittest.TestCase):
             "Customer Account Number": ["0002", "0002", "0003", "0004", "0005"],
             "Payment": [50, 70, 80, 200, 0],
             "Date of Creation": [
-                today, today, "2020-01-01", "2020-01-01", "2020-01-01"
+                today, today, "01/01/2020", "01/01/2020", "01/01/2020"
             ],
         })
 
