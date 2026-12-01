@@ -2946,8 +2946,8 @@ def _render_ejada_main_navigation():
                     type="primary" if st.session_state.current_page == page else "secondary"
                 )
 
-if _snb_overview_page or _snb_promises_page or _snb_activity_page or _snb_performance_page:
-    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page or _snb_performance_page) else "snb_ov_navigation"):
+if _snb_overview_page or _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neglect_page:
+    with st.container(key="snb_pr_navigation" if (_snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neglect_page) else "snb_ov_navigation"):
         _render_ejada_main_navigation()
 elif st.session_state.current_page != 'Home':
     # A bank is selected on Home; its reports stay grouped behind that choice.
@@ -13203,7 +13203,7 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 unsafe_allow_html=True
             )
             upload_col, mode_col, spacer_col, download_col = st.columns(
-                [1.7, 2.05, 4.5, 1.75], gap="small",
+                [4.2, 2.05, 2.0, 1.75], gap="small",
                 vertical_alignment="center"
             )
             if current_files:
@@ -13241,22 +13241,25 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                             on_click=choose_neglect_mode, args=("followup",)
                         )
             with upload_col:
-                with st.container(key="neglect_upload_header"):
-                    with upload_field("رفع ملف المحفظة", f"report_{selected_bank}_{page}"):
-                        widget_key = f"report_uploader_{selected_bank}_{page}_{uploader_version}"
-                        if current_files:
-                            uploaded_chip(
-                                current_files,
-                                f"small_clear_report_{selected_bank}_{page}",
-                                clear_report_page_file, (selected_bank, page)
-                            )
-                        else:
-                            st.file_uploader(
-                                f"رفع ملف {titles[page]}", type=['xlsx', 'csv'],
-                                accept_multiple_files=True, label_visibility='collapsed',
-                                key=widget_key, on_change=save_uploaded_files,
-                                args=('page_files', selected_bank, page, widget_key)
-                            )
+                with st.container(key="snb_glass_promises"):
+                    with st.container(key="snb_pr_titlebar", horizontal=True, vertical_alignment="center"):
+                        with st.container(key="snb_ov_upload_promises_page", horizontal=True,
+                                          vertical_alignment="center", width="content"):
+                            st.markdown("ارفعي المحفظة", width="content")
+                            widget_key = f"report_uploader_{selected_bank}_{page}_{uploader_version}"
+                            if current_files:
+                                uploaded_chip(
+                                    current_files,
+                                    f"small_clear_report_{selected_bank}_{page}",
+                                    clear_report_page_file, (selected_bank, page)
+                                )
+                            else:
+                                st.file_uploader(
+                                    f"رفع ملف {titles[page]}", type=['xlsx', 'csv'],
+                                    accept_multiple_files=True, label_visibility='collapsed',
+                                    key=widget_key, on_change=save_uploaded_files,
+                                    args=('page_files', selected_bank, page, widget_key)
+                                )
         return
 
     with st.container(key=f"report_upload_bar_{selected_bank}_{page}"):
@@ -15656,12 +15659,19 @@ else:
 
             st.markdown(
                 """                <style>
-                .stApp .st-key-neglect_panel_head button{
+                html body .stApp .st-key-neglect_panel_head [data-testid="stButton"] button{
                     width:100% !important;min-height:54px !important;height:54px !important;
-                    border-radius:16px !important;text-align:right !important;justify-content:flex-start !important;
-                    padding:0 22px !important;background:var(--card) !important;
-                    border:1px solid var(--border) !important;color:var(--text) !important;
-                    font:800 15px Cairo,sans-serif !important;
+                    border-radius:16px !important;
+                    justify-content:flex-start !important;text-align:right !important;
+                    padding:12px 18px !important;
+                    background:var(--card) !important;
+                    border:1px solid rgba(255,255,255,.20) !important;
+                    box-shadow:none !important;
+                }
+                html body .stApp .st-key-neglect_panel_head [data-testid="stButton"] button p{
+                    width:100% !important;display:block !important;text-align:right !important;
+                    color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
+                    font-size:17px !important;font-weight:800 !important;
                 }
                 .stApp .st-key-neglect_panel_head button::after{
                     content:"⌄";margin-inline-start:auto;font-size:23px;line-height:1;
@@ -15682,22 +15692,26 @@ else:
                 .stApp .ng-kpi-card strong{font:900 28px Cairo,sans-serif;color:var(--text);}
                 .stApp .ng-kpi-card small{width:34px;height:3px;border-radius:3px;display:block;}
                 @media(max-width:750px){.stApp .ng-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-                .stApp .snb-ng-scrim{position:fixed;inset:0;z-index:999998;
-                    background:rgba(2,10,20,.60);
-                    -webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1);}
-                .stApp .st-key-neglect_filter_panel{
+                html body .stApp .snb-ng-scrim{
+                    position:fixed !important;inset:0 !important;
+                    width:100vw !important;height:100vh !important;
+                    background:rgba(2,10,20,.60) !important;
+                    -webkit-backdrop-filter:blur(6px) saturate(1.1) !important;
+                    backdrop-filter:blur(6px) saturate(1.1) !important;
+                    z-index:999998 !important;
+                }
+                html body .stApp .st-key-neglect_filter_panel{
                     position:fixed !important;
                     top:50%;left:50%;transform:translate(-50%,-50%);
                     width:min(730px,94vw);min-height:520px;max-height:min(565px,88vh);
-                    overflow:visible;
-                    display:flex;flex-direction:column;gap:13px;
+                    overflow:visible;display:flex;flex-direction:column;gap:13px;
                     background:linear-gradient(rgba(14,42,63,.97),rgba(9,27,43,.98)) padding-box,
                                linear-gradient(140deg,rgba(127,214,224,.65),rgba(91,227,154,.55) 45%,rgba(127,214,224,.25)) border-box !important;
                     border:1.5px solid transparent !important;
                     border-radius:24px !important;
                     box-shadow:0 40px 100px rgba(0,0,0,.6) !important;
                     padding:20px 22px !important;
-                    z-index:999999;
+                    z-index:999999 !important;
                 }
                 .stApp .st-key-neglect_panel_close{position:absolute !important;top:-14px !important;left:-14px !important;width:34px !important;z-index:6;}
                 html body .stApp .st-key-neglect_panel_close button{
@@ -15814,7 +15828,7 @@ else:
                 )
 
             # Step labels and counts are displayed from calculate_neglect_filters as-is.
-            _ng_cards = list(_filter["steps"])[1:5]
+            _ng_cards = list(_filter["steps"])[:4]
             _ng_colors = ("#5be39a", "#2fb5a6", "#7fd6e0", "#b9f5d8")
             _ng_kpi_parts = []
             for _ng_step, _ng_color in zip(_ng_cards, _ng_colors):
