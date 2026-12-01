@@ -13121,6 +13121,21 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 .st-key-neglect_mode_controls {{
                     width:100% !important;
                 }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button{{
+                    width:auto !important;min-width:0 !important;
+                    height:30px !important;min-height:30px !important;
+                    padding:0 4px !important;
+                    background:transparent !important;border:0 !important;box-shadow:none !important;
+                    font-size:0 !important;
+                }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button *{{
+                    display:none !important;
+                }}
+                html body .stApp .st-key-report_upload_bar_SNB_Neglect div[class*="st-key-uploaded_chip_"] [data-testid="stButton"] button::after{{
+                    content:"تغيير";
+                    color:var(--accent) !important;-webkit-text-fill-color:var(--accent) !important;
+                    font:800 13px Cairo,sans-serif;
+                }}
                 .st-key-neglect_mode_controls [data-testid="stHorizontalBlock"] {{
                     gap:10px !important;
                     flex-wrap:nowrap !important;
@@ -13159,6 +13174,28 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 .stApp [class*="st-key-neglect_choice_followup_"] button:hover {{
                     background:var(--card) !important;
                     background-color:var(--card) !important;
+                }}
+                html body .stApp [class*="st-key-neglect_choice_regular_"] [data-testid="stButton"] button,
+                html body .stApp [class*="st-key-neglect_choice_followup_"] [data-testid="stButton"] button{{
+                    background:rgba(255,255,255,.08) !important;
+                    background-color:rgba(255,255,255,.08) !important;
+                    border:1px solid rgba(255,255,255,.28) !important;
+                    border-radius:999px !important;
+                    box-shadow:none !important;
+                    min-height:38px !important;height:38px !important;
+                    padding:0 18px !important;
+                }}
+                html body .stApp [class*="st-key-neglect_choice_regular_"] [data-testid="stButton"] button p,
+                html body .stApp [class*="st-key-neglect_choice_followup_"] [data-testid="stButton"] button p{{
+                    color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
+                    font-size:14px !important;font-weight:900 !important;
+                }}
+                /* المحدد يتحدد بإطار أخضر، زي الرندر المعتمد */
+                html body .stApp .st-key-neglect_choice_regular_{selected_bank} [data-testid="stButton"] button{{
+                    border-color:{"#16C34A" if _mode_value == "regular" else "rgba(255,255,255,.28)"} !important;
+                }}
+                html body .stApp .st-key-neglect_choice_followup_{selected_bank} [data-testid="stButton"] button{{
+                    border-color:{"#16C34A" if _mode_value == "followup" else "rgba(255,255,255,.28)"} !important;
                 }}
                 .st-key-neglect_choice_regular_{selected_bank} button p::after,
                 .st-key-neglect_choice_followup_{selected_bank} button p::after {{
