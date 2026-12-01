@@ -8589,11 +8589,12 @@ def _snb_activity_review_table_rows(selected, ordinary_notes, notes_col,
     flagged = selected.loc[
         marked & ~selected.index.map(str).isin(row_decisions)
     ]
-    model_keys = list(model_mapping)
-    note_matches = {
-        key: _snb_model_similarity(key, model_keys)
-        for key in flagged[notes_col].map(_snb_normalize_note).unique()
-    }
+    # Same similarity function as before, now cached like the new-notes matches
+    # above, so it is not recomputed on every rerun (such as the card click).
+    note_matches = _cached_model_similarities(
+        tuple(selected.loc[marked, notes_col].map(_snb_normalize_note).unique()),
+        tuple(model_mapping.keys()),
+    )
     slash_rows = []
     for pos, (original_index, row) in enumerate(flagged.iterrows()):
         note = row[notes_col]
