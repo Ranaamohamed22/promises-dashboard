@@ -1874,7 +1874,7 @@ st.markdown(f"""
     .snb-ov-title {{font-size:24px !important;font-weight:800 !important;text-align:right !important;}}
     .snb-ov-card h3 {{font-size:16px !important;margin-bottom:7px !important;}}
     .snb-ov-card {{
-        color:var(--text);background:var(--card);border:1px solid rgba(255,255,255,.18);
+        color:var(--text);background:var(--card);border:1px solid var(--border);
         border-radius:20px;backdrop-filter:var(--blur);padding:16px 18px;
         box-sizing:border-box;margin:0;box-shadow:0 7px 18px #041b3340;
     }}
@@ -1943,8 +1943,8 @@ st.markdown(f"""
         width:42px !important;min-width:42px !important;
         height:42px !important;min-height:42px !important;
         padding:0 !important;border-radius:13px !important;
-        background:rgba(255,255,255,.10) !important;
-        border:1px solid rgba(255,255,255,.28) !important;
+        background:color-mix(in srgb, var(--text) 10%, transparent) !important;
+        border:1px solid color-mix(in srgb, var(--text) 28%, transparent) !important;
         color:var(--text) !important;
     }}
     html body .stApp :is(.st-key-snb_report_bank_switch,.st-key-snb_ov_bank_switch,.st-key-bank_report_bank_switch) button p {{
@@ -9338,17 +9338,17 @@ def _snb_activity_glass_kpis(covered, successful, unsuccessful, unresolved, peri
         '.snb-act-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}'
         '.snb-act-kpi{height:160px;min-height:160px;display:flex;flex-direction:column;align-items:center;'
         'justify-content:flex-start;gap:4px;padding:14px 8px;text-decoration:none!important;border:1px solid '
-        'rgba(255,255,255,.2);border-radius:18px;background:rgba(255,255,255,.08);'
+        'var(--border);border-radius:18px;background:var(--card);'
         'color:var(--text)!important;'
         'transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}'
         '.snb-act-kpi-grid .snb-act-kpi:hover,.snb-act-kpi-grid .snb-pr-details:hover>summary>.snb-act-kpi,.snb-act-kpi-grid .snb-act-kpi:active,.snb-act-kpi-grid .snb-act-kpi:focus-visible{position:relative;z-index:5;transform:translateY(-7px) scale(1.02)!important;'
-        'background:rgba(255,255,255,.08)!important;border-color:rgb(91,227,154)!important;box-shadow:0 0 0 2px rgba(91,227,154,.55),0 0 24px rgba(91,227,154,.5),0 16px 26px rgba(4,27,51,.5)!important}'
+        'background:var(--card)!important;border-color:rgb(91,227,154)!important;box-shadow:0 0 0 2px rgba(91,227,154,.55),0 0 24px rgba(91,227,154,.5),0 16px 26px rgba(4,27,51,.5)!important}'
         '.snb-act-kpi>span:first-child{font-size:16px;font-weight:400;color:var(--text);line-height:1.6;text-align:center}'
         '.snb-act-kpi strong{font-size:44px;font-weight:800;color:var(--text);line-height:1.2}'
         '.snb-act-kpi i{display:block;flex:none;width:28px;height:3px;border-radius:3px;background:#5be39a}.snb-act-kpi strong,.snb-act-kpi>span{flex:none}'
         '.snb-act-kpi-grid>*:nth-child(2) .snb-act-kpi i,.snb-act-kpi-grid>*:nth-child(2).snb-act-kpi i{background:#7fd6e0}'
         '.snb-act-kpi-grid>*:nth-child(3) .snb-act-kpi i{background:#b9f2d8}'
-        '.snb-act-kpi-grid>*:nth-child(4) i,.snb-act-kpi-grid>*:nth-child(4) .snb-act-kpi i{background:#ffffff}'
+        '.snb-act-kpi-grid>*:nth-child(4) i,.snb-act-kpi-grid>*:nth-child(4) .snb-act-kpi i{background:var(--text)}'
         '@media(max-width:650px){.snb-act-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
         '</style><section class="snb-act-kpi-panel"><div class="snb-act-kpi-grid">'+''.join(blocks)+'</div></section>'
     )
@@ -9679,8 +9679,8 @@ def _snb_activity_visual_dashboard_impl(result, collector_col, notes_col, kind, 
     st.markdown("""
 <style>
 .st-key-snb_visual_board [class*="st-key-snb_activity_card_"]{
- background:rgba(255,255,255,.08)!important;
- border:1px solid rgba(255,255,255,.2)!important;
+ background:var(--card)!important;
+ border:1px solid var(--border)!important;
  border-radius:18px!important;
  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
  box-shadow:none!important;font-family:Cairo,sans-serif;
@@ -9742,7 +9742,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .snb-fc-foot{text-align:center;font:10px Cairo,sans-serif;color:rgba(255,255,255,.6);margin-top:6px}
 .snb-fc-sub{text-align:center;font:10px Cairo,sans-serif;color:#b9f2d8;margin-bottom:6px}
 .snb-fc-fails{display:grid;grid-template-columns:1fr 1fr;gap:2px;direction:rtl}
-.snb-fc-fail{height:52px;box-sizing:border-box;padding:5px 10px;min-width:0;overflow:hidden;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.snb-fc-fail{height:52px;box-sizing:border-box;padding:5px 10px;min-width:0;overflow:hidden;border-radius:12px;background:color-mix(in srgb, var(--text) 7%, transparent);border:1px solid color-mix(in srgb, var(--text) 18%, transparent)}
 .snb-fc-fail-head,.snb-fc-fail-base{display:flex;justify-content:space-between;align-items:center;direction:rtl}
 .snb-fc-fail-head{line-height:1.2;height:16px}
 .snb-fc-fail-head span{font:700 13px Cairo,sans-serif;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:87%}
@@ -9759,7 +9759,7 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .snb-fc-first>input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
 .snb-fc-first-body{display:flex;gap:12px;direction:rtl;width:100%}
 .snb-fc-hour-tabs{width:100px;flex:0 0 100px;max-height:184px;overflow-y:auto;mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
-.snb-fc-hour-tabs label{display:block;text-align:center;padding:8px 0;margin-bottom:6px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);cursor:pointer}
+.snb-fc-hour-tabs label{display:block;text-align:center;padding:8px 0;margin-bottom:6px;border-radius:14px;border:1px solid color-mix(in srgb, var(--text) 20%, transparent);background:color-mix(in srgb, var(--text) 6%, transparent);cursor:pointer}
 .snb-fc-hour-tabs strong{display:block;font:800 18px Cairo,sans-serif;line-height:1.1}
 .snb-fc-hour-tabs small{display:block;color:#b9f2d8;font:10.5px Cairo,sans-serif}
 .snb-fc-hour-panels{flex:1;min-width:0;height:184px;overflow-y:auto;mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
@@ -9858,8 +9858,8 @@ body:has(.st-key-snb_visual_board) [data-baseweb="popover"] [data-baseweb="menu"
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow>span{
   font:400 11px Cairo,sans-serif;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hbar{
-  box-sizing:border-box;height:22px;max-height:22px;border:1px solid rgba(255,255,255,.35);
-  border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+  box-sizing:border-box;height:22px;max-height:22px;border:1px solid color-mix(in srgb, var(--text) 35%, transparent);
+  border-radius:8px;background:color-mix(in srgb, var(--text) 7%, transparent);overflow:hidden}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hbar i{
   display:block;height:100%;background:linear-gradient(90deg,#7fd6e0,#2fb5a6);border-radius:7px}
 .st-key-snb_visual_board .snb-live-gaps .snb-v-hrow b{
@@ -13261,9 +13261,9 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 }}
                 html body .stApp [class*="st-key-neglect_choice_regular_"] [data-testid="stButton"] button,
                 html body .stApp [class*="st-key-neglect_choice_followup_"] [data-testid="stButton"] button{{
-                    background:rgba(255,255,255,.08) !important;
-                    background-color:rgba(255,255,255,.08) !important;
-                    border:1px solid rgba(255,255,255,.28) !important;
+                    background:color-mix(in srgb, var(--text) 8%, transparent) !important;
+                    background-color:color-mix(in srgb, var(--text) 8%, transparent) !important;
+                    border:1px solid color-mix(in srgb, var(--text) 28%, transparent) !important;
                     border-radius:999px !important;
                     box-shadow:none !important;
                     min-height:38px !important;height:38px !important;
@@ -13276,17 +13276,17 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 }}
                 /* المحدد يتحدد بإطار أخضر، زي الرندر المعتمد */
                 html body .stApp .st-key-neglect_choice_regular_{selected_bank} [data-testid="stButton"] button{{
-                    border-color:{"#16C34A" if _mode_value == "regular" else "rgba(255,255,255,.28)"} !important;
+                    border-color:{"#16C34A" if _mode_value == "regular" else "color-mix(in srgb, var(--text) 28%, transparent)"} !important;
                 }}
                 html body .stApp .st-key-neglect_choice_followup_{selected_bank} [data-testid="stButton"] button{{
-                    border-color:{"#16C34A" if _mode_value == "followup" else "rgba(255,255,255,.28)"} !important;
+                    border-color:{"#16C34A" if _mode_value == "followup" else "color-mix(in srgb, var(--text) 28%, transparent)"} !important;
                 }}
                 .st-key-neglect_choice_regular_{selected_bank} button p::after,
                 .st-key-neglect_choice_followup_{selected_bank} button p::after {{
                     content:"";
                     display:inline-block;
                     width:17px;height:17px;
-                    border:2px solid #FFFFFF;
+                    border:2px solid var(--text);
                     border-radius:50%;
                     vertical-align:-4px;
                     margin-right:9px;
@@ -15843,7 +15843,7 @@ else:
                     justify-content:flex-start !important;text-align:right !important;
                     padding:12px 18px !important;
                     background:var(--card) !important;
-                    border:1px solid rgba(255,255,255,.20) !important;
+                    border:1px solid color-mix(in srgb, var(--text) 20%, transparent) !important;
                     box-shadow:none !important;
                 }
                 html body .stApp .st-key-neglect_panel_head [data-testid="stButton"] button p{
@@ -15920,7 +15920,7 @@ else:
                     color:#0E2A47 !important;-webkit-text-fill-color:#0E2A47 !important;font-weight:900 !important;font-size:12px !important;
                 }
                 html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"]{
-                    border:1px solid rgba(255,255,255,.14) !important;
+                    border:1px solid color-mix(in srgb, var(--text) 14%, transparent) !important;
                     border-radius:12px !important;
                     background:rgba(255,255,255,.02) !important;
                 }
@@ -15928,7 +15928,7 @@ else:
                     gap:0 !important;
                 }
                 html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]{
-                    border-left:1px solid rgba(255,255,255,.10) !important;
+                    border-left:1px solid color-mix(in srgb, var(--text) 10%, transparent) !important;
                 }
                 html body .stApp .st-key-neglect_filter_panel [class*="st-key-neglect_substate_grid_"] [data-testid="stColumn"]:last-child{
                     border-left:none !important;
@@ -15943,7 +15943,7 @@ else:
                 html body .stApp .st-key-neglect_filter_panel [data-testid="stCheckbox"]{
                     background:transparent !important;
                     border:0 !important;border-radius:0 !important;
-                    border-bottom:1px solid rgba(255,255,255,.10) !important;
+                    border-bottom:1px solid color-mix(in srgb, var(--text) 10%, transparent) !important;
                     padding:8px 12px !important;margin:0 !important;
                     min-height:38px !important;align-items:center !important;
                     width:100% !important;display:flex !important;
