@@ -48,8 +48,35 @@ class TestSnbComprehensive(unittest.TestCase):
         self.assertEqual(first_counts, second_counts)
         self.assertEqual(sheet["J5"].value, "Writeoff")
 
-    def test_missing_historical_buckets_is_rejected(self):
+    def test_new_month_bucket_01_is_latest_and_legacy_fields_are_ignored(self):
+        headers = ["Account Number", "DPD_BUCKET", "BUCKET 28", "Bucket_1",
+                   "Bucket_6", "BUCKET 29", "BUCKET 01"]
+        rows = [
+            ["A", "05 - 90", "05 - 90", 0, 0, "04 - 60", "03 - 30"],
+            ["B", "04 - 60", "04 - 60", 0, 0, "03 - 30", "04 - 60"],
+            ["C", "04 - 60", "04 - 60", 0, 0, "04 - 60", "05 - 90"],
+        ]
+        output, count, bucket_names, totals = build_comprehensive_report(
+            make_workbook(headers, rows)
+        )
+        self.assertEqual(count, 3)
+        self.assertEqual(bucket_names, ("DPD_BUCKET", "BUCKET 01"))
+        self.assertEqual(totals, {"معالج": 2, "غير معالج": 1, "direct": 1, "middle": 1})
+        sheet = load_workbook(BytesIO(output)).active
+        self.assertEqual(sheet["H2"].value, "=LEFT(G2,2)")
+        self.assertEqual(sheet["L2"].value, "=VALUE(H2)-VALUE(LEFT(B2,2))")
+        self.assertEqual(sheet["M4"].value, "غير معالج")
+
+    def test_bucket_01_can_be_the_only_daily_snapshot(self):
         source = make_workbook(["Account", "DPD_BUCKET", "BUCKET_01"],
+                               [["A", "04 - 60", "03 - 30"]])
+        _, count, bucket_names, totals = build_comprehensive_report(source)
+        self.assertEqual(count, 1)
+        self.assertEqual(bucket_names, ("DPD_BUCKET", "BUCKET_01"))
+        self.assertEqual(totals["direct"], 1)
+
+    def test_missing_historical_buckets_is_rejected(self):
+        source = make_workbook(["Account", "DPD_BUCKET", "Bucket_1"],
                                [["A", "03 - 20", "02 - 10"]])
         with self.assertRaisesRegex(ValueError, "BUCKET"):
             build_comprehensive_report(source)
