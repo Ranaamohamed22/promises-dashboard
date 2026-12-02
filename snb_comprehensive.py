@@ -32,18 +32,21 @@ def _find_bucket_columns(sheet):
     )
     if first is None:
         raise ValueError("لازم الملف يحتوي على أول عمود DPD_BUCKET.")
-    # Numbered history columns may be written as BUCKET 07 or BUCKET_18.
-    # Columns Bucket_1 ... Bucket_6 belong to a different set of fields,
-    # so only period numbers >= 7 participate in chronological comparisons.
-    historical = [
-        (index + 1, int(re.search(r"\d+$", title).group()))
-        for index, title in enumerate(headers)
-        if re.fullmatch(r"BUCKET[ _]+\d+", title, re.I)
-        and int(re.search(r"\d+$", title).group()) >= 7
-    ]
+    # The export appends the new month's BUCKET 01 after the previous month.
+    # Bucket_1 ... Bucket_6 are separate fields and stay out of the history.
+    historical = []
+    for column, title in enumerate(headers, 1):
+        match = re.fullmatch(r"BUCKET[ _]+(\d+)", title, re.I)
+        if match is None:
+            continue
+        day = int(match[1])
+        if day >= 7 or match[1] == "01":
+            historical.append((column, day))
+
     if not historical:
         raise ValueError("لازم الملف يحتوي على أعمدة BUCKET التاريخية.")
-    ordered = [col for col, _ in sorted(historical, key=lambda item: (item[1], item[0]))]
+    historical.sort(key=lambda item: (item[1] == 1, item[1], item[0]))
+    ordered = [column for column, _ in historical]
     return first, ordered[-1], [first] + ordered
 
 
