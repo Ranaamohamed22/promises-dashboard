@@ -2835,6 +2835,63 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+st.markdown("""<style>
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch{gap:6px !important;padding:4px !important}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{width:40px !important;min-width:40px !important;height:40px !important;min-height:40px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:var(--card) !important;border:1px solid var(--border) !important;box-shadow:none !important;transition:background .25s,border-color .25s,box-shadow .25s,transform .2s}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind] > div{display:none !important}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]::before{grid-area:1/1 !important;justify-self:center !important;align-self:center !important;width:20px !important;height:20px !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:var(--text) !important;-webkit-mask:var(--ejada-ic) center/20px no-repeat;mask:var(--ejada-ic) center/20px no-repeat;opacity:.9}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]{background:var(--accent) !important;border-color:var(--accent) !important;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 55%,transparent) !important}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]::before{background:var(--accent-text) !important;opacity:1}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="secondary"]:hover{transform:scale(1.06);border-color:var(--accent) !important}
+html body .stApp .st-key-ejada_theme_navy button[kind]::before{-webkit-mask-position:50% calc(50% + .8px) !important;mask-position:50% calc(50% + .8px) !important}
+html body .stApp .st-key-ejada_theme_dark button[kind]::before{-webkit-mask-position:50% calc(50% + .3px) !important;mask-position:50% calc(50% + .3px) !important}
+html body .stApp .st-key-ejada_theme_ocean button[kind]::before{-webkit-mask-position:50% calc(50% + .9px) !important;mask-position:50% calc(50% + .9px) !important}
+#wm-ul{height:7px !important;border-radius:4px !important;transform-origin:100% 50%;
+  animation:wmDrawB 4.6s cubic-bezier(.2,.85,.25,1) infinite}
+@keyframes wmDrawB{
+  0%{transform:scaleX(0);box-shadow:0 0 0 rgba(91,227,154,0)}
+  4%{box-shadow:0 0 12px rgba(91,227,154,.75)}
+  22%{transform:scaleX(1);box-shadow:0 0 12px rgba(91,227,154,.75)}
+  26%{transform:scaleX(1.03);box-shadow:0 0 26px rgba(127,214,224,1),0 0 46px rgba(91,227,154,.7)}
+  33%{transform:scaleX(1);box-shadow:0 0 12px rgba(91,227,154,.7)}
+  82%{transform:scaleX(1);box-shadow:0 0 9px rgba(91,227,154,.5)}
+  94%,100%{transform:scaleX(0);box-shadow:0 0 0 rgba(91,227,154,0)}
+}
+#wm-ejada-en{position:relative;animation:wmTightB 4.6s cubic-bezier(.2,.75,.25,1) infinite}
+@keyframes wmTightB{
+  0%{letter-spacing:9px;margin-right:-9px}
+  4%{letter-spacing:9px;margin-right:-9px}
+  26%{letter-spacing:3px;margin-right:-3px}
+  92%{letter-spacing:3px;margin-right:-3px}
+  100%{letter-spacing:9px;margin-right:-9px}
+}
+#wm-ejada-en .wm-gw{position:absolute;inset:0;pointer-events:none;
+  filter:drop-shadow(0 0 5px rgba(190,255,225,.95)) drop-shadow(0 0 14px rgba(120,240,180,.6));}
+#wm-ejada-en .wm-g{display:block;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;
+  animation:wmShineB 4.6s linear infinite}
+@keyframes wmShineB{
+  0%,3%{clip-path:inset(0 0 0 100%)}
+  6%{clip-path:inset(0 0 0 70%)}
+  22%{clip-path:inset(0 70% 0 0)}
+  22.01%,100%{clip-path:inset(0 0 0 100%)}
+}
+@media (prefers-reduced-motion:reduce){#wm-ul,#wm-ejada-en,#wm-ejada-en .wm-g{animation:none !important}}
+html body .stApp .ejada-report-card > .ejada-report-icon.is-loaded{background:#0A7A3F !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:2px solid #ffffff !important;box-shadow:0 0 0 6px color-mix(in srgb,#ffffff 14%,transparent) !important}
+html body .stApp .st-key-ejada_home_bank_picker{position:relative}
+html body .stApp .st-key-ejada_home_bank_picker [data-testid="stElementContainer"]:has(.ejada-home-period){height:0 !important;overflow:visible !important;margin:0 !important;padding:0 !important}
+html body .stApp .ejada-home-period{position:absolute;right:calc(50% + 226px);top:26px;transform:translateY(-50%);font-family:Cairo,sans-serif;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);opacity:.95;white-space:nowrap;line-height:1}
+</style>""", unsafe_allow_html=True)
+
+if theme == "light":
+    st.markdown("""<style>
+html body .stApp .ejada-report-card > .ejada-report-icon{background:#ffffff !important;color:#0A7A3F !important;-webkit-text-fill-color:#0A7A3F !important;border:1.5px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
+html body .stApp .ejada-report-card > .ejada-report-icon.is-loaded{background:#0A7A3F !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:2px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
+html body .stApp .ejada-orb .ejada-orb-sections{color:#0E2A47 !important}
+html body .stApp #wm-ejada-en .wm-g{color:#7FA3C9 !important;-webkit-text-fill-color:#7FA3C9 !important}
+html body .stApp #wm-ejada-en .wm-gw{filter:drop-shadow(0 0 5px rgba(127,163,201,.85)) drop-shadow(0 0 14px rgba(90,130,170,.55)) !important}
+html body .stApp #wm-ul{background:linear-gradient(90deg,#0A7A3F,#2fb5a6) !important}
+</style>""", unsafe_allow_html=True)
+
 # ==========================================
 # 0. الصف العلوي: Overview وبجواره زر القمر
 # ==========================================
@@ -2852,11 +2909,11 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neg
     with st.container(key="snb_pr_header", horizontal=True, vertical_alignment="center"):
         badge = """<div dir="ltr" style="position:relative;padding:4px 6px;line-height:1">
     <div style="font-family:'Cairo',sans-serif;font-size:40px;font-weight:800;letter-spacing:2px;background:linear-gradient(180deg,var(--snb-start),var(--snb-end));-webkit-background-clip:text;background-clip:text;color:transparent">SNB</div>
-    <div style="height:4px;border-radius:2px;background:linear-gradient(90deg,#5be39a,#7fd6e0);margin-top:4px"></div>
+    <div id="wm-ul" style="height:4px;border-radius:2px;background:linear-gradient(90deg,#5be39a,#7fd6e0);margin-top:4px"></div>
   </div>"""
         logo = """<div style="text-align:center;width:112px">
     <div style="font-family:'Cairo',sans-serif;font-size:46px;font-weight:800;line-height:1.05;color:var(--text);padding-bottom:12px;margin-top:-6px">إجادة</div>
-    <div dir="ltr" style="font-family:'Cairo',sans-serif;font-size:14px;letter-spacing:9px;font-weight:600;color:var(--text);line-height:1;margin-right:-9px;margin-top:-4px">EJADA</div>
+    <div id="wm-ejada-en" dir="ltr" style="font-family:'Cairo',sans-serif;font-size:14px;letter-spacing:9px;font-weight:600;color:var(--text);line-height:1;margin-right:-9px;margin-top:-4px">EJADA<span class="wm-gw"><span class="wm-g">EJADA</span></span></div>
   </div>"""
         st.button("⇄", key="snb_report_bank_switch", width="content",
                   help="تغيير البنك", on_click=set_page, args=("Home",))
@@ -15127,6 +15184,7 @@ html body .stApp [data-testid="stLayoutWrapper"]:has(> [class*="st-key-home_repo
 html body .stApp [class*="st-key-home_report_card_"]{min-height:84px !important;margin:0 !important;border-radius:22px !important}
 }
 @media (prefers-reduced-motion:reduce){.ejada-orbit *,.ejada-stars,[class*="st-key-home_report_card_"]{animation:none !important}}
+.ejada-orb .ejada-orb-sections{display:block;font:700 1.62cqw Cairo,sans-serif;letter-spacing:.03em;opacity:.96;margin-top:4px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 </style>"""
 
 
@@ -15168,7 +15226,7 @@ def _ejada_orbit_markup(bank_code, pages):
         f'<svg class="ejada-orbit-lines" viewBox="0 0 1180 {total_h}" preserveAspectRatio="none">{paths}{dots}</svg>'
         f'<div class="ejada-orb-wrap"><div class="ejada-glow"></div><div class="ejada-ring r2"></div><div class="ejada-ring r1"></div>'
         f'<div class="ejada-ring r4"></div><div class="ejada-ring r3"></div>'
-        f'<div class="ejada-orb"><div><b>{bank_code}</b><span>المحفظة</span></div></div></div></div>'
+        f'<div class="ejada-orb"><div><b>{bank_code}</b><span class="ejada-orb-sections">30 · 60 · NPL</span></div></div></div></div>'
         f'<div class="ejada-stars"></div>'
     )
     return EJADA_ORBIT_CSS + html
@@ -15176,13 +15234,63 @@ def _ejada_orbit_markup(bank_code, pages):
 
 
 
+
+_SNB_MONTHS_AR = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+
+
+@st.cache_data(show_spinner=False, max_entries=24)
+def _snb_period_from_bytes(_payload, token):
+    """يقرا عمود التاريخ بس من ملف واحد ويرجّع (سنة، شهر) لآخر تاريخ فيه."""
+    reader = pd.read_csv if str(token).lower().endswith(".csv") else pd.read_excel
+    try:
+        head = reader(io.BytesIO(_payload), dtype=str, nrows=0)
+        date_col = _snb_find_column(head, "Created on", "Created On", "CreatedOn", "التاريخ", "Date")
+        if date_col is None:
+            return None
+        frame = reader(io.BytesIO(_payload), dtype=str, usecols=[date_col])
+        dates = pd.to_datetime(frame[date_col], errors="coerce").dropna()
+    except Exception:
+        return None
+    if dates.empty:
+        return None
+    last = dates.max()
+    return (int(last.year), int(last.month))
+
+
+def _snb_home_period_label(bank):
+    """اسم الشهر من تواريخ الملفات المرفوعة. قراءة فقط — مفيش اي حساب تقرير."""
+    files = st.session_state.get("page_files", {}).get(bank) or {}
+    months = set()
+    for page in ("Promises", "Neglect", "Activity"):
+        for uploaded in (files.get(page) or []):
+            try:
+                payload = uploaded.getvalue()
+            except Exception:
+                continue
+            hit = _snb_period_from_bytes(payload, "%s:%s" % (getattr(uploaded, "name", ""), len(payload)))
+            if hit:
+                months.add(hit)
+    if not months:
+        return ""
+    months = sorted(months)
+    first, last = months[0], months[-1]
+    if first == last:
+        return "%s %s" % (_SNB_MONTHS_AR[last[1] - 1], last[0])
+    if first[0] == last[0]:
+        return "%s – %s %s" % (_SNB_MONTHS_AR[first[1] - 1], _SNB_MONTHS_AR[last[1] - 1], last[0])
+    return "%s %s – %s %s" % (_SNB_MONTHS_AR[first[1] - 1], first[0],
+                              _SNB_MONTHS_AR[last[1] - 1], last[0])
+
+
 def _ejada_home_tiles(pages):
     for page, label, _ in pages:
         with st.container(key=f"home_report_card_{page}"):
             badge = '<span class="ejada-new-badge">جديد</span>' if _ejada_is_new_report(page) else ''
+            _loaded = " is-loaded" if bank_files.get(page) else ""
             st.markdown(
                 f'<div class="ejada-report-card" aria-hidden="true">'
-                f'<span class="ejada-report-icon"><svg viewBox="0 0 24 24">'
+                f'<span class="ejada-report-icon{_loaded}"><svg viewBox="0 0 24 24">'
                 f'{EJADA_REPORT_ICONS.get(page, EJADA_DEFAULT_REPORT_ICON)}</svg></span>'
                 f'<span>{label}{badge}</span></div>',
                 unsafe_allow_html=True,
@@ -15209,6 +15317,12 @@ elif page_uploaded is None:
     if curr_page == 'Home':
         with st.container(key="ejada_home_bank_picker"):
             bank = st.session_state.selected_bank
+            _period_label = _snb_home_period_label(selected_bank)
+            if _period_label:
+                st.markdown(
+                    f'<div class="ejada-home-period">{_period_label}</div>',
+                    unsafe_allow_html=True,
+                )
             with st.container(key="home_portfolio_switch"):
                 for option, name in BANKS.items():
                     st.button(
