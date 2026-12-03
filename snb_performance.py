@@ -838,6 +838,8 @@ def render_snb_performance_page():
                         label_visibility="collapsed",
                         key=f"snb_perf_payments_{generation}",
                     )
+            # علم للصفحة الرئيسية: هل فيه ملفات مرفوعة في التقرير ده (قراءة حالة فقط)
+            st.session_state["snb_perf_has_file"] = bool(portfolio_file or payments_file)
         # One Performance page: the download pill sits at the top (where the old
         # tab toggle was), the KPI cards are below it. No tabs, no extra buttons.
         download_slot = st.container()

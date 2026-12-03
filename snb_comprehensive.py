@@ -325,6 +325,7 @@ def render_snb_comprehensive_page():
                         label_visibility="collapsed",
                         key="snb_comprehensive_source",
                     )
+                st.session_state["snb_comprehensive_has_file"] = uploaded is not None
 
         output = None
         count = 0

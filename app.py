@@ -15283,11 +15283,22 @@ def _snb_home_period_label(bank):
                               _SNB_MONTHS_AR[last[1] - 1], last[0])
 
 
+def _ejada_home_has_file(page):
+    """حالة الملف لكل كارت: التقارير العادية من page_files، والاتنين التانيين من علم الموديول."""
+    if bank_files.get(page):
+        return True
+    if page == "Performance":
+        return bool(st.session_state.get("snb_perf_has_file"))
+    if page == "Comprehensive":
+        return bool(st.session_state.get("snb_comprehensive_has_file"))
+    return False
+
+
 def _ejada_home_tiles(pages):
     for page, label, _ in pages:
         with st.container(key=f"home_report_card_{page}"):
             badge = '<span class="ejada-new-badge">جديد</span>' if _ejada_is_new_report(page) else ''
-            _loaded = " is-loaded" if bank_files.get(page) else ""
+            _loaded = " is-loaded" if _ejada_home_has_file(page) else ""
             st.markdown(
                 f'<div class="ejada-report-card" aria-hidden="true">'
                 f'<span class="ejada-report-icon{_loaded}"><svg viewBox="0 0 24 24">'
