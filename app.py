@@ -1802,19 +1802,6 @@ st.markdown(f"""
         justify-content:flex-start !important;background:transparent !important;overflow-x:auto;
         width:100% !important;
     }}
-    html body .stApp .st-key-snb_ov_navigation .st-key-report_pills [data-testid="stButton"] button[kind] {{
-        height:40px !important;min-height:40px !important;white-space:nowrap;
-        background:transparent !important;border:1px solid transparent !important;
-    }}
-    html body .stApp .st-key-snb_ov_navigation .st-key-report_pills [data-testid="stButton"] button[kind] p {{
-        color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;
-    }}
-    html body .stApp .st-key-snb_ov_navigation .st-key-report_pills [data-testid="stButton"] button[kind="primary"] {{
-        background:var(--card) !important;
-    }}
-    html body .stApp .st-key-snb_ov_navigation .st-key-report_pills [data-testid="stButton"] button[kind="primary"] p {{
-        color:var(--btn-text) !important;-webkit-text-fill-color:var(--btn-text) !important;
-    }}
     .stApp .st-key-snb_ov_header {{direction:rtl;padding:10px 0;border-bottom:1px solid #ffffff38;}}
     .snb-ov-brand {{display:flex;align-items:center;gap:16px;color:var(--text);}}
     .snb-ov-brand b {{display:block;font-size:32px;line-height:1;}}
@@ -1967,20 +1954,20 @@ st.markdown(f"""
         direction:rtl !important;background:transparent !important;gap:10px !important;
         flex-wrap:nowrap !important;width:100% !important;overflow-x:auto;padding:0 0 2px !important;
     }}
-    html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind] {{
+    html body .stApp :is(.st-key-snb_pr_navigation,.st-key-snb_ov_navigation) .st-key-report_pills [data-testid="stButton"] button[kind] {{
         display:inline-flex !important;align-items:center !important;justify-content:center !important;
         min-height:42px !important;height:42px !important;padding:0 24px !important;line-height:1 !important;
         border-radius:14px !important;white-space:nowrap;background:var(--card) !important;
         backdrop-filter:var(--blur);border:1px solid #ffffff33 !important;
     }}
-    html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind] p {{
+    html body .stApp :is(.st-key-snb_pr_navigation,.st-key-snb_ov_navigation) .st-key-report_pills [data-testid="stButton"] button[kind] p {{
         color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;font-size:15px !important;font-weight:600 !important;
         margin:0 !important;padding:0 !important;line-height:1 !important;white-space:nowrap !important;
     }}
-    html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind="primary"] {{
+    html body .stApp :is(.st-key-snb_pr_navigation,.st-key-snb_ov_navigation) .st-key-report_pills [data-testid="stButton"] button[kind="primary"] {{
         background:var(--card) !important;box-shadow:0 6px 18px #0004 !important;
     }}
-    html body .stApp .st-key-snb_pr_navigation .st-key-report_pills [data-testid="stButton"] button[kind="primary"] p {{
+    html body .stApp :is(.st-key-snb_pr_navigation,.st-key-snb_ov_navigation) .st-key-report_pills [data-testid="stButton"] button[kind="primary"] p {{
         color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;font-weight:800 !important;
     }}
     .stApp .st-key-snb_pr_titlebar {{
@@ -2616,6 +2603,32 @@ st.markdown(f"""
     .stApp div[class*="st-key-uploaded_chip_"] .uploaded-filename {{line-height:1.5;direction:ltr;text-align:left;}}
     .stApp .st-key-bank_report_bar {{background:var(--card);border:1px solid {border_color};border-radius:18px;padding:12px 18px;}}
     .stApp .st-key-report_pills {{direction:rtl;background:{brand_soft};border-radius:28px;padding:4px;gap:3px !important;max-width:100%;}}
+    /* The scroll container's 28px radius clipped the outer corners of the first/last pill. */
+    html body .stApp :is(.st-key-snb_pr_navigation,.st-key-snb_ov_navigation) .st-key-report_pills {{border-radius:0 !important;}}
+    /* Home pill: CSS-mask house icon + intro animation (roof pop, expanding ring). */
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind] {{position:relative;overflow:visible;vertical-align:top;transition:box-shadow .3s;}}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind] div,
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind] span {{min-width:24px !important;flex:none !important;overflow:visible !important;}}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind] p {{
+        font-size:0 !important;-webkit-text-fill-color:transparent;width:24px;height:24px;margin:0 !important;display:block;
+        background:var(--text) !important;
+        -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='M11.1 3.4a1.4 1.4 0 0 1 1.8 0l8 6.8a1.1 1.1 0 0 1-.7 1.9H19V19a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19v-6.9H3.8a1.1 1.1 0 0 1-.7-1.9zM9.6 20.6v-5a1.2 1.2 0 0 1 1.2-1.2h2.4a1.2 1.2 0 0 1 1.2 1.2v5z'/></svg>") center/contain no-repeat;
+        mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='M11.1 3.4a1.4 1.4 0 0 1 1.8 0l8 6.8a1.1 1.1 0 0 1-.7 1.9H19V19a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19v-6.9H3.8a1.1 1.1 0 0 1-.7-1.9zM9.6 20.6v-5a1.2 1.2 0 0 1 1.2-1.2h2.4a1.2 1.2 0 0 1 1.2 1.2v5z'/></svg>") center/contain no-repeat;
+        animation:hmRoof .7s .2s cubic-bezier(.2,.9,.2,1) both;
+    }}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind]::before {{
+        content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+        border:2px solid rgba(91,227,154,.85);opacity:0;animation:hmRing 2.8s ease-out infinite;
+    }}
+    @keyframes hmRing {{0%{{transform:scale(.5);opacity:.95}}70%,100%{{transform:scale(1.5);opacity:0}}}}
+    @keyframes hmPop {{0%{{transform:scale(1)}}35%{{transform:scale(1.42) translateY(-2px)}}65%{{transform:scale(.94)}}100%{{transform:scale(1.14)}}}}
+    @keyframes hmRoof {{0%{{transform:scale(.2) translateY(6px);opacity:0}}60%{{transform:scale(1.28);opacity:1}}100%{{transform:scale(1);opacity:1}}}}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind]:hover p {{animation:hmPop .55s cubic-bezier(.2,.9,.2,1) both;}}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind]:hover {{box-shadow:inset 0 0 16px rgba(91,227,154,.55) !important;}}
+    html body .stApp .st-key-report_pills .st-key-nav_home_btn [data-testid="stButton"] button[kind]:hover::before {{animation-duration:.8s;}}
+    @media (prefers-reduced-motion:reduce) {{
+        html body .stApp .st-key-nav_home_btn *, html body .stApp .st-key-nav_home_btn button::before {{animation:none !important;transition:none !important;transform:none !important;}}
+    }}
     html body .stApp .st-key-report_pills [data-testid="stButton"] button[kind] {{background:transparent !important;border:1px solid transparent !important;box-shadow:none !important;border-radius:22px !important;padding:5px 14px !important;min-height:36px !important;}}
     html body .stApp .st-key-report_pills [data-testid="stButton"] button[kind="primary"] {{background:var(--card) !important;border-color:{brand_accent} !important;box-shadow:0 1px 3px #1f334518 !important;}}
     html body .stApp .st-key-report_pills [data-testid="stButton"] button[kind] p {{color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;font-size:15px !important;}}
@@ -2987,7 +3000,11 @@ def _ejada_report_pages(bank):
 def _render_ejada_main_navigation():
     pages = _ejada_report_pages(st.session_state.selected_bank)
     with st.container(key="report_pills", horizontal=True, width="content", gap=None):
+        st.button("🏠", key="nav_home_btn", width="content", on_click=set_page, args=("Overview",),
+                  type="primary" if st.session_state.current_page == "Overview" else "secondary")
         for page, label, key in pages:
+            if page == "Overview":
+                continue
             if page == "Neglect":
                 st.button(
                     label, key=key, width="content", on_click=open_neglect_page,
