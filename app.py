@@ -204,6 +204,7 @@ def set_page(page_name):
 def _back_to_bank_picker():
     st.session_state.current_page = "Home"
     st.session_state.home_bank_picked = False
+    st.session_state.intro_done = True
 
 
 def open_neglect_page():
@@ -2145,7 +2146,7 @@ st.markdown(f"""
     .stApp :is(.st-key-snb_pr_header,.st-key-snb_pr_navigation,.st-key-snb_pr_titlebar) {{
         direction:rtl !important;padding-inline:36px;box-sizing:border-box;
     }}
-    .stApp .st-key-snb_pr_header {{min-height:130px;gap:12px !important;}}
+    .stApp .st-key-snb_pr_header {{min-height:64px;gap:12px !important;}}
     .snb-pr-brand {{display:flex;align-items:center;gap:16px;color:var(--text);}}
     .snb-pr-brand i {{height:56px;width:1px;background:#ffffff40;}}
     html body .stApp .st-key-snb_pr_header [data-testid="stButton"] button {{box-shadow:none !important;}}
@@ -2172,7 +2173,19 @@ st.markdown(f"""
     html body .stApp :is(.st-key-snb_pr_change_bank,.st-key-ejada_change_bank_btn) button p {{
         color:var(--btn-text) !important;-webkit-text-fill-color:var(--btn-text) !important;font-size:16px !important;font-weight:700 !important;
     }}
-    .stApp .st-key-snb_pr_navigation {{padding-bottom:14px;border-bottom:1px solid #ffffff40;}}
+    .stApp .st-key-snb_pr_navigation {{padding-bottom:12px;border-bottom:1px solid #ffffff40;}}
+
+    /* الهيدر: اللوجو فوق خالص والتابات تحته بمسافة ٤٤ بكسل - كل صفحات التقارير وكل الثيمات */
+    .stApp [data-testid="stLayoutWrapper"]:has(> .st-key-snb_pr_header) {{margin-top:-64px !important;}}
+    .stApp [data-testid="stLayoutWrapper"]:has(> .st-key-snb_ov_header) {{margin-top:-80px !important;}}
+    .stApp .st-key-snb_pr_header,
+    .stApp .st-key-snb_ov_header {{min-height:64px !important;align-items:center !important;}}
+    .stApp .st-key-snb_ov_header {{border-bottom:0 !important;}}
+    .stApp [data-testid="stLayoutWrapper"]:has(> .st-key-snb_pr_navigation),
+    .stApp [data-testid="stLayoutWrapper"]:has(> .st-key-snb_ov_navigation) {{margin-top:36px !important;}}
+    .stApp .st-key-snb_pr_navigation,
+    .stApp .st-key-snb_ov_navigation {{padding-bottom:12px !important;gap:10px !important;}}
+    .stApp .st-key-snb_ov_navigation {{border-bottom:1px solid #ffffff40 !important;}}
     html body .stApp .st-key-snb_pr_navigation .st-key-report_pills {{
         direction:rtl !important;background:transparent !important;gap:10px !important;
         flex-wrap:nowrap !important;width:100% !important;overflow-x:auto;padding:0 0 2px !important;
