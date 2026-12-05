@@ -185,6 +185,11 @@ def set_page(page_name):
     st.session_state.current_page = page_name
 
 
+def _back_to_bank_picker():
+    st.session_state.current_page = "Home"
+    st.session_state.home_bank_picked = False
+
+
 def open_neglect_page():
     """Ask for the neglect workflow whenever the user opens this page."""
     st.session_state.current_page = "Neglect"
@@ -1718,9 +1723,10 @@ st.markdown(f"""
     .stApp :is(.st-key-ejada_home_header,.st-key-ejada_home_bank_picker) * {{
         font-family:"Cairo",Tahoma,sans-serif;
     }}
-    .st-key-ejada_home_header {{
-        padding:12px clamp(8px,3vw,44px);
-        border-bottom:1px solid #ffffff26;
+    .stApp:not(:has(.ejada-home-fresh)) .st-key-ejada_home_header {{
+        padding:0;
+        min-height:0;
+        border-bottom:0;
     }}
     .ejada-home-header,.ejada-home-brand,.ejada-home-actions {{
         display:flex;align-items:center;gap:14px;color:var(--text);
@@ -3039,8 +3045,6 @@ html body .stApp #wm-ul{background:linear-gradient(90deg,#0A7A3F,#2fb5a6) !impor
 </style>""" if theme == "light" else ""
 
 st.markdown("""<style>
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch{gap:6px !important;padding:4px !important}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{width:40px !important;min-width:40px !important;height:40px !important;min-height:40px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:var(--card) !important;border:1px solid var(--border) !important;box-shadow:none !important;transition:background .25s,border-color .25s,box-shadow .25s,transform .2s}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind] > div{display:none !important}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]::before{grid-area:1/1 !important;justify-self:center !important;align-self:center !important;width:20px !important;height:20px !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:var(--text) !important;-webkit-mask:var(--ejada-ic) center/20px no-repeat;mask:var(--ejada-ic) center/20px no-repeat;opacity:.9}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]{background:var(--accent) !important;border-color:var(--accent) !important;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 55%,transparent) !important}
@@ -3115,7 +3119,7 @@ if _snb_promises_page or _snb_activity_page or _snb_performance_page or _snb_neg
     <div id="wm-ejada-en" dir="ltr" style="font-family:'Cairo',sans-serif;font-size:14px;letter-spacing:9px;font-weight:600;color:var(--text);line-height:1;margin-right:-9px;margin-top:-4px">EJADA<span class="wm-gw"><span class="wm-g">EJADA</span></span></div>
   </div>"""
         st.button("⇄", key="snb_report_bank_switch", width="content",
-                  help="تغيير البنك", on_click=set_page, args=("Home",))
+                  help="تغيير البنك", on_click=_back_to_bank_picker)
         st.markdown(
             f'<div class="snb-pr-brand">{badge}<i aria-hidden="true"></i>{logo}</div>',
             unsafe_allow_html=True, width="content",
@@ -3139,7 +3143,7 @@ elif _snb_overview_page:
             '<strong>SNB</strong></div>', unsafe_allow_html=True, width="content",
         )
         st.button("⇄", key="snb_ov_bank_switch", width="content",
-                  help="تغيير البنك", on_click=set_page, args=("Home",))
+                  help="تغيير البنك", on_click=_back_to_bank_picker)
         current_uploads = st.session_state.get("overview_uploads", {}).get("SNB", {})
         upload_times = st.session_state.get("snb_overview_upload_times", {})
         latest = max((value for key, value in upload_times.items() if current_uploads.get(key)), default=None)
@@ -3153,13 +3157,6 @@ elif st.session_state.current_page == "Home":
         st.markdown('<div class="ejada-intro-on" aria-hidden="true"></div>', unsafe_allow_html=True)
         st.button("Skip \u203a", key="intro_skip")
     with st.container(key="ejada_home_header", horizontal=True, vertical_alignment="center"):
-        st.markdown(
-            """<div class="ejada-home-header" dir="rtl">
-            <div class="ejada-home-brand"><div><strong>إجادة</strong><b dir="ltr">EJADA</b></div>
-            <small>منظومة تحصيل الديون<br>وتقارير الأداء</small></div>
-            </div>""",
-            unsafe_allow_html=True,
-        )
         with st.container(key="ejada_theme_switch", horizontal=True, vertical_alignment="center"):
             for option in EJADA_THEME_ORDER:
                 st.button(THEME_LABELS[option], key=f"ejada_theme_{option}", width="content",
@@ -3221,7 +3218,7 @@ elif st.session_state.current_page != 'Home':
             st.markdown(f'<span class="selected-bank {bank}" aria-label="البنك المختار {bank}">{bank}</span>',
                         unsafe_allow_html=True, width="content")
             st.button("⇄", key="bank_report_bank_switch", width="content",
-                      help="تغيير البنك", on_click=set_page, args=("Home",))
+                      help="تغيير البنك", on_click=_back_to_bank_picker)
             # Management entry points belong only to SNB Overview and Activity.
             # The standalone management route is unchanged.
         with nav_col:
@@ -15332,8 +15329,15 @@ def _ejada_toggle_more():
 EJADA_DEFAULT_REPORT_ICON = '<path d="M7 3h8l4 4v14H7Z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/>'
 EJADA_ORBIT_CSS = """<style>
 @property --ejada-a{syntax:'<angle>';initial-value:0deg;inherits:false}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch{position:relative;padding:5px !important;gap:4px !important;min-height:0 !important;width:fit-content !important;flex:0 0 auto !important;margin-inline-start:auto !important;margin-inline-end:0 !important}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{width:42px !important;min-width:42px !important;height:42px !important;min-height:42px !important;padding:0 !important;border-radius:50% !important;justify-content:center;transition:background .25s,box-shadow .25s,transform .2s}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch{
+  position:fixed !important;top:4px !important;right:24px !important;left:auto !important;
+  width:auto !important;min-height:0 !important;gap:4px !important;padding:2px !important;
+  margin:0 !important;flex:0 0 auto !important;z-index:999999 !important;
+}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{
+  width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;
+  padding:0 !important;border-radius:50% !important;justify-content:center;
+}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind] p{display:none !important}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]::before{width:20px !important;height:20px !important;border:0 !important;border-radius:0 !important;background:var(--text) !important;-webkit-mask:var(--ejada-ic) center/20px no-repeat;mask:var(--ejada-ic) center/20px no-repeat;opacity:.85}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]{background:var(--accent) !important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent) !important}
@@ -15342,8 +15346,10 @@ html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kin
 .st-key-ejada_theme_navy{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203c3.5%204.2%206%207%206%2010.2A6%206%200%20016%2013.2C6%2010%208.5%207.2%2012%203z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_dark{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%2014.5A8%208%200%20019.5%204a8%208%200%201010.5%2010.5z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_light{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%224%22/%3E%3Cpath%20d=%22M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5L19%2019M5%2019l1.5-1.5M17.5%206.5L19%205%22/%3E%3C/svg%3E")}.st-key-ejada_theme_ocean{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203l2.4%205.4L20%209l-4.2%203.8L17%2018.5%2012%2015.6%207%2018.5l1.2-5.7L4%209l5.6-.6z%22/%3E%3C/svg%3E")}
 /* ---- Orbit ---- */
 html body .stApp [class*="st-key-home_reports_"]{display:grid !important;direction:rtl;position:relative;width:min(100%,1180px) !important;max-width:1180px;margin-inline:auto;gap:0 !important;row-gap:0 !important;grid-template-columns:24% 1fr 24% !important;grid-auto-rows:30px !important;align-items:stretch;padding-top:24px}
+html body:not(:has(.ejada-home-fresh)) [class*="st-key-home_reports_"]{margin-top:-24px !important}
 html body .stApp [class*="st-key-home_reports_"] > [data-testid="stElementContainer"]:has(.ejada-orbit){grid-column:1 / -1;pointer-events:none;z-index:0;position:relative;min-height:0}
 html body .stApp h1 .ejada-hl{background:linear-gradient(90deg,var(--accent),var(--broken)) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;-webkit-text-fill-color:transparent !important}
+html body .stApp h1 .ejada-hl.ejada-hl-stc{background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;color:#56279E !important;-webkit-text-fill-color:#56279E !important}
 .ejada-orbit{position:absolute;inset:0;width:100%;height:100%;container-type:inline-size}
 .ejada-orbit-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ejada-orbit-lines path.eln{fill:none;stroke:var(--border);stroke-width:2;stroke-dasharray:600;stroke-dashoffset:600;animation:ejadaDraw 1.2s ease-out .9s forwards;transition:stroke .25s,stroke-width .25s}
@@ -15588,18 +15594,12 @@ elif page_uploaded is None:
             else:
                 _just_picked = not bool(st.session_state.get("_home_picked_seen", False))
                 st.session_state["_home_picked_seen"] = True
-                with st.container(key="home_bank_switch_row"):
-                    for option in ("STC", "SNB"):
-                        st.button(
-                            option, key=f"home_switch_{option}", width="stretch",
-                            type="primary" if bank == option else "secondary",
-                            on_click=_pick_home_bank, args=(option,),
-                        )
-                _picked_bank_name = "SNB" if bank == "SNB" else "بنك STC"
+                _picked_bank_name = "SNB Bank" if bank == "SNB" else "STC Bank"
+                _picked_bank_cls = "ejada-hl" if bank == "SNB" else "ejada-hl ejada-hl-stc"
                 st.markdown(
                     ('<div class="home-enter" aria-hidden="true"></div>' if _just_picked else '')
-                    + '<div class="ejada-home-intro" dir="rtl"><h1>أهلاً بيكي في محفظة '
-                    + f'<span class="ejada-hl">{_picked_bank_name}</span></h1></div>',
+                    + '<div class="ejada-home-intro" dir="rtl"><h1>أهلاً بيكي في '
+                    + f'<span class="{_picked_bank_cls}">{_picked_bank_name}</span></h1></div>',
                     unsafe_allow_html=True,
                 )
             with st.container(key=f"home_reports_{bank}"):
