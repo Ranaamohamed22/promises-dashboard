@@ -1758,30 +1758,50 @@ st.markdown(f"""
     .stApp .st-key-ejada_home_bank_picker {{margin-top:0 !important;}}
     .ejada-welcome-top {{position:relative;height:104px;direction:ltr;}}
     .ejada-welcome-cal {{
-        position:absolute;left:0;top:0;width:215px;overflow:hidden;border-radius:16px;background:#fff;
-        border:1px solid rgba(14,42,71,.12);box-shadow:0 12px 28px rgba(0,0,0,.24);
+        position:absolute;left:0;top:0;width:215px;height:174px;box-sizing:border-box;
+        overflow:hidden;border-radius:18px;
+        background:var(--card);border:1px solid var(--border);
+        backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
         font-family:Cairo,Tahoma,sans-serif;direction:rtl;
-        animation:calIn .55s .1s cubic-bezier(.2,.9,.3,1) both;
+        visibility:visible !important;
+        transition:transform .3s cubic-bezier(.2,.9,.3,1),box-shadow .3s cubic-bezier(.2,.9,.3,1);
+        animation:calEnter .95s cubic-bezier(.2,.9,.3,1) both,calShadow 1.5s ease-out both;
     }}
-    .ejada-welcome-cal::before {{
-        content:"";position:absolute;left:0;right:0;top:0;height:8px;
-        background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 14px);
+    .ejada-welcome-cal:hover {{
+        transform:translateY(-2px);
+        box-shadow:0 34px 84px rgba(0,0,0,.36);
     }}
     .ejada-welcome-cal b {{
-        display:block;background:#0A7A3F;color:#fff;font-size:15px;font-weight:800;
-        text-align:center;padding:8px 0;letter-spacing:.02em;
+        display:block;position:relative;overflow:hidden;
+        background:color-mix(in srgb,var(--accent) 20%,transparent);
+        color:#fff;font-size:15px;font-weight:800;text-align:center;
+        padding:10px 0;letter-spacing:.03em;border-bottom:1px solid var(--border);
+    }}
+    .ejada-welcome-cal b::after {{
+        content:"";position:absolute;top:0;bottom:0;left:0;width:60%;
+        background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 100%);
+        transform:translateX(-160%);animation:shimmer 1.15s .55s ease-out both;
     }}
     .ejada-welcome-cal i {{
-        display:block;color:#0E2A47;font-style:normal;font-size:80px;font-weight:900;
-        line-height:1;text-align:center;padding:16px 0 6px;
-        transform-origin:top center;animation:calFlip .7s .35s cubic-bezier(.3,1.4,.5,1) both;
+        display:block;color:#fff;font-style:normal;font-size:76px;font-weight:900;
+        line-height:1;text-align:center;padding:16px 0 4px;
+        transform-origin:center;perspective:600px;
+        animation:dayFlip .62s .3s cubic-bezier(.3,1.25,.5,1) both;
     }}
     .ejada-welcome-cal span {{
-        display:block;color:#5b6f80;font-size:13px;font-weight:700;
-        text-align:center;padding-bottom:12px;
+        display:block;color:rgba(255,255,255,.70);font-size:12.5px;font-weight:700;
+        text-align:center;padding-bottom:14px;letter-spacing:.05em;
     }}
-    @keyframes calIn {{from{{opacity:0;transform:translateX(-34px)}}to{{opacity:1;transform:none}}}}
-    @keyframes calFlip {{from{{transform:rotateX(-72deg);opacity:.35}}to{{transform:none;opacity:1}}}}
+    .ejada-welcome-cal::after {{
+        content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+        background:radial-gradient(circle at 50% 58%,rgba(91,227,154,.32),rgba(91,227,154,0) 62%);
+        animation:dayRip 1s .55s ease-out both;
+    }}
+    @keyframes calEnter {{from{{opacity:0;transform:translateY(28px) scale(.92);filter:blur(6px)}}to{{opacity:1;transform:none;filter:blur(0)}}}}
+    @keyframes calShadow {{0%{{box-shadow:0 6px 14px rgba(0,0,0,.16)}}100%{{box-shadow:0 26px 70px rgba(0,0,0,.28)}}}}
+    @keyframes shimmer {{to{{transform:translateX(320%)}}}}
+    @keyframes dayFlip {{0%{{transform:rotateX(0)}}45%{{transform:rotateX(102deg) scale(.9);opacity:.12}}55%{{transform:rotateX(-102deg) scale(.9);opacity:.12}}100%{{transform:rotateX(0) scale(1);opacity:1}}}}
+    @keyframes dayRip {{0%{{opacity:1;transform:scale(.35)}}100%{{opacity:0;transform:scale(1.75)}}}}
     .ejada-welcome-name {{
         text-align:center;font-size:64px;font-weight:900;letter-spacing:-1px;line-height:1.05;
         color:var(--accent);direction:ltr;margin:0;
@@ -1837,7 +1857,7 @@ st.markdown(f"""
     .stApp:has(.ejada-home-fresh) [class*="st-key-home_reports_"] {{display:none !important;}}
     .stApp:has(.ejada-home-fresh) .st-key-home_more_list {{display:none !important;}}
     /* v8: الكالندر ثابت أعلى شمال الصفحة على مارچن 24px، مش 0، عشان الحد والظل ما يتقصوش */
-    .stApp:has(.ejada-home-fresh) .ejada-welcome-cal {{position:fixed;left:24px;top:64px;}}
+    .stApp:has(.ejada-home-fresh) .ejada-welcome-cal {{position:fixed;left:auto;right:24px;top:4px;}}
     /* v8: البراند والتاجلاين بيتخفوا على شاشة الاختيار، والسويتش اللي جوه نفس الكونتينر بيفضل ظاهر فوق يمين */
     .stApp:has(.ejada-home-fresh) .st-key-ejada_home_header {{
         position:fixed;top:64px;right:24px;z-index:30;width:auto!important;
@@ -15506,7 +15526,7 @@ def _ejada_welcome_calendar_html(today=None):
     month = _SNB_MONTHS_AR[today.month - 1]
     weekday = AR_WEEKDAYS[today.weekday()]
     return (
-        '<div class="ejada-welcome-cal" aria-label="%s %d %s">'
+        '<div class="ejada-welcome-cal" style="visibility:hidden" aria-label="%s %d %s">'
         '<b>%s</b><i>%d</i><span>%s</span></div>'
         % (weekday, today.day, month, month, today.day, weekday)
     )
