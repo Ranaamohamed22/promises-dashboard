@@ -54,6 +54,22 @@ THEMES["ocean"] = ("linear-gradient(115deg,#061a31 0%,#0d2a47 55%,#0b3d63 100%)"
                    "rgba(255,255,255,.7)", "#5be39a", "#0E2A47", "#7fd6e0", "#fff",
                    "#0A7A3F", "#fff", "#0E2A47", "blur(14px)", "#0E2A47", "#fff", "#9ff0c6")
 EJADA_THEME_ORDER = ("navy", "dark", "light", "ocean")
+_PILL_CSS = """<style>\nhtml body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch{
+  position:fixed !important;top:4px !important;left:24px !important;right:auto !important;
+  width:auto !important;min-height:0 !important;gap:4px !important;padding:2px !important;
+  margin:0 !important;flex:0 0 auto !important;z-index:999999 !important;
+}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{
+  width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;
+  padding:0 !important;border-radius:50% !important;justify-content:center;
+}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind] p{display:none !important}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]::before{width:20px !important;height:20px !important;border:0 !important;border-radius:0 !important;background:var(--text) !important;-webkit-mask:var(--ejada-ic) center/20px no-repeat;mask:var(--ejada-ic) center/20px no-repeat;opacity:.85}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]{background:var(--accent) !important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent) !important}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]::before{background:var(--accent-text) !important;opacity:1}
+html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="secondary"]:hover{transform:scale(1.08)}
+.st-key-ejada_theme_navy{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203c3.5%204.2%206%207%206%2010.2A6%206%200%20016%2013.2C6%2010%208.5%207.2%2012%203z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_dark{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%2014.5A8%208%200%20019.5%204a8%208%200%201010.5%2010.5z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_light{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%224%22/%3E%3Cpath%20d=%22M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5L19%2019M5%2019l1.5-1.5M17.5%206.5L19%205%22/%3E%3C/svg%3E")}.st-key-ejada_theme_ocean{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203l2.4%205.4L20%209l-4.2%203.8L17%2018.5%2012%2015.6%207%2018.5l1.2-5.7L4%209l5.6-.6z%22/%3E%3C/svg%3E")}
+</style>"""
 THEME_LABELS = {"navy": "الأساسي", "dark": "أسود", "light": "عاجي", "ocean": "كحلي"}
 requested_theme = st.query_params.get("theme", st.session_state.get("theme", "navy"))
 st.session_state["theme"] = requested_theme if requested_theme in THEMES else "navy"
@@ -3002,7 +3018,7 @@ st.markdown(f"""
     }}
     .stApp :is(.snb-ov-card,.snb-ov-call,[class*="st-key-home_report_card_"],[data-testid="stVerticalBlockBorderWrapper"],
         [data-testid="stFileUploaderDropzone"],[data-testid="stAlert"],[data-testid="stExpander"] details,
-        [data-testid="stFileUploaderFile"],[data-testid="stHeader"]) {{
+        [data-testid="stFileUploaderFile"]) {{
         background:var(--card) !important;border-color:var(--border) !important;
         box-shadow:var(--shadow) !important;backdrop-filter:var(--blur);
     }}
@@ -3091,7 +3107,7 @@ header[data-testid="stHeader"] [data-testid="stToolbar"],
 header[data-testid="stHeader"] [data-testid="stToolbarActions"],
 header[data-testid="stHeader"] [data-testid="stMainMenu"],
 [data-testid="stDecoration"],[data-testid="stStatusWidget"],#MainMenu,footer{display:none !important;visibility:hidden !important;pointer-events:none !important}
-</style>""" + _light_extra_css, unsafe_allow_html=True)
+</style>""" + _light_extra_css + _PILL_CSS, unsafe_allow_html=True)
 
 
 
@@ -3157,11 +3173,7 @@ elif st.session_state.current_page == "Home":
         st.markdown('<div class="ejada-intro-on" aria-hidden="true"></div>', unsafe_allow_html=True)
         st.button("Skip \u203a", key="intro_skip")
     with st.container(key="ejada_home_header", horizontal=True, vertical_alignment="center"):
-        with st.container(key="ejada_theme_switch", horizontal=True, vertical_alignment="center"):
-            for option in EJADA_THEME_ORDER:
-                st.button(THEME_LABELS[option], key=f"ejada_theme_{option}", width="content",
-                          type="primary" if theme == option else "secondary",
-                          on_click=change_theme, args=(option,))
+        pass
 else:
     with st.container(key="brand_header"):
         st.markdown(f"""
@@ -15329,21 +15341,6 @@ def _ejada_toggle_more():
 EJADA_DEFAULT_REPORT_ICON = '<path d="M7 3h8l4 4v14H7Z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/>'
 EJADA_ORBIT_CSS = """<style>
 @property --ejada-a{syntax:'<angle>';initial-value:0deg;inherits:false}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch{
-  position:fixed !important;top:4px !important;right:24px !important;left:auto !important;
-  width:auto !important;min-height:0 !important;gap:4px !important;padding:2px !important;
-  margin:0 !important;flex:0 0 auto !important;z-index:999999 !important;
-}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{
-  width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;
-  padding:0 !important;border-radius:50% !important;justify-content:center;
-}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind] p{display:none !important}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]::before{width:20px !important;height:20px !important;border:0 !important;border-radius:0 !important;background:var(--text) !important;-webkit-mask:var(--ejada-ic) center/20px no-repeat;mask:var(--ejada-ic) center/20px no-repeat;opacity:.85}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]{background:var(--accent) !important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent) !important}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="primary"]::before{background:var(--accent-text) !important;opacity:1}
-html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind="secondary"]:hover{transform:scale(1.08)}
-.st-key-ejada_theme_navy{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203c3.5%204.2%206%207%206%2010.2A6%206%200%20016%2013.2C6%2010%208.5%207.2%2012%203z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_dark{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%2014.5A8%208%200%20019.5%204a8%208%200%201010.5%2010.5z%22/%3E%3C/svg%3E")}.st-key-ejada_theme_light{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%224%22/%3E%3Cpath%20d=%22M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5L19%2019M5%2019l1.5-1.5M17.5%206.5L19%205%22/%3E%3C/svg%3E")}.st-key-ejada_theme_ocean{--ejada-ic:url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203l2.4%205.4L20%209l-4.2%203.8L17%2018.5%2012%2015.6%207%2018.5l1.2-5.7L4%209l5.6-.6z%22/%3E%3C/svg%3E")}
 /* ---- Orbit ---- */
 html body .stApp [class*="st-key-home_reports_"]{display:grid !important;direction:rtl;position:relative;width:min(100%,1180px) !important;max-width:1180px;margin-inline:auto;gap:0 !important;row-gap:0 !important;grid-template-columns:24% 1fr 24% !important;grid-auto-rows:30px !important;align-items:stretch;padding-top:24px}
 html body:not(:has(.ejada-home-fresh)) [class*="st-key-home_reports_"]{margin-top:-24px !important}
@@ -16333,3 +16330,10 @@ else:
                 st.session_state["neglect_export_df"] = final_neglect_df.copy()
             else:
                 st.session_state["neglect_export_df"] = pd.DataFrame()
+
+# بيل الثيمات: يترندر مرة واحدة لكل الصفحات، ثابت فوق شمال (24,4).
+with st.container(key="ejada_theme_switch", horizontal=True, vertical_alignment="center"):
+    for option in EJADA_THEME_ORDER:
+        st.button(THEME_LABELS[option], key=f"ejada_theme_{option}", width="content",
+                  type="primary" if theme == option else "secondary",
+                  on_click=change_theme, args=(option,))
