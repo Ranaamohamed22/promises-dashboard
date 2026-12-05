@@ -3029,6 +3029,15 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+_light_extra_css = """<style>
+html body .stApp .ejada-report-card > .ejada-report-icon{background:#ffffff !important;color:#0A7A3F !important;-webkit-text-fill-color:#0A7A3F !important;border:1.5px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
+html body .stApp .ejada-report-card > .ejada-report-icon.is-loaded{background:#0A7A3F !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:2px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
+html body .stApp .ejada-orb .ejada-orb-sections{color:#0E2A47 !important}
+html body .stApp #wm-ejada-en .wm-g{color:#7FA3C9 !important;-webkit-text-fill-color:#7FA3C9 !important}
+html body .stApp #wm-ejada-en .wm-gw{filter:drop-shadow(0 0 5px rgba(127,163,201,.85)) drop-shadow(0 0 14px rgba(90,130,170,.55)) !important}
+html body .stApp #wm-ul{background:linear-gradient(90deg,#0A7A3F,#2fb5a6) !important}
+</style>""" if theme == "light" else ""
+
 st.markdown("""<style>
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch{gap:6px !important;padding:4px !important}
 html body .stApp .st-key-ejada_theme_switch.st-key-ejada_theme_switch button[kind]{width:40px !important;min-width:40px !important;height:40px !important;min-height:40px !important;padding:0 !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:var(--card) !important;border:1px solid var(--border) !important;box-shadow:none !important;transition:background .25s,border-color .25s,box-shadow .25s,transform .2s}
@@ -3074,17 +3083,13 @@ html body .stApp .ejada-report-card > .ejada-report-icon.is-loaded{background:#0
 html body .stApp .st-key-ejada_home_bank_picker{position:relative}
 html body .stApp .st-key-ejada_home_bank_picker [data-testid="stElementContainer"]:has(.ejada-home-period){height:0 !important;overflow:visible !important;margin:0 !important;padding:0 !important}
 html body .stApp .ejada-home-period{position:absolute;right:calc(50% + 226px);top:26px;transform:translateY(-50%);font-family:Cairo,sans-serif;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);opacity:.95;white-space:nowrap;line-height:1}
-</style>""", unsafe_allow_html=True)
+header[data-testid="stHeader"] [data-testid="stToolbar"],
+header[data-testid="stHeader"] [data-testid="stToolbarActions"],
+header[data-testid="stHeader"] [data-testid="stMainMenu"],
+[data-testid="stDecoration"],[data-testid="stStatusWidget"],#MainMenu,footer{display:none !important;visibility:hidden !important;pointer-events:none !important}
+</style>""" + _light_extra_css, unsafe_allow_html=True)
 
-if theme == "light":
-    st.markdown("""<style>
-html body .stApp .ejada-report-card > .ejada-report-icon{background:#ffffff !important;color:#0A7A3F !important;-webkit-text-fill-color:#0A7A3F !important;border:1.5px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
-html body .stApp .ejada-report-card > .ejada-report-icon.is-loaded{background:#0A7A3F !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:2px solid #d6e4dd !important;box-shadow:0 0 0 6px color-mix(in srgb,#d6e4dd 55%,transparent) !important}
-html body .stApp .ejada-orb .ejada-orb-sections{color:#0E2A47 !important}
-html body .stApp #wm-ejada-en .wm-g{color:#7FA3C9 !important;-webkit-text-fill-color:#7FA3C9 !important}
-html body .stApp #wm-ejada-en .wm-gw{filter:drop-shadow(0 0 5px rgba(127,163,201,.85)) drop-shadow(0 0 14px rgba(90,130,170,.55)) !important}
-html body .stApp #wm-ul{background:linear-gradient(90deg,#0A7A3F,#2fb5a6) !important}
-</style>""", unsafe_allow_html=True)
+
 
 # ==========================================
 # 0. الصف العلوي: Overview وبجواره زر القمر
