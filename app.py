@@ -3127,7 +3127,9 @@ header[data-testid="stHeader"] [data-testid="stToolbar"],
 header[data-testid="stHeader"] [data-testid="stToolbarActions"],
 header[data-testid="stHeader"] [data-testid="stMainMenu"],
 [data-testid="stDecoration"],[data-testid="stStatusWidget"],#MainMenu,footer{display:none !important;visibility:hidden !important;pointer-events:none !important}
-</style>""" + _light_extra_css + _PILL_CSS, unsafe_allow_html=True)
+</style>""", unsafe_allow_html=True)
+st.markdown(_light_extra_css, unsafe_allow_html=True)
+st.markdown(_PILL_CSS, unsafe_allow_html=True)
 
 
 
@@ -13539,24 +13541,32 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                     border-color:{"#16C34A" if _mode_value == "followup" else "#FFFFFF"};
                     background:{"radial-gradient(circle,#FFFFFF 0 43%,transparent 48%)" if _mode_value == "followup" else "#FFFFFF"};
                 }}
-                .st-key-neglect_download_header button {{
-                    background:#08A52C !important;
-                    border:1px solid #08A52C !important;
-                    color:var(--text) !important;
-                    border-radius:8px !important;
-                    font-weight:900 !important;
-                    min-height:45px !important;
-                    height:45px !important;
-                    padding:4px 10px !important;
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button,
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind],
+                html body .stApp .st-key-neglect_download_header button {{
+                    background:#7A8894 !important;
+                    border:1px solid #7A8894 !important;
+                    color:#0E4A2B !important;
+                    border-radius:12px !important;
+                    font-weight:700 !important;
+                    min-height:50px !important;
+                    height:50px !important;
+                    padding:0 24px !important;
                     box-shadow:none !important;
-                }}
-                .st-key-neglect_download_header button p {{
-                    color:var(--text) !important;
-                    -webkit-text-fill-color:var(--text) !important;
-                    font-size:14px !important;
-                    font-weight:900 !important;
                     white-space:nowrap !important;
                 }}
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button p,
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind] p,
+                html body .stApp .st-key-neglect_download_header button p {{
+                    color:#0E4A2B !important;
+                    -webkit-text-fill-color:#0E4A2B !important;
+                    font-size:16px !important;
+                    font-weight:700 !important;
+                    white-space:nowrap !important;
+                }}
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button:disabled,
+                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind]:disabled,
+                html body .stApp .st-key-neglect_download_header button:disabled {{opacity:.55 !important;}}
                 </style>
                 """,
                 unsafe_allow_html=True
@@ -13565,21 +13575,21 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                 [4.2, 2.05, 2.0, 1.75], gap="small",
                 vertical_alignment="center"
             )
-            if current_files:
-                with download_col, st.container(key="neglect_download_header"):
-                    _xlsx_bytes = (
-                        _cached_neglect_xlsx_bytes(_download_df)
-                        if not _download_df.empty else b""
-                    )
-                    st.download_button(
-                        "▤ تحميل تقرير الإهمال",
-                        data=_xlsx_bytes,
-                        file_name=f"{selected_bank}_Neglect_Report.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        key=f"dl_neglect_report_header_{selected_bank}",
-                        use_container_width=True,
-                        disabled=_download_df.empty or _mode_value != "regular"
-                    )
+            with download_col, st.container(key="neglect_download_header"):
+                _xlsx_bytes = (
+                    _cached_neglect_xlsx_bytes(_download_df)
+                    if (current_files and not _download_df.empty) else b""
+                )
+                st.download_button(
+                    "تنزيل تقرير الإهمال", icon="⬇️",
+                    data=_xlsx_bytes,
+                    file_name=f"{selected_bank}_Neglect_Report.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    key=f"dl_neglect_report_header_{selected_bank}",
+                    use_container_width=True,
+                    disabled=(not current_files) or _download_df.empty or _mode_value != "regular",
+                    help="ارفعي ملف الإهمال أولًا" if not current_files else None,
+                )
             with spacer_col:
                 st.empty()
             with mode_col:
