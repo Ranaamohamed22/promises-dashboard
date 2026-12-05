@@ -2316,15 +2316,15 @@ st.markdown(f"""
     @media(max-width:720px) {{
         .stApp :is(.st-key-snb_pr_header,.st-key-snb_pr_navigation,.st-key-snb_pr_titlebar) {{padding-inline:12px;}}
     }}
-    html body .stApp .st-key-snb_pr_download button {{
+    html body .stApp :is(.st-key-snb_pr_download,.st-key-neglect_download_header) button {{
         background:var(--card) !important;border:1px solid #ffffff40 !important;border-radius:10px;
         color:var(--btn-text) !important;white-space:nowrap;min-height:50px !important;padding:0 24px !important;
     }}
-    html body .stApp .st-key-snb_pr_download button p {{
+    html body .stApp :is(.st-key-snb_pr_download,.st-key-neglect_download_header) button p {{
         color:var(--btn-text) !important;-webkit-text-fill-color:var(--btn-text) !important;
     }}
-    .st-key-snb_pr_download button p {{font-size:16px !important;font-weight:700 !important;}}
-    .st-key-snb_pr_download button:disabled {{opacity:.55;}}
+    :is(.st-key-snb_pr_download,.st-key-neglect_download_header) button p {{font-size:16px !important;font-weight:700 !important;}}
+    :is(.st-key-snb_pr_download,.st-key-neglect_download_header) button:disabled {{opacity:.55;}}
     .snb-pr-metrics {{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;}}
     .snb-pr-metrics > div {{display:grid;justify-items:center;gap:4px;padding:4px 8px;}}
     .snb-pr-metrics > div + div {{border-inline-start:1px solid #ffffff2e;}}
@@ -13541,32 +13541,6 @@ def render_report_upload_bar(page, promise_metrics=None, neglect_export_df=None)
                     border-color:{"#16C34A" if _mode_value == "followup" else "#FFFFFF"};
                     background:{"radial-gradient(circle,#FFFFFF 0 43%,transparent 48%)" if _mode_value == "followup" else "#FFFFFF"};
                 }}
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button,
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind],
-                html body .stApp .st-key-neglect_download_header button {{
-                    background:#7A8894 !important;
-                    border:1px solid #7A8894 !important;
-                    color:#0E4A2B !important;
-                    border-radius:12px !important;
-                    font-weight:700 !important;
-                    min-height:50px !important;
-                    height:50px !important;
-                    padding:0 24px !important;
-                    box-shadow:none !important;
-                    white-space:nowrap !important;
-                }}
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button p,
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind] p,
-                html body .stApp .st-key-neglect_download_header button p {{
-                    color:#0E4A2B !important;
-                    -webkit-text-fill-color:#0E4A2B !important;
-                    font-size:16px !important;
-                    font-weight:700 !important;
-                    white-space:nowrap !important;
-                }}
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header [data-testid="stDownloadButton"] button:disabled,
-                html body .stApp .st-key-neglect_download_header.st-key-neglect_download_header button[kind]:disabled,
-                html body .stApp .st-key-neglect_download_header button:disabled {{opacity:.55 !important;}}
                 </style>
                 """,
                 unsafe_allow_html=True
