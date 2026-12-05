@@ -38,8 +38,10 @@ class TestProductionUi(unittest.TestCase):
         self.assertEqual([tab.label for tab in ui.tabs], [])
 
         # Change bank through the original home flow; STC remains independent.
-        ui.button(key="ejada_change_bank_btn").click().run()
+        # ⇄ in the report header now returns to the bank picker.
+        ui.button(key="snb_report_bank_switch").click().run()
         self.assertEqual(len(ui.exception), 0)
+        self.assertEqual(ui.session_state["home_bank_picked"], False)
         ui.button(key="home_switch_STC").click().run()
         ui.button(key="home_report_open_Overview").click().run()
         self.assertEqual(len(ui.exception), 0)
